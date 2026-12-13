@@ -137,7 +137,7 @@ fn fill(win: &Window, body: &gtk::Box) {
         when.push(f("last wake-up {a0}", &[("a0", &crate::fmt::relative(st.last_push))]));
     }
     let w = win.clone();
-    how.add(&widgets::button_row(t("Check now"), Some(&when.join(" · ")).filter(|x| !x.is_empty()), Some("view-refresh-symbolic"), move || {
+    how.add(&widgets::button_row(t("Check now"), Some(when.join(" · ")).filter(|x| !x.is_empty()).as_deref(), Some("view-refresh-symbolic"), move || {
         notify::check_now(false);
         w.toast(t("Checking your servers…"));
     }));
