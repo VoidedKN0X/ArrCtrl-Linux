@@ -80,3 +80,14 @@ progressbar.ctrl-progress.warning progress { background: var(--ctrl-warning); }
   background: color-mix(in srgb, var(--card-bg-color) 92%, transparent);
   border: 1px solid var(--ctrl-border);
 }
+
+/* calendar music wanted */
+.status-dot.ok, .cal-dot.ok { background: var(--ctrl-ok); }
+.cal-dot.error { background: var(--error-color); }
+.cal-dot.stopped { background: var(--ctrl-stopped); }
+.cal-bar { min-height: 36px; border-radius: 2px; background: var(--ctrl-stopped); }
+.cal-bar.ok { background: var(--ctrl-ok); }
+.cal-bar.error { background: var(--error-color); }
+.cal-bar.on { background: var(--ctrl-accent-text); }
+.calendar-day.selected .cal-dot { background: var(--accent-fg-color); }
+.wanted-selected { background: color-mix(in srgb, var(--accent-bg-color) 14%, transparent); }
