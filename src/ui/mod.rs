@@ -73,6 +73,11 @@ pub fn open_target(win: &Window, target: &str) {
             }
             _ => {}
         },
+        "torrent" => {
+            if let (Some(s), Some(h)) = (parts.get(1), parts.get(2)) {
+                activity::open_torrent(win, s, h);
+            }
+        }
         "add-torrent" => activity::open_add_torrent(win, None, None),
         "you" => you::open(win),
         "settings" => settings::open(win),

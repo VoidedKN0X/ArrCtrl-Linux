@@ -60,7 +60,7 @@ pub fn open(win: &Window) {
                 let r = widgets::button_row(&s.display_name(), Some(&parts.join(" · ")), Some(s.kind.icon()), move || crate::ui::server_edit::open_edit(&w, &id));
                 match status::get(&s.id) {
                     Some(Check::Done(res)) => {
-                        let i = gtk::Image::from_icon_name(if res.is_ok() { "emblem-ok-symbolic" } else { "dialog-error-symbolic" });
+                        let i = gtk::Image::from_icon_name(if res.is_ok() { "object-select-symbolic" } else { "dialog-error-symbolic" });
                         i.add_css_class(if res.is_ok() { "accent-text" } else { "error-text" });
                         i.set_tooltip_text(Some(if res.is_ok() { t("Connected") } else { t("Problem") }));
                         r.add_suffix(&i);

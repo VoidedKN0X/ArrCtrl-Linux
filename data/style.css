@@ -104,3 +104,6 @@ progressbar.ctrl-progress.warning progress { background: var(--ctrl-warning); }
 .poster-badge { margin: 6px; padding: 4px; border-radius: 8px; color: white; background: alpha(black, 0.55); -gtk-icon-size: 14px; }
 .poster-check { color: var(--accent-bg-color); }
 progressbar.ctrl-progress.series-unmonitored progress { background: var(--ctrl-stopped); }
+/* The tab bar fits five tabs on a phone in every language. */
+.ctrl-tabbar viewswitcher button { padding-left: 4px; padding-right: 4px; min-width: 56px; }
+.ctrl-tabbar viewswitcher button label { font-size: 0.82em; }

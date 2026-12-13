@@ -135,6 +135,7 @@ pub fn open(win: &Window) {
     let v2 = view.clone();
     page.connect_hidden(move |_| v2.buffer().set_text(""));
     win.push(&page);
+    view.grab_focus();
 }
 
 trait Tap: Sized {

@@ -199,7 +199,7 @@ fn form(win: &Window, existing: Server, editing: bool) {
             match &s.result {
                 Some(r) => {
                     result_icon.set_visible(true);
-                    result_icon.set_icon_name(Some(if r.is_ok() { "emblem-ok-symbolic" } else { "dialog-error-symbolic" }));
+                    result_icon.set_icon_name(Some(if r.is_ok() { "object-select-symbolic" } else { "dialog-error-symbolic" }));
                     result_text.set_label(&test::result_text(r, kind));
                     if r.is_ok() { result_text.remove_css_class("error-text") } else { result_text.add_css_class("error-text") }
                     review.set_visible(matches!(r, TestResult::Untrusted { .. }));

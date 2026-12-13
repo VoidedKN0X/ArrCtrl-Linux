@@ -100,6 +100,16 @@ impl Window {
 
     /// Builds the main screen (and the lock screen over it when the app lock is on).
     pub fn start(&self) {
+        // For testing on a device: ARRCTRL_IMPORT=servers.json adds the servers in it (the import format).
+        if let Some(text) = std::env::var("ARRCTRL_IMPORT").ok().and_then(|f| std::fs::read_to_string(f).ok()) {
+            let list: Vec<_> = crate::data::import_format::parse(&text).unwrap_or_default().into_iter().filter_map(|e| match e {
+                crate::data::import_format::Entry::Ok(s) => Some(s),
+                _ => None,
+            }).collect();
+            if let Err(e) = crate::data::servers::import(list) {
+                tracing::warn!("import failed: {e}");
+            }
+        }
         self.0.nav.replace(&[crate::ui::home::page(self)]);
         crate::ui::status::refresh();
         if crate::data::lock::enabled() && !crate::data::lock::is_open() {

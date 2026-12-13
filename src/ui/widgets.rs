@@ -27,7 +27,7 @@ pub fn page(title: &str, content: &impl IsA<gtk::Widget>) -> (adw::NavigationPag
     let tv = adw::ToolbarView::new();
     tv.add_top_bar(&header);
     tv.set_content(Some(content));
-    (adw::NavigationPage::builder().title(title).child(&tv).build(), header)
+    (adw::NavigationPage::builder().title(if title.is_empty() { "ArrCtrl" } else { title }).child(&tv).build(), header)
 }
 
 /// A vertical box in a scrolled, width-clamped column (the usual screen body).

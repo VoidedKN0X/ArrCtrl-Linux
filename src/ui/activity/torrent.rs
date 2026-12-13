@@ -297,7 +297,7 @@ impl Page {
 
 pub(super) fn open(win: &Window, server_id: &str, hash: &str) {
     let Some(server) = servers::by_id(server_id) else {
-        let (p, _) = w::page("", &w::empty("dialog-error-symbolic", t("This server no longer exists."), None));
+        let (p, _) = w::page(t("Torrents"), &w::empty("dialog-error-symbolic", t("This server no longer exists."), None));
         win.push(&p);
         return;
     };
@@ -307,12 +307,12 @@ pub(super) fn open(win: &Window, server_id: &str, hash: &str) {
     head.set_margin_end(18);
     head.set_margin_top(4);
     col.append(&head);
-    let tabs_row = gtk::Box::builder().css_classes(["linked"]).homogeneous(true).margin_start(12).margin_end(12).margin_top(6).build();
+    let tabs_row = gtk::Box::builder().css_classes(["linked"]).margin_start(12).margin_end(12).margin_top(6).build();
     col.append(&tabs_row);
     let body = gtk::Box::new(gtk::Orientation::Vertical, 0);
     body.set_margin_bottom(24);
     col.append(&body);
-    let (page, header) = w::page("", &w::scroll(&col));
+    let (page, header) = w::page(t("Torrents"), &w::scroll(&col));
     let title = adw::WindowTitle::new("", "");
     header.set_title_widget(Some(&title));
     let actions = gtk::Box::new(gtk::Orientation::Horizontal, 0);
@@ -342,6 +342,7 @@ pub(super) fn open(win: &Window, server_id: &str, hash: &str) {
     let mut first: Option<gtk::ToggleButton> = None;
     for (i, l) in [t("Info"), t("Files"), t("Trackers"), t("Peers")].iter().enumerate() {
         let b = gtk::ToggleButton::with_label(l);
+        b.set_hexpand(true);
         if let Some(f) = &first {
             b.set_group(Some(f));
         } else {
