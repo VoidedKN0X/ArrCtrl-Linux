@@ -84,3 +84,14 @@ progressbar.ctrl-progress.warning progress { background: var(--ctrl-warning); }
 .movie-unmonitored { margin: 6px; padding: 4px; border-radius: 8px; color: white; background: alpha(black, 0.55); -gtk-icon-size: 14px; }
 .movie-selected { color: var(--accent-fg-color); background: color-mix(in srgb, var(--accent-bg-color) 45%, transparent); border-radius: 14px; }
 .movie-row-selected { background: color-mix(in srgb, var(--accent-bg-color) 14%, transparent); border-radius: 14px; }
+
+/* calendar music wanted */
+.status-dot.ok, .cal-dot.ok { background: var(--ctrl-ok); }
+.cal-dot.error { background: var(--error-color); }
+.cal-dot.stopped { background: var(--ctrl-stopped); }
+.cal-bar { min-height: 36px; border-radius: 2px; background: var(--ctrl-stopped); }
+.cal-bar.ok { background: var(--ctrl-ok); }
+.cal-bar.error { background: var(--error-color); }
+.cal-bar.on { background: var(--ctrl-accent-text); }
+.calendar-day.selected .cal-dot { background: var(--accent-fg-color); }
+.wanted-selected { background: color-mix(in srgb, var(--accent-bg-color) 14%, transparent); }

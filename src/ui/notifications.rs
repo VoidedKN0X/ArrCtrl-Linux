@@ -113,9 +113,11 @@ fn fill(win: &Window, body: &gtk::Box) {
             how.add(&r);
             if let Some((srv, topic)) = ntfy_parts(&endpoint) {
                 let w = win.clone();
-                how.add(&widgets::button_row(t("ntfy server"), Some(&srv), None, move || widgets::copy(&w, &srv)));
+                let s2 = srv.clone();
+                how.add(&widgets::button_row(t("ntfy server"), Some(&srv), None, move || widgets::copy(&w, &s2)));
                 let w = win.clone();
-                how.add(&widgets::button_row(t("ntfy topic"), Some(&topic), None, move || widgets::copy(&w, &topic)));
+                let t2 = topic.clone();
+                how.add(&widgets::button_row(t("ntfy topic"), Some(&topic), None, move || widgets::copy(&w, &t2)));
             }
             let w = win.clone();
             how.add(&widgets::button_row(t("Send a test wake-up"), Some(t("Posts to the push address, like your servers will, so ArrCtrl checks straight away")), Some("mail-send-symbolic"), move || {
