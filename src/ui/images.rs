@@ -45,6 +45,8 @@ fn remember(url: &str, tex: &gdk::Texture) {
 pub fn load(pic: &gtk::Picture, server: &Server, path: &str) {
     let api = Api::new(server);
     let url = api.url(path);
+    // The picture may be reused for another item before this one arrives (recycled list rows).
+    unsafe { pic.set_data("arrctrl-url", url.clone()) };
     if let Some(t) = MEMORY.with(|m| m.borrow().get(&url).cloned()) {
         pic.set_paintable(Some(&t));
         return;
@@ -72,7 +74,10 @@ pub fn load(pic: &gtk::Picture, server: &Server, path: &str) {
         let Ok(tex) = gdk::Texture::from_bytes(&glib::Bytes::from_owned(bytes)) else { return };
         remember(&url, &tex);
         if let Some(p) = weak.upgrade() {
-            p.set_paintable(Some(&tex));
+            let current = unsafe { p.data::<String>("arrctrl-url").map(|u| u.as_ref().clone()) };
+            if current.as_deref() == Some(url.as_str()) {
+                p.set_paintable(Some(&tex));
+            }
         }
     });
 }

@@ -79,6 +79,7 @@ pub fn open_target(win: &Window, target: &str) {
             }
         }
         "add-torrent" => activity::open_add_torrent(win, None, None),
+        "app-lock" => lock::pin_request(win, lock::Request::Enable, || {}),
         "you" => you::open(win),
         "settings" => settings::open(win),
         "notifications" => notifications::open(win),
