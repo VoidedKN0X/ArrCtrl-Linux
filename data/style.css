@@ -80,3 +80,12 @@ progressbar.ctrl-progress.warning progress { background: var(--ctrl-warning); }
   background: color-mix(in srgb, var(--card-bg-color) 92%, transparent);
   border: 1px solid var(--ctrl-border);
 }
+/* series */
+.series-grid, .series-list { background: transparent; }
+.series-grid > child { padding: 6px; border-radius: 14px; }
+.series-list > row { padding: 8px 14px; }
+.series-tile.selected-item picture, .series-row.selected-item picture { opacity: 0.55; }
+.series-row.selected-item { background: color-mix(in srgb, var(--accent-bg-color) 14%, transparent); border-radius: 14px; }
+.poster-badge { margin: 6px; padding: 4px; border-radius: 8px; color: white; background: alpha(black, 0.55); -gtk-icon-size: 14px; }
+.poster-check { color: var(--accent-bg-color); }
+progressbar.ctrl-progress.series-unmonitored progress { background: var(--ctrl-stopped); }
