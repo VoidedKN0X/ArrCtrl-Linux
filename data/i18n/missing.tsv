@@ -1,0 +1,116 @@
+nl	ArrCtrl {a0} · VKNXWorks
+fr	ArrCtrl {a0} · VKNXWorks
+de	ArrCtrl {a0} · VKNXWorks
+nl	Background checks run while ArrCtrl is open or in the background (it starts at login while notifications are on). With ntfy, your servers wake ArrCtrl the moment something happens; ArrCtrl then checks and notifies you. The README explains how to point each service at the address below.
+fr	Background checks run while ArrCtrl is open or in the background (it starts at login while notifications are on). With ntfy, your servers wake ArrCtrl the moment something happens; ArrCtrl then checks and notifies you. The README explains how to point each service at the address below.
+de	Background checks run while ArrCtrl is open or in the background (it starts at login while notifications are on). With ntfy, your servers wake ArrCtrl the moment something happens; ArrCtrl then checks and notifies you. The README explains how to point each service at the address below.
+nl	Choose a picture of the QR code
+fr	Choose a picture of the QR code
+de	Choose a picture of the QR code
+nl	Connecting to your ntfy server…
+fr	Connecting to your ntfy server…
+de	Connecting to your ntfy server…
+nl	Couldn't open the camera. Choose a picture of the QR code instead, or paste the settings.
+fr	Couldn't open the camera. Choose a picture of the QR code instead, or paste the settings.
+de	Couldn't open the camera. Choose a picture of the QR code instead, or paste the settings.
+nl	Couldn't open the keyring to keep your API keys safe.
+fr	Couldn't open the keyring to keep your API keys safe.
+de	Couldn't open the keyring to keep your API keys safe.
+nl	Each kind has its own name in the phone's notification settings, where you can change how it appears.
+fr	Each kind has its own name in the phone's notification settings, where you can change how it appears.
+de	Each kind has its own name in the phone's notification settings, where you can change how it appears.
+nl	Enter your ntfy server below
+fr	Enter your ntfy server below
+de	Enter your ntfy server below
+nl	GNU General Public License v3.0
+fr	GNU General Public License v3.0
+de	GNU General Public License v3.0
+nl	IMDb {a0}
+fr	IMDb {a0}
+de	IMDb {a0}
+nl	IRC
+fr	IRC
+de	IRC
+nl	Less than {a0}% free
+fr	Less than {a0}% free
+de	Less than {a0}% free
+nl	No QR code found in that picture
+fr	No QR code found in that picture
+de	No QR code found in that picture
+nl	Notifications are on, so background checks can still sign in while ArrCtrl is locked: your API keys and passwords are then only encrypted with the keyring, as without the app lock. Turn off notifications to keep them sealed with your PIN too. ArrCtrl has no analytics or tracking.
+fr	Notifications are on, so background checks can still sign in while ArrCtrl is locked: your API keys and passwords are then only encrypted with the keyring, as without the app lock. Turn off notifications to keep them sealed with your PIN too. ArrCtrl has no analytics or tracking.
+de	Notifications are on, so background checks can still sign in while ArrCtrl is locked: your API keys and passwords are then only encrypted with the keyring, as without the app lock. Turn off notifications to keep them sealed with your PIN too. ArrCtrl has no analytics or tracking.
+nl	OK
+fr	OK
+de	OK
+nl	RT {a0}%
+fr	RT {a0}%
+de	RT {a0}%
+nl	TMDB {a0}
+fr	TMDB {a0}
+de	TMDB {a0}
+nl	TVDB {a0}
+fr	TVDB {a0}
+de	TVDB {a0}
+nl	Your fingerprint, checked by fprintd. The PIN is still needed after a restart and every 72 hours.
+fr	Your fingerprint, checked by fprintd. The PIN is still needed after a restart and every 72 hours.
+de	Your fingerprint, checked by fprintd. The PIN is still needed after a restart and every 72 hours.
+nl	Your servers wake ArrCtrl through your own ntfy server
+fr	Your servers wake ArrCtrl through your own ntfy server
+de	Your servers wake ArrCtrl through your own ntfy server
+nl	d
+fr	d
+de	d
+nl	github.com/VoidedKN0X/ArrCtrl
+fr	github.com/VoidedKN0X/ArrCtrl
+de	github.com/VoidedKN0X/ArrCtrl
+nl	h
+fr	h
+de	h
+nl	http://192.168.1.10:{a0}
+fr	http://192.168.1.10:{a0}
+de	http://192.168.1.10:{a0}
+nl	in {a0} {a1}
+fr	in {a0} {a1}
+de	in {a0} {a1}
+nl	just now
+fr	just now
+de	just now
+nl	m
+fr	m
+de	m
+nl	min
+fr	min
+de	min
+nl	s
+fr	s
+de	s
+nl	{a0} ({a1})
+fr	{a0} ({a1})
+de	{a0} ({a1})
+nl	{a0} min
+nl	{a0} {a1}
+fr	{a0} {a1}
+de	{a0} {a1}
+nl	{a0} {a1} ago
+fr	{a0} {a1} ago
+de	{a0} {a1} ago
+nl	{a0} · {a1}
+fr	{a0} · {a1}
+de	{a0} · {a1}
+nl	{a0} · {a1}%
+fr	{a0} · {a1}%
+de	{a0} · {a1}%
+nl	{a0}%
+fr	{a0}%
+de	{a0}%
+nl	{a0}: {a1}
+fr	{a0}: {a1}
+de	{a0}: {a1}
+nl	{a0}d
+nl	↑
+fr	↑
+de	↑
+nl	↓
+fr	↓
+de	↓

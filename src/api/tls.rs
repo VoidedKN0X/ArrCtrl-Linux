@@ -13,6 +13,7 @@ use sha2::Digest;
 /// The marker in the error when a pinned server shows another certificate.
 pub const PIN_MISMATCH: &str = "certificate changed since you trusted it";
 
+#[allow(deprecated)]
 fn provider() -> Arc<rustls::crypto::CryptoProvider> {
     Arc::new(rustls::crypto::ring::default_provider())
 }

@@ -175,7 +175,11 @@ def android(res):
     for lang, d in [("en", "values"), ("nl", "values-nl"), ("fr", "values-fr"), ("de", "values-de")]:
         s = open(os.path.join(res, d, "strings.xml")).read()
         m = {}
-        for k, v in re.findall(r'<string name="([^"]+)"[^>]*>(.*?)</string>', s, re.S):
+        items = re.findall(r'<string name="([^"]+)"[^>]*>(.*?)</string>', s, re.S)
+        for pk, body in re.findall(r'<plurals name="([^"]+)"[^>]*>(.*?)</plurals>', s, re.S):
+            for q, v in re.findall(r'<item quantity="([a-z]+)">(.*?)</item>', body, re.S):
+                items.append((pk + "|" + q, v))
+        for k, v in items:
             v = v.replace("\\'", "'").replace('\\"', '"').replace("\\n", "\n").replace("&amp;", "&").replace("&lt;", "<").replace("&gt;", ">")
             m[k] = v
         out[lang] = m
@@ -191,7 +195,9 @@ def table(crate, res):
         for f in files:
             if f.endswith(".rs"):
                 s = open(os.path.join(root, f)).read()
-                used |= set(re.findall(r'crate::i18n::[tf]\("((?:[^"\\]|\\.)*)"', s))
+                used |= set(re.findall(r'(?<![A-Za-z0-9_.])(?:crate::i18n::)?[tf]\(\s*"((?:[^"\\]|\\.)*)"', s))
+                for a, b in re.findall(r'(?<![A-Za-z0-9_.])(?:crate::i18n::)?p\(\s*"((?:[^"\\]|\\.)*)"\s*,\s*"((?:[^"\\]|\\.)*)"', s):
+                    used |= {a, b}
     a = android(res)
     by_en = {}
     for k, v in a["en"].items():
@@ -211,6 +217,9 @@ def table(crate, res):
             if k in man:
                 tables[l][k] = man[k]
                 continue
+            if key and "|" in key and key not in a[l]:
+                base = key.split("|")[0]
+                key = next((base + "|" + q for q in ("other", "many", "one") if base + "|" + q in a[l]), key)
             if key and key in a[l]:
                 tr = a[l][key]
                 seq = iter(names)

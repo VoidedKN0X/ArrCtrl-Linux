@@ -5,7 +5,7 @@
 
 use std::cell::RefCell;
 
-use adw::prelude::*;
+
 
 thread_local! {
     static OPTIONS: std::cell::Cell<(bool, bool)> = const { std::cell::Cell::new((false, false)) };
