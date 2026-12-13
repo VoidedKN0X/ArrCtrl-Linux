@@ -8,3 +8,6 @@ pub fn keeps_running() -> bool {
 }
 
 pub fn start(_app: &adw::Application) {}
+
+/// Forgets what the checks saw, so every server starts fresh.
+pub fn reset_seen() {}

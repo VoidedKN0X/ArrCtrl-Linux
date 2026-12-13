@@ -45,7 +45,12 @@ pub fn column() -> gtk::Box {
 
 /// Big tab title ("Movies").
 pub fn tab_title(text: &str) -> gtk::Label {
-    gtk::Label::builder().label(text).xalign(0.0).css_classes(["tab-title"]).build()
+    let l = gtk::Label::builder().label(text).xalign(0.0).css_classes(["tab-title"]).build();
+    // Hold it for a little surprise.
+    let hold = gtk::GestureLongPress::new();
+    hold.connect_pressed(|_, _, _| crate::ui::egg::pirate());
+    l.add_controller(hold);
+    l
 }
 
 /// Mono, upper-case section label in the muted colour.
