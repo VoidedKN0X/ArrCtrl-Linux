@@ -11,6 +11,7 @@ use crate::fmt;
 
 /// One download in a Radarr, Sonarr or Lidarr queue.
 #[derive(Clone, Debug)]
+#[allow(dead_code)]
 pub struct QueueItem {
     pub server: Server,
     pub id: i64,
@@ -71,6 +72,7 @@ pub enum HistoryKind {
 }
 
 #[derive(Clone, Debug)]
+#[allow(dead_code)]
 pub struct HistoryItem {
     pub server: Server,
     pub id: i64,
@@ -119,6 +121,7 @@ pub fn lidarr_kind(event: Option<&str>) -> HistoryKind {
 
 /// One result of an interactive search (same shape in Radarr and Sonarr).
 #[derive(Clone, Debug)]
+#[allow(dead_code)]
 pub struct Release {
     pub raw: Value,
     pub guid: String,
@@ -338,6 +341,7 @@ pub async fn history(api: &Api, page: i64, page_size: i64) -> Result<(Vec<Histor
 
 /// A file found for a stuck download, with what Radarr/Sonarr thinks it is.
 #[derive(Clone, Debug)]
+#[allow(dead_code)]
 pub struct ImportFile {
     pub raw: Value,
     pub path: String,
@@ -356,6 +360,7 @@ pub struct ImportFile {
 
 /// A movie or series in the library, for re-mapping a manual import.
 #[derive(Clone, Debug)]
+#[allow(dead_code)]
 pub struct LibraryEntry {
     pub id: i64,
     pub title: String,
@@ -363,6 +368,7 @@ pub struct LibraryEntry {
 }
 
 #[derive(Clone, Debug)]
+#[allow(dead_code)]
 pub struct EpisodeEntry {
     pub id: i64,
     pub season: i64,

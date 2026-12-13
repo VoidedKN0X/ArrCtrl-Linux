@@ -13,7 +13,6 @@ thread_local! {
     static PREFIX: RefCell<String> = const { RefCell::new(String::new()) };
 }
 
-pub const CHOICES: [(&str, &str); 4] = [("system", "System"), ("light", "Light"), ("dark", "Dark"), ("black", "Black")];
 
 fn load_palette(dark: bool) {
     let Some(display) = gtk::gdk::Display::default() else { return };

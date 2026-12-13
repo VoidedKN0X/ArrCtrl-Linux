@@ -65,7 +65,6 @@ pub fn label(text: &str) -> gtk::Label {
 pub struct Group {
     pub root: gtk::Box,
     pub list: gtk::ListBox,
-    title: gtk::Label,
     footer: gtk::Label,
 }
 
@@ -82,7 +81,7 @@ impl Group {
         root.append(&list);
         root.append(&footer);
         root.set_margin_top(if title.is_some() { 0 } else { 14 });
-        Self { root, list, title: title_l, footer }
+        Self { root, list, footer }
     }
     pub fn with_footer(self, text: &str) -> Self {
         self.set_footer(Some(text));
@@ -91,10 +90,6 @@ impl Group {
     pub fn set_footer(&self, text: Option<&str>) {
         self.footer.set_label(text.unwrap_or(""));
         self.footer.set_visible(text.is_some_and(|t| !t.is_empty()));
-    }
-    pub fn set_title(&self, text: &str) {
-        self.title.set_label(&text.to_uppercase());
-        self.title.set_visible(!text.is_empty());
     }
     /// Adds a row (any widget).
     pub fn add(&self, w: &impl IsA<gtk::Widget>) {

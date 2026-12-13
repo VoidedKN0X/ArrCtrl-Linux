@@ -53,10 +53,6 @@ pub fn eta(seconds: Option<i64>) -> Option<String> {
     })
 }
 
-/// Duration in seconds → "3d 4h" style (for "Active for", "Seeding for").
-pub fn duration(seconds: i64) -> String {
-    eta(Some(seconds.clamp(0, 8_639_999))).unwrap_or_default()
-}
 
 /// Radarr/Sonarr "timeleft" ("1.02:03:04" or "02:03:04") → seconds.
 pub fn arr_time_left(raw: Option<&str>) -> Option<i64> {
@@ -128,10 +124,6 @@ pub fn time(ts: i64) -> String {
     fmt_local(ts, "%H:%M")
 }
 
-/// "Mon 12 May"
-pub fn day(ts: i64) -> String {
-    fmt_local(ts, "%a %e %b")
-}
 
 /// "5 min ago", "3 h ago", "2 days ago"; future times as "in 5 min".
 pub fn relative(ts: i64) -> String {
@@ -170,7 +162,3 @@ pub fn age(hours: Option<f64>) -> Option<String> {
     })
 }
 
-/// Minutes → "1h 42m" (runtimes).
-pub fn minutes(m: i64) -> String {
-    if m >= 60 { format!("{}{} {}{}", m / 60, t("h"), m % 60, t("m")) } else { f("{a0} min", &[("a0", &m)]) }
-}

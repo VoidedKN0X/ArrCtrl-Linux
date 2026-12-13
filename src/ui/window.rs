@@ -11,7 +11,6 @@ use adw::prelude::*;
 pub struct Window(Rc<Inner>);
 
 struct Inner {
-    app: adw::Application,
     win: adw::ApplicationWindow,
     nav: adw::NavigationView,
     toasts: adw::ToastOverlay,
@@ -56,16 +55,13 @@ impl Window {
                 crate::ui::lock::on_background();
             }
         });
-        let this = Self(Rc::new(Inner { app: app.clone(), win, nav, toasts, overlay, tabs: RefCell::new(None) }));
+        let this = Self(Rc::new(Inner { win, nav, toasts, overlay, tabs: RefCell::new(None) }));
         CURRENT.with(|c| c.replace(Some(this.clone())));
         this
     }
 
     pub fn current() -> Option<Window> {
         CURRENT.with(|c| c.borrow().clone())
-    }
-    pub fn app(&self) -> &adw::Application {
-        &self.0.app
     }
     pub fn present(&self) {
         self.0.win.present();
