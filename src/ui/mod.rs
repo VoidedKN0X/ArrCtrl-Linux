@@ -1,0 +1,92 @@
+// SPDX-License-Identifier: GPL-3.0-only
+pub mod activity;
+pub mod autobrr;
+pub mod backup;
+pub mod bazarr;
+pub mod calendar;
+pub mod cleanuparr;
+pub mod egg;
+pub mod health;
+pub mod home;
+pub mod images;
+pub mod import;
+pub mod links;
+pub mod lock;
+pub mod maintenance;
+pub mod more;
+pub mod movies;
+pub mod music;
+pub mod notifications;
+pub mod profiles;
+pub mod prowlarr;
+pub mod releases;
+pub mod series;
+pub mod server_edit;
+pub mod settings;
+pub mod stats;
+pub mod status;
+pub mod subtitles;
+pub mod util;
+pub mod wanted;
+pub mod widgets;
+pub mod window;
+pub mod you;
+
+use window::Window;
+
+/// Opens what a notification, a link or ARRCTRL_PAGE points at: "activity", "calendar", "health",
+/// "movie/<server>/<id>", "series/<server>/<id>", "artist/<server>/<id>", "link/movie/<tmdb>",
+/// "link/series/<tvdb>/<tmdb>", "add-torrent", or a screen name for testing.
+pub fn open_target(win: &Window, target: &str) {
+    let parts: Vec<&str> = target.split('/').collect();
+    let id = |i: usize| parts.get(i).and_then(|x| x.parse::<i64>().ok()).filter(|x| *x > 0);
+    match parts[0] {
+        "activity" | "calendar" | "movies" | "series" | "more" if parts.len() == 1 => win.select_tab(parts[0]),
+        "health" => health::open(win),
+        "movie" => {
+            if let (Some(s), Some(m)) = (parts.get(1), id(2)) {
+                movies::open_movie(win, s, m);
+            }
+        }
+        "series" => {
+            if let (Some(s), Some(m)) = (parts.get(1), id(2)) {
+                series::open_series(win, s, m);
+            }
+        }
+        "artist" => {
+            if let (Some(s), Some(m)) = (parts.get(1), id(2)) {
+                music::open_artist(win, s, m);
+            }
+        }
+        "link" => match parts.get(1).copied() {
+            Some("movie") => {
+                if let Some(tmdb) = id(2) {
+                    links::open(win, "movie", tmdb, 0);
+                }
+            }
+            Some("series") => {
+                let tvdb = id(2).unwrap_or(0);
+                let tmdb = id(3).unwrap_or(0);
+                if tvdb > 0 || tmdb > 0 {
+                    links::open(win, "series", tmdb, tvdb);
+                }
+            }
+            _ => {}
+        },
+        "add-torrent" => activity::open_add_torrent(win, None, None),
+        "you" => you::open(win),
+        "settings" => settings::open(win),
+        "notifications" => notifications::open(win),
+        "import" => import::open(win),
+        "prowlarr" => prowlarr::open(win),
+        "bazarr" => bazarr::open(win),
+        "autobrr" => autobrr::open(win),
+        "cleanuparr" => cleanuparr::open(win),
+        "maintenance" => maintenance::open(win),
+        "profiles" => profiles::open(win),
+        "stats" => stats::open(win),
+        "wanted" => wanted::open(win, None),
+        "music" => music::open_music(win),
+        _ => {}
+    }
+}

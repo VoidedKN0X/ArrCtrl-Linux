@@ -1,0 +1,46 @@
+// SPDX-License-Identifier: GPL-3.0-only
+//! Errors in plain words, the same everywhere (Api.kt toTestResult + ConnectionTest results).
+
+use crate::api::test::{TestResult, classify, result_text};
+use crate::api::ApiError;
+use crate::data::servers::{Locked, ServiceType};
+use crate::i18n::t;
+
+/// The failure `err` in plain words. Never shows a raw error that could contain a server address.
+pub fn humanize(err: &anyhow::Error) -> String {
+    if err.downcast_ref::<Locked>().is_some() {
+        return t("ArrCtrl is locked. Unlock it and try again.").into();
+    }
+    if let Some(a) = err.downcast_ref::<ApiError>() {
+        if a.status == 401 || a.status == 403 {
+            return t("The API key was refused").into();
+        }
+        return result_text(&TestResult::HttpError(a.status), ServiceType::Radarr);
+    }
+    if let Some(m) = err.downcast_ref::<Message>() {
+        return m.0.clone();
+    }
+    match classify(err) {
+        TestResult::Unreachable(_) if !is_network(err) => format!("{err}"),
+        r => result_text(&r, ServiceType::Radarr),
+    }
+}
+
+fn is_network(err: &anyhow::Error) -> bool {
+    err.chain().any(|c| c.downcast_ref::<reqwest::Error>().is_some() || c.downcast_ref::<std::io::Error>().is_some())
+}
+
+/// An error whose text is already meant for people (shown as is).
+#[derive(Debug)]
+pub struct Message(pub String);
+impl std::fmt::Display for Message {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(&self.0)
+    }
+}
+impl std::error::Error for Message {}
+
+/// `Err(Message(text))`.
+pub fn fail<T>(text: impl Into<String>) -> anyhow::Result<T> {
+    Err(Message(text.into()).into())
+}

@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=ArrCtrl
+GenericName=Download manager
+Comment=Radarr, Sonarr, Lidarr, Prowlarr, Bazarr, qBittorrent, autobrr and Cleanuparr in one app
+Exec=arrctrl %U
+Icon=com.vknxworks.ArrCtrl
+Terminal=false
+Categories=Network;FileTransfer;P2P;GTK;
+Keywords=Radarr;Sonarr;Lidarr;Prowlarr;Bazarr;qBittorrent;autobrr;Cleanuparr;torrent;arr;
+MimeType=x-scheme-handler/arrctrl;x-scheme-handler/magnet;application/x-bittorrent;
+StartupNotify=true
+X-Purism-FormFactor=Workstation;Mobile;

@@ -1,0 +1,100 @@
+// SPDX-License-Identifier: GPL-3.0-only
+//! Posters, backdrops and covers, always through your own server (never straight from TMDB,
+//! TheTVDB, MusicBrainz or fanart.tv), with its API key and pinned certificate. Kept in memory
+//! and in ~/.cache/arrctrl/images.
+
+use std::cell::RefCell;
+use std::collections::HashMap;
+
+use adw::prelude::*;
+use gtk::{gdk, glib};
+use sha2::Digest;
+
+use crate::api::Api;
+use crate::data::servers::Server;
+use crate::rt;
+
+thread_local! {
+    static MEMORY: RefCell<HashMap<String, gdk::Texture>> = RefCell::new(HashMap::new());
+    static ORDER: RefCell<Vec<String>> = const { RefCell::new(Vec::new()) };
+}
+
+const MEMORY_MAX: usize = 300;
+
+fn cache_dir() -> std::path::PathBuf {
+    glib::user_cache_dir().join("arrctrl").join("images")
+}
+
+fn cache_file(url: &str) -> std::path::PathBuf {
+    cache_dir().join(hex::encode(sha2::Sha256::digest(url.as_bytes())))
+}
+
+fn remember(url: &str, tex: &gdk::Texture) {
+    MEMORY.with(|m| m.borrow_mut().insert(url.to_string(), tex.clone()));
+    ORDER.with(|o| {
+        let mut o = o.borrow_mut();
+        o.push(url.to_string());
+        if o.len() > MEMORY_MAX {
+            let old = o.remove(0);
+            MEMORY.with(|m| m.borrow_mut().remove(&old));
+        }
+    });
+}
+
+/// Loads `path` (an API path like "/mediacover/12/poster-250.jpg", or a full URL on the server) into `pic`.
+pub fn load(pic: &gtk::Picture, server: &Server, path: &str) {
+    let api = Api::new(server);
+    let url = api.url(path);
+    if let Some(t) = MEMORY.with(|m| m.borrow().get(&url).cloned()) {
+        pic.set_paintable(Some(&t));
+        return;
+    }
+    let weak = pic.downgrade();
+    rt::spawn_local(async move {
+        let file = cache_file(&url);
+        let u2 = url.clone();
+        let bytes = rt::run(async move {
+            // A cached copy younger than a week is used as is.
+            if let Ok(meta) = std::fs::metadata(&file) {
+                if meta.modified().ok().and_then(|m| m.elapsed().ok()).is_some_and(|age| age.as_secs() < 7 * 86_400) {
+                    if let Ok(b) = std::fs::read(&file) {
+                        return Some(b);
+                    }
+                }
+            }
+            let b = api.get_bytes(&u2).await.ok()?;
+            let _ = std::fs::create_dir_all(cache_dir());
+            let _ = std::fs::write(&file, &b);
+            Some(b)
+        })
+        .await;
+        let Some(bytes) = bytes else { return };
+        let Ok(tex) = gdk::Texture::from_bytes(&glib::Bytes::from_owned(bytes)) else { return };
+        remember(&url, &tex);
+        if let Some(p) = weak.upgrade() {
+            p.set_paintable(Some(&tex));
+        }
+    });
+}
+
+/// A poster-sized picture (2:3) that fills in when loaded. `css`: "poster" or "poster-small".
+pub fn poster(server: &Server, path: &str, width: i32, css: &str) -> gtk::Picture {
+    let pic = gtk::Picture::builder().content_fit(gtk::ContentFit::Cover).css_classes([css]).overflow(gtk::Overflow::Hidden).build();
+    pic.set_size_request(width, width * 3 / 2);
+    load(&pic, server, path);
+    pic
+}
+
+/// A wide backdrop picture.
+pub fn backdrop(server: &Server, path: &str, height: i32) -> gtk::Picture {
+    let pic = gtk::Picture::builder().content_fit(gtk::ContentFit::Cover).css_classes(["backdrop"]).overflow(gtk::Overflow::Hidden).hexpand(true).build();
+    pic.set_size_request(-1, height);
+    load(&pic, server, path);
+    pic
+}
+
+/// Clears the disk cache (Forgot PIN, removed servers).
+pub fn clear_cache() {
+    let _ = std::fs::remove_dir_all(cache_dir());
+    MEMORY.with(|m| m.borrow_mut().clear());
+}
