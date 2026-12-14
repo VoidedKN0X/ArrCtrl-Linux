@@ -125,7 +125,7 @@ fn export() -> String {
         created_at: gtk::glib::DateTime::now_local().ok().and_then(|d| d.format_iso8601().ok()).map(|s| s.to_string()),
         settings: Settings {
             theme: Some(theme_to_android(&p.theme).into()),
-            dynamic_color: Some(p.system_accent),
+            dynamic_color: Some(p.wallpaper_colour),
             movies_grid: Some(p.movies_grid),
             movies_sort: Some(p.movies_sort.clone()),
             movies_sort_descending: Some(p.movies_sort_desc),
@@ -191,9 +191,8 @@ fn apply(s: &Settings) {
                 p.theme = v.into();
             }
         }
-        if let Some(v) = s.dynamic_color {
-            p.system_accent = v;
-        }
+        // dynamic_color is the old wallpaper switch, which no longer changes the look on Android
+        // ("Colour from wallpaper" isn't part of the backup there), so it's not restored.
         if let Some(v) = s.movies_grid {
             p.movies_grid = v;
         }
@@ -227,7 +226,7 @@ fn apply(s: &Settings) {
     });
     let p = prefs::load();
     crate::theme::apply(&p.theme);
-    crate::theme::set_options(p.system_accent, p.reduce_transparency);
+    crate::theme::set_options(p.wallpaper_colour, p.reduce_transparency);
 }
 
 fn is_here(s: &BackupServer) -> bool {

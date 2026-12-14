@@ -40,7 +40,7 @@ struct Page {
     busy: Cell<bool>,
     head: gtk::Box,
     body: gtk::Box,
-    title: adw::WindowTitle,
+    title: adw::NavigationPage,
     toggle: gtk::Button,
     actions: gtk::Box,
     tabs: RefCell<Vec<gtk::ToggleButton>>,
@@ -313,8 +313,7 @@ pub(super) fn open(win: &Window, server_id: &str, hash: &str) {
     body.set_margin_bottom(24);
     col.append(&body);
     let (page, header) = w::page(t("Torrents"), &w::scroll(&col));
-    let title = adw::WindowTitle::new("", "");
-    header.set_title_widget(Some(&title));
+    let title = page.clone();
     let actions = gtk::Box::new(gtk::Orientation::Horizontal, 0);
     actions.set_visible(false);
     let toggle = w::icon_button("media-playback-pause-symbolic", t("Stop"), |_| {});

@@ -15,8 +15,10 @@ pub const DEFAULT_NOTIFY_EVENTS: [&str; 5] = ["IMPORTED", "FAILED", "ATTENTION",
 pub struct Prefs {
     /// "system", "light", "dark" or "black".
     pub theme: String,
-    /// The phone's accent colour instead of ArrCtrl's indigo (Android: colour from wallpaper).
-    pub system_accent: bool,
+    /// "Colour from wallpaper" (on by default since Ctrl Island): the tones come from the phone's
+    /// accent colour instead of ArrCtrl's indigo. A new key, so the old switch (off by default
+    /// before) doesn't carry over, as on Android.
+    pub wallpaper_colour: bool,
     /// Solid panels instead of glass.
     pub reduce_transparency: bool,
     /// Movies tab: posters in a grid (true) or a list.
@@ -61,7 +63,7 @@ impl Default for Prefs {
     fn default() -> Self {
         Self {
             theme: "system".into(),
-            system_accent: false,
+            wallpaper_colour: true,
             reduce_transparency: false,
             movies_grid: true,
             movies_sort: "TITLE".into(),

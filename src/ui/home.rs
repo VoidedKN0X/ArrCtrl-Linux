@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 //! Movies, Series, Calendar, Activity and More on the floating tab bar; the profile picture at the
-//! top right opens You (AppRoot.kt, CtrlTopBar).
+//! top right opens You (AppRoot.kt, CtrlTopBar, CtrlBottomBar).
 
 use adw::prelude::*;
 
@@ -22,9 +22,57 @@ fn avatar(win: &Window) -> gtk::Widget {
     o.upcast()
 }
 
+/// The floating tab bar (CtrlBottomBar): a pill only as wide as its tabs, centred, in the see-through
+/// bar tone with a thin edge and a soft shadow. The selected tab is a soft pill of a deeper accent tone
+/// with its icon and name; the others show just their icon.
+fn tab_bar(stack: &adw::ViewStack, tabs: &[(&'static str, &'static str, &'static str)]) -> gtk::Box {
+    let bar = gtk::Box::new(gtk::Orientation::Horizontal, 2);
+    bar.add_css_class("ctrl-tabbar");
+    bar.set_halign(gtk::Align::Center);
+    bar.set_valign(gtk::Align::End);
+    let mut parts: Vec<(&'static str, gtk::Button, gtk::Label)> = vec![];
+    for (name, title, icon_name) in tabs {
+        let img = gtk::Image::from_icon_name(icon_name);
+        // Long names (Dutch "Activiteit", German "Aktivität") shorten with "…" before the bar gets
+        // wider than the phone.
+        let label = gtk::Label::builder().label(*title).css_classes(["ctrl-tab-label"]).ellipsize(gtk::pango::EllipsizeMode::End).max_width_chars(10).build();
+        let inner = gtk::Box::new(gtk::Orientation::Horizontal, 8);
+        inner.set_halign(gtk::Align::Center);
+        inner.append(&img);
+        inner.append(&label);
+        let b = gtk::Button::builder().child(&inner).css_classes(["ctrl-tab"]).tooltip_text(*title).build();
+        b.update_property(&[gtk::accessible::Property::Label(title)]);
+        let (st, n) = (stack.clone(), *name);
+        b.connect_clicked(move |_| {
+            if st.visible_child_name().as_deref() != Some(n) {
+                crate::ui::util::haptic("button-pressed");
+            }
+            st.set_visible_child_name(n);
+        });
+        bar.append(&b);
+        parts.push((name, b, label));
+    }
+    let update = move |st: &adw::ViewStack| {
+        let cur = st.visible_child_name();
+        for (name, b, label) in &parts {
+            let sel = cur.as_deref() == Some(*name);
+            if sel {
+                b.add_css_class("selected");
+            } else {
+                b.remove_css_class("selected");
+            }
+            label.set_visible(sel);
+            b.set_has_tooltip(!sel);
+        }
+    };
+    update(stack);
+    stack.connect_visible_child_name_notify(update);
+    bar
+}
+
 pub fn page(win: &Window) -> adw::NavigationPage {
     let stack = adw::ViewStack::new();
-    let tabs: [(&str, &str, &str); 5] = [
+    let tabs: [(&'static str, &'static str, &'static str); 5] = [
         ("movies", t("Movies"), "video-x-generic-symbolic"),
         ("series", t("Series"), "tv-symbolic"),
         ("calendar", t("Calendar"), "x-office-calendar-symbolic"),
@@ -35,6 +83,8 @@ pub fn page(win: &Window) -> adw::NavigationPage {
     for (name, title, icon) in tabs {
         let h = adw::HeaderBar::new();
         h.set_show_title(false);
+        h.add_css_class("ctrl-topbar");
+        // CtrlWordmark: the app's name, titleSmall in the muted tone.
         let mark = gtk::Label::builder().label("ArrCtrl").css_classes(["ctrl-wordmark"]).build();
         h.pack_start(&mark);
         h.pack_end(&avatar(win));
@@ -51,25 +101,7 @@ pub fn page(win: &Window) -> adw::NavigationPage {
         stack.add_titled_with_icon(&tv, Some(name), title, icon);
         headers.push(h);
     }
-    let switcher = adw::ViewSwitcher::builder().stack(&stack).policy(adw::ViewSwitcherPolicy::Narrow).build();
-    // Long tab names (Dutch "Activiteit", German "Aktivität") must not make the bar wider than
-    // the phone: let the labels shorten with "…" when there's no room.
-    fn ellipsize_labels(w: &gtk::Widget) {
-        if let Some(l) = w.downcast_ref::<gtk::Label>() {
-            l.set_ellipsize(gtk::pango::EllipsizeMode::End);
-        }
-        let mut c = w.first_child();
-        while let Some(ch) = c {
-            ellipsize_labels(&ch);
-            c = ch.next_sibling();
-        }
-    }
-    ellipsize_labels(switcher.upcast_ref());
-    let bar = gtk::Box::new(gtk::Orientation::Horizontal, 0);
-    bar.add_css_class("ctrl-tabbar");
-    bar.set_halign(gtk::Align::Center);
-    bar.set_valign(gtk::Align::End);
-    bar.append(&switcher);
+    let bar = tab_bar(&stack, &tabs);
     let overlay = gtk::Overlay::new();
     overlay.set_child(Some(&stack));
     overlay.add_overlay(&bar);

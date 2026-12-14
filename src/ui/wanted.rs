@@ -187,8 +187,7 @@ pub fn open(win: &Window, server_id: Option<String>) {
     };
     let body = gtk::Box::new(gtk::Orientation::Vertical, 0);
     let (page, header) = w::page(t("Wanted"), &body);
-    let title = adw::WindowTitle::new(t("Wanted"), "");
-    header.set_title_widget(Some(&title));
+    let title = page.clone();
     let st = Rc::new(RefCell::new(State { server: first.id.clone(), cutoff: false, rows: vec![], total: 0, page: 0, loading: false, error: None, selection: HashSet::new(), generation: 0 }));
     let render_hook: Hook = Rc::new(RefCell::new(None));
     let load_hook: Rc<RefCell<Option<Rc<dyn Fn(bool)>>>> = Rc::new(RefCell::new(None));

@@ -174,18 +174,19 @@ async fn stats_for(s: Server) -> Option<ServerStats> {
     r.unwrap_or_else(|e| Some(ServerStats { server: s, stats: vec![], note: None, bytes: 0, failure: Some(classify(&e)) }))
 }
 
+/// A number tile (StatTile): no box since Pulse, the value (titleLarge) over a small muted label.
 fn tile(label: &str, value: &str) -> gtk::Box {
-    let b = gtk::Box::new(gtk::Orientation::Vertical, 4);
-    b.add_css_class("ctrl-card");
+    let b = gtk::Box::new(gtk::Orientation::Vertical, 2);
+    b.add_css_class("stat-tile");
     b.set_hexpand(true);
-    b.append(&gtk::Label::builder().label(label.to_uppercase()).xalign(0.0).wrap(true).css_classes(["ctrl-label"]).build());
     b.append(&gtk::Label::builder().label(value).xalign(0.0).css_classes(["stat-value"]).build());
+    b.append(&gtk::Label::builder().label(label).xalign(0.0).wrap(true).lines(2).ellipsize(gtk::pango::EllipsizeMode::End).css_classes(["stat-label"]).build());
     b
 }
 
 fn tiles(items: &[(String, String)]) -> gtk::Grid {
     // Two tiles a row, so the numbers stay readable on a narrow phone.
-    let g = gtk::Grid::builder().column_spacing(8).row_spacing(8).column_homogeneous(true).margin_start(12).margin_end(12).margin_top(6).build();
+    let g = gtk::Grid::builder().column_spacing(8).row_spacing(8).column_homogeneous(true).margin_start(20).margin_end(20).margin_top(6).build();
     for (i, (l, v)) in items.iter().enumerate() {
         g.attach(&tile(l, v), (i % 2) as i32, (i / 2) as i32, 1, 1);
     }

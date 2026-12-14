@@ -20,6 +20,7 @@ pub mod notifications;
 pub mod profiles;
 pub mod prowlarr;
 pub mod releases;
+pub mod ring;
 pub mod series;
 pub mod server_edit;
 pub mod settings;
@@ -93,6 +94,8 @@ pub fn open_target(win: &Window, target: &str) {
         "stats" => stats::open(win),
         "wanted" => wanted::open(win, None),
         "music" => music::open_music(win),
+        // For checking the easter egg on a device (it never changes anything).
+        "egg" => egg::pirate(),
         _ => {}
     }
 }

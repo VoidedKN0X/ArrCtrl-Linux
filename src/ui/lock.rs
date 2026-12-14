@@ -105,7 +105,7 @@ fn pad(title: &str) -> Rc<Pad> {
     root.set_halign(gtk::Align::Center);
     root.set_margin_top(24);
     root.set_margin_bottom(24);
-    let badge = gtk::Image::builder().icon_name("system-lock-screen-symbolic").pixel_size(30).css_classes(["hero"]).halign(gtk::Align::Center).build();
+    let badge = gtk::Image::builder().icon_name("system-lock-screen-symbolic").pixel_size(30).css_classes(["avatar-tile"]).halign(gtk::Align::Center).build();
     badge.set_size_request(72, 72);
     root.append(&badge);
     root.append(&gtk::Label::builder().label("VKNXWORKS · CTRL").css_classes(["lock-brand"]).build());
@@ -158,10 +158,7 @@ impl Pad {
             glib::ControlFlow::Continue
         });
         // A short buzz through feedbackd, as Android's haptic feedback.
-        if let Ok(p) = gio::DBusProxy::for_bus_sync(gio::BusType::Session, gio::DBusProxyFlags::DO_NOT_LOAD_PROPERTIES, None, "org.sigxcpu.Feedback", "/org/sigxcpu/Feedback", "org.sigxcpu.Feedback", gio::Cancellable::NONE) {
-            let hints = glib::VariantDict::new(None).end();
-            p.call("TriggerFeedback", Some(&(crate::APP_ID, "button-pressed", hints, -1i32).to_variant()), gio::DBusCallFlags::NONE, 1000, gio::Cancellable::NONE, |_| {});
-        }
+        crate::ui::util::haptic("button-pressed");
     }
     /// Wires the digit keys: `changed` after every change.
     fn keypad(self: &Rc<Self>, changed: impl Fn() + 'static) {

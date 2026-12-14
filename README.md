@@ -5,8 +5,8 @@ A native GTK4/libadwaita version of [ArrCtrl](https://github.com/VoidedKN0X/ArrC
 [Prowlarr](https://prowlarr.com/), [Bazarr](https://www.bazarr.media/),
 [qBittorrent](https://www.qbittorrent.org/), [autobrr](https://autobrr.com/) and
 [Cleanuparr](https://github.com/Cleanuparr/Cleanuparr), for Linux phones (postmarketOS/Alpine, Phosh).
-Written in Rust against the services' own APIs, with the Ctrl series look of the Android app. No
-Android runtime, no emulation, no web view.
+Written in Rust against the services' own APIs, with the Ctrl Tonal look of ArrCtrl 1.19 for
+Android. No Android runtime, no emulation, no web view.
 
 ## Install on your phone (postmarketOS / Alpine, aarch64)
 
@@ -82,15 +82,26 @@ through fprintd, wrong-PIN waits, lock again after a chosen time, and "Forgot PI
 **Everything else**: an **encrypted backup** of ArrCtrl's own configuration in the same file format
 as the Android app (API keys and passwords are never in it), `arrctrl://movie?tmdb=…` and
 `arrctrl://series?tvdb=…&tmdb=…` links for other apps, **Play in JellyCtrl** and **Open in
-SeerrCtrl** when those apps are installed, light, dark and pure black themes, the system accent
-colour or ArrCtrl's own, reduced transparency, tablet layout, and English, Dutch, French and German.
+SeerrCtrl** when those apps are installed, tablet layout, and English, Dutch, French and German.
+
+**The Ctrl Tonal look**, as in ArrCtrl 1.19 for Android: every screen built from deep tones of one
+colour family (soft light ones in light mode), cards and settings lists as solid rounded blocks one
+tone above the background with icons in small tiles, the download speed inside a glowing ring on
+the Activity tab, square back buttons on every screen under a tab, and the floating pill tab bar
+(see-through in the bar tone; the selected tab on a soft accent pill with its name). Dark and light
+follow Phosh's dark-style setting or your choice (System, Light, Dark, Pure black). **Colour from
+wallpaper** (on by default) takes the tones from the phone's accent colour, otherwise from ArrCtrl's
+own indigo; **Reduce transparency** makes the tab bar solid. Switches tick through feedbackd. The
+system fonts only (the phone's monospace font for labels). And **a hidden easter egg**: hold a tab's
+title for a moment.
 
 Not possible on Phosh: hiding the app in screenshots and in the app switcher (no such feature
 exists for apps there), the Android battery-optimisation and per-app notification channel settings
 (Linux has neither), and ntfy push through the ntfy Android app: here ArrCtrl itself listens on a
 topic of your ntfy server, which you enter on the Notifications screen. "Forgot PIN?" asks for your
 fingerprint first when one is enrolled, as Phosh offers apps no way to ask for the phone's own
-screen lock.
+screen lock. The tab bar is see-through but doesn't blur what scrolls under it, as GTK has no
+background blur.
 
 ## Build
 
@@ -103,8 +114,11 @@ cargo run                                          # run on this computer for te
 ```
 
 For checking screens on a device: `ARRCTRL_TAB=calendar`, `ARRCTRL_PAGE=settings` (or `you`,
-`notifications`, `health`, `movie/<server id>/<id>`, …) and `ARRCTRL_IMPORT=servers.json` (adds the
-servers in that file, in the import format).
+`notifications`, `health`, `movie/<server id>/<id>`, …), `ARRCTRL_THEME=light|dark|black` and
+`ARRCTRL_IMPORT=servers.json` (adds the servers in that file, in the import format). `ARRCTRL_TEST=1`
+runs a separate test instance with its own app ID and keyring items (point `XDG_CONFIG_HOME`,
+`XDG_DATA_HOME` and `XDG_CACHE_HOME` at a temporary folder too), so testing never touches the
+ArrCtrl you use. `scripts/make-icon.py` makes the app icon from the Android launcher icon.
 
 License: GPL-3.0-only, like ArrCtrl. ArrCtrl is an independent app and isn't made by or affiliated
 with the Radarr, Sonarr, Lidarr, Prowlarr, Bazarr, qBittorrent, autobrr or Cleanuparr projects.

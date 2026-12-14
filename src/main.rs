@@ -21,17 +21,31 @@ static BACKGROUND: AtomicBool = AtomicBool::new(false);
 
 pub const APP_ID: &str = "com.vknxworks.ArrCtrl";
 
+/// ARRCTRL_TEST=1: a separate instance for testing (its own app ID and keyring items; point
+/// XDG_CONFIG_HOME, XDG_DATA_HOME and XDG_CACHE_HOME at a temporary folder too). It never
+/// touches the ArrCtrl you use or its servers.
+pub fn test_mode() -> bool {
+    static T: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    *T.get_or_init(|| std::env::var_os("ARRCTRL_TEST").is_some())
+}
+
+/// The application ID (also the keyring items' "application" attribute).
+pub fn app_id() -> &'static str {
+    if test_mode() { "com.vknxworks.ArrCtrl.Test" } else { APP_ID }
+}
+
 fn main() -> gtk::glib::ExitCode {
     tracing_subscriber::fmt()
         .with_env_filter(tracing_subscriber::EnvFilter::try_from_env("ARRCTRL_LOG").unwrap_or_else(|_| "warn,arrctrl=info".into()))
         .init();
     let _ = rt::rt();
     gio::resources_register_include!("arrctrl.gresource").expect("bundled resources");
-    let app = adw::Application::builder().application_id(APP_ID).flags(gio::ApplicationFlags::HANDLES_OPEN | gio::ApplicationFlags::HANDLES_COMMAND_LINE).build();
+    let app = adw::Application::builder().application_id(app_id()).flags(gio::ApplicationFlags::HANDLES_OPEN | gio::ApplicationFlags::HANDLES_COMMAND_LINE).build();
     app.connect_startup(|app| {
         let p = data::prefs::load();
-        theme::init("/com/vknxworks/ArrCtrl", &p.theme);
-        theme::set_options(p.system_accent, p.reduce_transparency);
+        // For checking screens on a device: ARRCTRL_THEME=light|dark|black overrides the setting.
+        let theme = std::env::var("ARRCTRL_THEME").unwrap_or(p.theme.clone());
+        theme::init("/com/vknxworks/ArrCtrl", &theme, p.wallpaper_colour, p.reduce_transparency);
         let quit = gio::SimpleAction::new("quit", None);
         let a = app.clone();
         quit.connect_activate(move |_, _| a.quit());

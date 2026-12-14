@@ -17,7 +17,7 @@ const LICENCE_URL: &str = "https://www.gnu.org/licenses/gpl-3.0.html";
 pub fn open(win: &Window) {
     let body = widgets::column();
     let header = gtk::Box::builder().spacing(16).margin_start(18).margin_end(18).margin_top(8).margin_bottom(8).build();
-    let badge = gtk::Image::builder().icon_name("avatar-default-symbolic").pixel_size(32).css_classes(["hero"]).build();
+    let badge = gtk::Image::builder().icon_name("avatar-default-symbolic").pixel_size(32).css_classes(["avatar-tile"]).build();
     badge.set_size_request(68, 68);
     header.append(&badge);
     let names = gtk::Box::new(gtk::Orientation::Vertical, 4);

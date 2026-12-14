@@ -44,3 +44,29 @@ impl std::error::Error for Message {}
 pub fn fail<T>(text: impl Into<String>) -> anyhow::Result<T> {
     Err(Message(text.into()).into())
 }
+
+thread_local! {
+    static FEEDBACK: std::cell::RefCell<Option<gtk::gio::DBusProxy>> = const { std::cell::RefCell::new(None) };
+}
+
+/// A short vibration through feedbackd, as Android's haptic feedback ("button-pressed" for a tick
+/// or a switch turned on, "button-released" for one turned off). Does nothing without feedbackd.
+pub fn haptic(event: &'static str) {
+    use gtk::prelude::*;
+    use gtk::{gio, glib};
+    let send = move |p: &gio::DBusProxy| {
+        let hints = glib::VariantDict::new(None).end();
+        p.call("TriggerFeedback", Some(&(crate::app_id(), event, hints, -1i32).to_variant()), gio::DBusCallFlags::NONE, 1000, gio::Cancellable::NONE, |_| {});
+    };
+    match FEEDBACK.with(|f| f.borrow().clone()) {
+        Some(p) => send(&p),
+        None => {
+            gio::DBusProxy::for_bus(gio::BusType::Session, gio::DBusProxyFlags::DO_NOT_LOAD_PROPERTIES | gio::DBusProxyFlags::DO_NOT_CONNECT_SIGNALS, None, "org.sigxcpu.Feedback", "/org/sigxcpu/Feedback", "org.sigxcpu.Feedback", gio::Cancellable::NONE, move |r| {
+                if let Ok(p) = r {
+                    send(&p);
+                    FEEDBACK.with(|f| f.replace(Some(p)));
+                }
+            });
+        }
+    }
+}

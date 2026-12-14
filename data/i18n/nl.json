@@ -109,6 +109,7 @@
 "At least {a0} digits, different from your phone's PIN. If you forget it, the only way back in is to add your servers again.": "Minstens {a0} cijfers, anders dan de pincode van je telefoon. Als je ze vergeet, kom je er alleen weer in door je servers opnieuw toe te voegen.",
 "At least {a0} digits, separate from your phone's PIN": "Minstens {a0} cijfers, los van de pincode van je telefoon",
 "Audio": "Audio",
+"Back": "Terug",
 "Back up configuration": "Een back-up van de configuratie maken",
 "Back up now": "Nu een back-up maken",
 "Background checks run while ArrCtrl is open or in the background (it starts at login while notifications are on). With ntfy, your servers wake ArrCtrl the moment something happens; ArrCtrl then checks and notifies you. The README explains how to point each service at the address below.": "Controles op de achtergrond lopen terwijl ArrCtrl open is of op de achtergrond draait (het start bij het aanmelden zolang meldingen aan staan). Met ntfy wekken je servers ArrCtrl zodra er iets gebeurt; ArrCtrl controleert dan en verwittigt je. De README legt uit hoe je elke dienst naar het adres hieronder laat wijzen.",

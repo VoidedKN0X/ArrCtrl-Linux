@@ -75,6 +75,7 @@ pub(crate) struct Model {
     // Widgets
     body: gtk::Box,
     hero: gtk::Box,
+    ring: crate::ui::ring::RingHero,
     segs: RefCell<Vec<(Seg, gtk::ToggleButton)>>,
     add_button: gtk::Button,
     alt_button: gtk::Button,
@@ -399,12 +400,10 @@ impl Model {
         }
     }
 
-    /// Combined qBittorrent speeds as the hero card: download speed big on the accent, upload and free
-    /// space underneath, plus a note when alternative limits are on. Tapping it opens the speed limits.
+    /// Combined qBittorrent speeds as the Pulse ring (ActivityScreen SpeedStrip): the download speed
+    /// inside one ring, lit while something downloads, with the upload speed and free space under it,
+    /// plus a note when alternative limits are on. Tapping it opens the speed limits.
     fn render_hero(&self, tr: Option<Transfer>) {
-        while let Some(c) = self.hero.first_child() {
-            self.hero.remove(&c);
-        }
         let Some(tr) = tr else {
             self.hero.set_visible(false);
             return;
@@ -412,19 +411,19 @@ impl Model {
         self.hero.set_visible(true);
         let dl = crate::fmt::speed(tr.dl_speed);
         let (num, unit) = dl.rsplit_once(' ').map(|(a, b)| (a.to_string(), b.to_string())).unwrap_or((dl.clone(), String::new()));
-        self.hero.append(&w::label(t("Download speed")));
-        let big = gtk::Box::new(gtk::Orientation::Horizontal, 6);
-        big.append(&gtk::Label::builder().label(&num).css_classes(["big-number"]).build());
-        big.append(&gtk::Label::builder().label(&unit).css_classes(["stat-value"]).valign(gtk::Align::End).margin_bottom(4).build());
-        self.hero.append(&big);
         let mut line = vec![format!("{} {}", t("Upload speed"), crate::fmt::speed(tr.up_speed))];
         if let Some(free) = tr.free_space {
             line.push(f("{a0} free", &[("a0", &crate::fmt::bytes(free))]));
         }
-        self.hero.append(&w::text(&line.join(", "), &["mono"]));
-        if tr.alt_speed {
-            self.hero.append(&w::text(t("Alternative limits on"), &["caption"]));
-        }
+        let unit = (!unit.is_empty()).then(|| format!(" {unit}"));
+        self.ring.set(
+            &num,
+            unit.as_deref(),
+            t("Download speed"),
+            if tr.dl_speed > 0 { 1.0 } else { 0.0 },
+            Some(&line.join(", ")),
+            tr.alt_speed.then(|| t("Alternative limits on")),
+        );
     }
 }
 
@@ -501,7 +500,9 @@ fn build(win: &Window, header: &adw::HeaderBar, holder: &gtk::Box) -> Option<Rc<
     }
     let body = gtk::Box::new(gtk::Orientation::Vertical, 0);
     body.set_margin_bottom(w::BOTTOM_CLEARANCE + 12);
-    let hero = gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(4).css_classes(["hero"]).margin_start(12).margin_end(12).margin_bottom(6).visible(false).build();
+    let hero = gtk::Box::builder().orientation(gtk::Orientation::Vertical).css_classes(["hero"]).margin_start(20).margin_end(20).margin_bottom(6).visible(false).build();
+    let ring = crate::ui::ring::RingHero::new();
+    hero.append(&ring.root);
     let add_button = w::icon_button("list-add-symbolic", t("Add torrent"), |_| {});
     let alt_button = w::icon_button("media-seek-forward-symbolic", t("Turn on alternative speed limits"), |_| {});
     let limits_button = w::icon_button("preferences-other-symbolic", t("Global speed limits"), |_| {});
@@ -541,6 +542,7 @@ fn build(win: &Window, header: &adw::HeaderBar, holder: &gtk::Box) -> Option<Rc<
         history_filter: Cell::new(0),
         body: body.clone(),
         hero: hero.clone(),
+        ring,
         segs: RefCell::new(vec![]),
         add_button: add_button.clone(),
         alt_button: alt_button.clone(),

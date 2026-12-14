@@ -20,14 +20,23 @@ pub const BOTTOM_CLEARANCE: i32 = 96;
 
 // ---------------------------------------------------------------- pages
 
-/// A pushed screen: header with back button and title, `content` below (put it in [scroll] yourself
-/// when it should scroll). Returns the page and its header (for actions).
+/// A pushed screen with Android's CtrlDetailTopBar: a 44 square back button, the title on the left
+/// (titleLarge, following the page's title when it changes), actions on the right (pack_end);
+/// `content` below (put it in [scroll] yourself when it should scroll). Returns the page and its
+/// header (for actions).
 pub fn page(title: &str, content: &impl IsA<gtk::Widget>) -> (adw::NavigationPage, adw::HeaderBar) {
-    let header = adw::HeaderBar::new();
+    let header = adw::HeaderBar::builder().show_back_button(false).css_classes(["ctrl-backbar"]).build();
+    header.set_title_widget(Some(&gtk::Box::new(gtk::Orientation::Horizontal, 0)));
+    let back = gtk::Button::builder().icon_name("go-previous-symbolic").tooltip_text(t("Back")).css_classes(["square-button"]).valign(gtk::Align::Center).action_name("navigation.pop").build();
+    header.pack_start(&back);
+    let label = gtk::Label::builder().label(title).xalign(0.0).ellipsize(gtk::pango::EllipsizeMode::End).css_classes(["back-title"]).valign(gtk::Align::Center).build();
+    header.pack_start(&label);
     let tv = adw::ToolbarView::new();
     tv.add_top_bar(&header);
     tv.set_content(Some(content));
-    (adw::NavigationPage::builder().title(if title.is_empty() { "ArrCtrl" } else { title }).child(&tv).build(), header)
+    let page = adw::NavigationPage::builder().title(if title.is_empty() { "ArrCtrl" } else { title }).child(&tv).build();
+    page.connect_title_notify(move |p| label.set_label(&p.title()));
+    (page, header)
 }
 
 /// A vertical box in a scrolled, width-clamped column (the usual screen body).
@@ -43,19 +52,29 @@ pub fn column() -> gtk::Box {
     b
 }
 
-/// Big tab title ("Movies").
+/// A tab's title ("Movies"): headlineSmall, semibold, right under the wordmark (TabTitle).
 pub fn tab_title(text: &str) -> gtk::Label {
-    let l = gtk::Label::builder().label(text).xalign(0.0).css_classes(["tab-title"]).build();
-    // Hold it for a little surprise.
+    let l = gtk::Label::builder().label(text).xalign(0.0).ellipsize(gtk::pango::EllipsizeMode::End).css_classes(["tab-title"]).build();
+    // Easter egg: hold the title for a moment (secretHold, 800 ms).
     let hold = gtk::GestureLongPress::new();
+    hold.set_delay_factor(1.6);
     hold.connect_pressed(|_, _, _| crate::ui::egg::pirate());
     l.add_controller(hold);
     l
 }
 
-/// Mono, upper-case section label in the muted colour.
+/// Section label (CtrlLabel): the system monospace font, small, in the muted colour. Since Pulse
+/// it keeps the text's own case.
 pub fn label(text: &str) -> gtk::Label {
-    gtk::Label::builder().label(text.to_uppercase()).xalign(0.0).css_classes(["ctrl-label"]).ellipsize(gtk::pango::EllipsizeMode::End).build()
+    gtk::Label::builder().label(text).xalign(0.0).css_classes(["ctrl-label"]).ellipsize(gtk::pango::EllipsizeMode::End).build()
+}
+
+/// A row's icon in its small rounded tile (GroupRow: 36, corners 12, icon 18, the raised tone).
+pub fn row_tile(name: &str) -> gtk::Image {
+    let i = gtk::Image::from_icon_name(name);
+    i.add_css_class("row-tile");
+    i.set_valign(gtk::Align::Center);
+    i
 }
 
 // ---------------------------------------------------------------- groups and rows
@@ -111,9 +130,7 @@ impl Group {
 
 fn prefix_icon(row: &adw::ActionRow, icon: Option<&str>) {
     if let Some(i) = icon {
-        let img = gtk::Image::from_icon_name(i);
-        img.add_css_class("dim-label");
-        row.add_prefix(&img);
+        row.add_prefix(&row_tile(i));
     }
 }
 
@@ -161,11 +178,13 @@ pub fn switch_row(title: &str, subtitle: Option<&str>, icon: Option<&str>, activ
         r.set_subtitle(&glib::markup_escape_text(s));
     }
     if let Some(i) = icon {
-        let img = gtk::Image::from_icon_name(i);
-        img.add_css_class("dim-label");
-        r.add_prefix(&img);
+        r.add_prefix(&row_tile(i));
     }
-    r.connect_active_notify(move |r| on(r.is_active()));
+    r.connect_active_notify(move |r| {
+        // A light tick when flipped, like the system switches (islandToggle).
+        crate::ui::util::haptic(if r.is_active() { "button-pressed" } else { "button-released" });
+        on(r.is_active())
+    });
     r
 }
 
@@ -434,7 +453,7 @@ pub fn text(s: &str, css: &[&str]) -> gtk::Label {
     l
 }
 
-/// The main call to action: accent fill, 52px tall.
+/// The main call to action (CtrlPrimaryButton): the strong accent tone, 56px tall.
 pub fn cta(label: &str, icon: Option<&str>, on: impl Fn(&gtk::Button) + 'static) -> gtk::Button {
     let b = gtk::Button::builder().css_classes(["cta"]).build();
     let content = adw::ButtonContent::builder().label(label).build();

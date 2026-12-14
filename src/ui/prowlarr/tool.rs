@@ -88,7 +88,7 @@ pub fn tabs(names: Vec<String>, build: impl Fn(usize) -> gtk::Widget + 'static) 
 
 /// A row of number tiles: (label, value, highlight in red).
 pub fn stat_tiles(items: &[(String, String, bool)]) -> gtk::Widget {
-    let b = gtk::Box::builder().orientation(gtk::Orientation::Horizontal).spacing(8).homogeneous(true).margin_start(18).margin_end(18).margin_top(6).margin_bottom(6).build();
+    let b = gtk::Box::builder().orientation(gtk::Orientation::Horizontal).spacing(8).homogeneous(true).margin_start(20).margin_end(20).margin_top(6).margin_bottom(6).build();
     for (label, value, hi) in items {
         let c = gtk::Box::new(gtk::Orientation::Vertical, 2);
         let v = gtk::Label::builder().label(value).xalign(0.0).css_classes(["stat-value"]).ellipsize(gtk::pango::EllipsizeMode::End).build();
@@ -96,10 +96,7 @@ pub fn stat_tiles(items: &[(String, String, bool)]) -> gtk::Widget {
             v.add_css_class("error-text");
         }
         c.append(&v);
-        let l = widgets::label(label);
-        l.set_ellipsize(gtk::pango::EllipsizeMode::None);
-        l.set_wrap(true);
-        c.append(&l);
+        c.append(&gtk::Label::builder().label(label.as_str()).xalign(0.0).wrap(true).lines(2).ellipsize(gtk::pango::EllipsizeMode::End).css_classes(["stat-label"]).build());
         b.append(&c);
     }
     b.upcast()
