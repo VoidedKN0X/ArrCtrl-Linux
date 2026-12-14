@@ -88,7 +88,7 @@ SeerrCtrl** when those apps are installed, tablet layout, and English, Dutch, Fr
 colour family (soft light ones in light mode), cards and settings lists as solid rounded blocks one
 tone above the background with icons in small tiles, the download speed inside a glowing ring on
 the Activity tab, square back buttons on every screen under a tab, and the floating pill tab bar
-(see-through in the bar tone; the selected tab on a soft accent pill with its name). Dark and light
+(see-through in the bar tone over a blur of what scrolls under it; the selected tab on a soft accent pill with its name). Dark and light
 follow Phosh's dark-style setting or your choice (System, Light, Dark, Pure black). **Colour from
 wallpaper** (on by default) takes the tones from the phone's accent colour, otherwise from ArrCtrl's
 own indigo; **Reduce transparency** makes the tab bar solid. Switches tick through feedbackd. The
@@ -100,8 +100,7 @@ exists for apps there), the Android battery-optimisation and per-app notificatio
 (Linux has neither), and ntfy push through the ntfy Android app: here ArrCtrl itself listens on a
 topic of your ntfy server, which you enter on the Notifications screen. "Forgot PIN?" asks for your
 fingerprint first when one is enrolled, as Phosh offers apps no way to ask for the phone's own
-screen lock. The tab bar is see-through but doesn't blur what scrolls under it, as GTK has no
-background blur.
+screen lock.
 
 ## Build
 
@@ -118,7 +117,7 @@ For checking screens on a device: `ARRCTRL_TAB=calendar`, `ARRCTRL_PAGE=settings
 `ARRCTRL_IMPORT=servers.json` (adds the servers in that file, in the import format). `ARRCTRL_TEST=1`
 runs a separate test instance with its own app ID and keyring items (point `XDG_CONFIG_HOME`,
 `XDG_DATA_HOME` and `XDG_CACHE_HOME` at a temporary folder too), so testing never touches the
-ArrCtrl you use. `scripts/make-icon.py` makes the app icon from the Android launcher icon.
+ArrCtrl you use. `scripts/make-icon.py` makes the app icon from the Android launcher icon. `ARRCTRL_TEST_FRAMES=<seconds>` scrolls the open tab's list for 4 s after that many seconds and prints the frame times; `CTRL_BLUR=0` turns the blur off and `CTRL_BLUR_RADIUS=<px>` changes its radius (15 by default).
 
 License: GPL-3.0-only, like ArrCtrl. ArrCtrl is an independent app and isn't made by or affiliated
 with the Radarr, Sonarr, Lidarr, Prowlarr, Bazarr, qBittorrent, autobrr or Cleanuparr projects.
