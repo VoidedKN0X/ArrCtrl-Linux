@@ -23,7 +23,7 @@ use crate::api::{Api, health, qbit};
 use crate::data::servers::{self, Server, ServiceType};
 use crate::data::{keys, lock, prefs};
 use crate::i18n::{f, p, t};
-use crate::{fmt, rt};
+use crate::{fmt, ntfyctrl, rt};
 
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
 pub enum Event {
@@ -346,16 +346,16 @@ fn post(app: &adw::Application, alerts: &[Alert]) {
             if list.len() > 7 {
                 lines.push(f("+{a0} more", &[("a0", &(list.len() - 7))]));
             }
-            let n = gio::Notification::new(&title);
+            let mut n = ntfyctrl::Note::new(&title);
             n.set_body(Some(&lines.join("\n")));
             n.set_priority(event.priority());
             n.set_icon(&gio::ThemedIcon::new(crate::APP_ID));
             let open = if matches!(event, Event::Health | Event::Disk | Event::Offline) { "health" } else { "activity" };
             n.set_default_action_and_target_value("app.open", Some(&open.to_variant()));
-            app.send_notification(Some(&format!("summary:{}", event.name())), &n);
+            ntfyctrl::send(app, Some(&format!("summary:{}", event.name())), &n);
         } else {
             for a in list {
-                let n = gio::Notification::new(&a.title);
+                let mut n = ntfyctrl::Note::new(&a.title);
                 if !a.text.is_empty() {
                     n.set_body(Some(&a.text));
                 }
@@ -363,7 +363,7 @@ fn post(app: &adw::Application, alerts: &[Alert]) {
                 n.set_icon(&gio::ThemedIcon::new(crate::APP_ID));
                 n.set_category(Some("transfer"));
                 n.set_default_action_and_target_value("app.open", Some(&a.open.to_variant()));
-                app.send_notification(Some(&format!("{}:{}", a.event.name(), a.key)), &n);
+                ntfyctrl::send(app, Some(&format!("{}:{}", a.event.name(), a.key)), &n);
             }
         }
     }
@@ -424,6 +424,18 @@ thread_local! {
 }
 
 pub fn push_state() -> PushState {
+    if ntfyctrl::in_use() {
+        // NtfyCtrl holds the stream: its state, in the same words.
+        let p = prefs::load();
+        if !(p.notify_enabled && p.push_enabled && !p.push_server.is_empty() && !p.push_topic.is_empty()) {
+            return PushState::Off;
+        }
+        return match ntfyctrl::stream_state(&p.push_server, &p.push_topic).as_deref() {
+            Some("connected") => PushState::Connected,
+            Some("waiting") | Some("failed") => PushState::Unavailable,
+            _ => PushState::Connecting,
+        };
+    }
     PUSH_STATE.with(|p| p.get())
 }
 
@@ -446,7 +458,9 @@ fn changed() {
 
 /// Whether ArrCtrl keeps running with the window closed (notifications on).
 pub fn keeps_running() -> bool {
-    prefs::load().notify_enabled
+    let p = prefs::load();
+    // Handed over to NtfyCtrl, only the "downloading" notification needs ArrCtrl running.
+    p.notify_enabled && (!ntfyctrl::in_use() || p.notify_ongoing)
 }
 
 /// A new random ntfy topic ("up" + 12 letters and digits, as ntfy's own UnifiedPush topics).
@@ -459,7 +473,13 @@ pub fn new_topic() -> String {
 
 /// Checks straight away (a wake-up arrived, or you tapped Check now). Checks never overlap.
 pub fn check_now(push: bool) {
+    check_now_then(push, || {});
+}
+
+/// `check_now`, then `done` (also when a check was already running).
+fn check_now_then(push: bool, done: impl FnOnce() + 'static) {
     if CHECKING.with(|c| c.replace(true)) {
+        done();
         return;
     }
     rt::spawn_local(async move {
@@ -474,14 +494,45 @@ pub fn check_now(push: bool) {
         }
         changed();
         kick_ongoing();
+        done();
     });
+}
+
+/// NtfyCtrl woke ArrCtrl: a push on its topic (a wake-up call, as from its own stream) or a due
+/// background check.
+pub fn on_wake(trigger: ntfyctrl::Trigger, work: ntfyctrl::Work) {
+    let push = matches!(trigger, ntfyctrl::Trigger::Push { .. });
+    if push {
+        set_state(|s| s.last_push = fmt::now());
+    }
+    check_now_then(push, move || work.finish());
+}
+
+/// What NtfyCtrl does for ArrCtrl: the push topic and the check interval (as `apply`).
+fn registration(p: &prefs::Prefs) -> ntfyctrl::Registration {
+    let push = p.notify_enabled && p.push_enabled && !p.push_server.is_empty() && !p.push_topic.is_empty();
+    ntfyctrl::Registration {
+        name: "ArrCtrl",
+        enabled: p.notify_enabled,
+        topics: if push { vec![(p.push_server.clone(), p.push_topic.clone())] } else { vec![] },
+        check_every_min: p.notify_interval,
+        // At login ArrCtrl checked 20 seconds after it had started.
+        first_check_after_s: 20,
+        push_min_gap_s: 0,
+        extra_checks: vec![],
+        // The "downloading" notification updates every minute while something downloads.
+        resident: p.notify_ongoing,
+        background_args: vec!["--background".into()],
+        categories: Event::ALL.iter().map(|e| (e.name().to_string(), e.label().to_string(), p.notify_events.iter().any(|x| x == e.name()))).collect(),
+        settings_action: String::new(),
+    }
 }
 
 fn kick_ongoing() {
     let p = prefs::load();
     let Some(app) = APP.with(|a| a.borrow().clone()) else { return };
     if !p.notify_enabled || !p.notify_ongoing || blocked() {
-        app.withdraw_notification("ongoing");
+        ntfyctrl::withdraw(&app, "ongoing");
         if let Some(id) = ONGOING.with(|o| o.borrow_mut().take()) {
             id.remove();
         }
@@ -496,14 +547,14 @@ fn kick_ongoing() {
         rt::spawn_local(async move {
             match rt::run(ongoing(muted)).await {
                 Some((title, lines)) => {
-                    let n = gio::Notification::new(&title);
+                    let mut n = ntfyctrl::Note::new(&title);
                     n.set_body(Some(&lines.iter().take(6).cloned().collect::<Vec<_>>().join("\n")));
                     n.set_priority(gio::NotificationPriority::Low);
                     n.set_icon(&gio::ThemedIcon::new(crate::APP_ID));
                     n.set_default_action_and_target_value("app.open", Some(&"activity".to_variant()));
-                    app.send_notification(Some("ongoing"), &n);
+                    ntfyctrl::send(&app, Some("ongoing"), &n);
                 }
-                None => app.withdraw_notification("ongoing"),
+                None => ntfyctrl::withdraw(&app, "ongoing"),
             }
         });
     };
@@ -610,6 +661,28 @@ pub fn apply() {
     if let Some(id) = TIMER.with(|t| t.borrow_mut().take()) {
         id.remove();
     }
+    if ntfyctrl::in_use() {
+        // NtfyCtrl listens and keeps the time; ArrCtrl only checks when it's woken, and stays
+        // running only for the "downloading" notification.
+        PUSH.with(|x| x.replace(None));
+        PUSH_STATE.with(|x| x.set(PushState::Off));
+        kick_ongoing();
+        HELD.with(|h| {
+            let mut h = h.borrow_mut();
+            if keeps_running() && h.is_none() {
+                *h = Some(app.hold());
+            } else if !keeps_running() {
+                *h = None;
+            }
+        });
+        set_autostart(false);
+        ntfyctrl::register(&registration(&p));
+        if lock::is_open() {
+            let _ = servers::apply_sealing();
+        }
+        return;
+    }
+    ntfyctrl::unregister();
     if p.notify_enabled && p.notify_interval > 0 {
         let id = glib::timeout_add_seconds_local(p.notify_interval * 60, || {
             check_now(false);
@@ -655,7 +728,7 @@ fn set_autostart(on: bool) {
 pub fn start(app: &adw::Application) {
     APP.with(|a| a.replace(Some(app.clone())));
     apply();
-    if prefs::load().notify_enabled {
+    if prefs::load().notify_enabled && !ntfyctrl::in_use() {
         // A first check soon after start (login), so nothing waits for the first interval.
         glib::timeout_add_seconds_local_once(20, || check_now(false));
     }
