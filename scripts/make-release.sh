@@ -21,6 +21,8 @@ install -m 755 arrctrl ~/.local/bin/
 sed "s#^Exec=arrctrl#Exec=$HOME/.local/bin/arrctrl#" com.vknxworks.ArrCtrl.desktop > ~/.local/share/applications/com.vknxworks.ArrCtrl.desktop
 install -m 644 com.vknxworks.ArrCtrl.png ~/.local/share/icons/hicolor/256x256/apps/
 pkill -x arrctrl 2>/dev/null || true
+gtk4-update-icon-cache -q -t -f ~/.local/share/icons/hicolor 2>/dev/null || true
+update-desktop-database -q ~/.local/share/applications 2>/dev/null || true
 for m in x-scheme-handler/arrctrl x-scheme-handler/magnet application/x-bittorrent; do xdg-mime default com.vknxworks.ArrCtrl.desktop $m 2>/dev/null || true; done
 echo "ArrCtrl installed. Open it from the app grid."
 INST

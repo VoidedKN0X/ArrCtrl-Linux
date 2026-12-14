@@ -369,6 +369,10 @@ impl Model {
                 _ => 0,
             };
             b.set_label(&if count > 0 { f("{a0} {a1}", &[("a0", &base), ("a1", &count)]) } else { base.to_string() });
+            // Long names (Dutch "Geschiedenis") shorten with "…" instead of widening the screen.
+            if let Some(l) = b.child().and_downcast::<gtk::Label>() {
+                l.set_ellipsize(gtk::pango::EllipsizeMode::End);
+            }
             if b.is_active() != (*s == seg) {
                 b.set_active(*s == seg);
             }

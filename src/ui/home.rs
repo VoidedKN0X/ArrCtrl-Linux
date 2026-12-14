@@ -52,6 +52,19 @@ pub fn page(win: &Window) -> adw::NavigationPage {
         headers.push(h);
     }
     let switcher = adw::ViewSwitcher::builder().stack(&stack).policy(adw::ViewSwitcherPolicy::Narrow).build();
+    // Long tab names (Dutch "Activiteit", German "Aktivität") must not make the bar wider than
+    // the phone: let the labels shorten with "…" when there's no room.
+    fn ellipsize_labels(w: &gtk::Widget) {
+        if let Some(l) = w.downcast_ref::<gtk::Label>() {
+            l.set_ellipsize(gtk::pango::EllipsizeMode::End);
+        }
+        let mut c = w.first_child();
+        while let Some(ch) = c {
+            ellipsize_labels(&ch);
+            c = ch.next_sibling();
+        }
+    }
+    ellipsize_labels(switcher.upcast_ref());
     let bar = gtk::Box::new(gtk::Orientation::Horizontal, 0);
     bar.add_css_class("ctrl-tabbar");
     bar.set_halign(gtk::Align::Center);

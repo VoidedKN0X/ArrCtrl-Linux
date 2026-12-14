@@ -100,7 +100,8 @@ pub(super) fn open(win: &Window, link: Option<String>, file: Option<PathBuf>) {
 
     let options = Group::new(Some(t("Options")));
     col.append(&options.root);
-    let cat_holder = gtk::Box::new(gtk::Orientation::Vertical, 0);
+    // The Category row, swapped in place in the options list when the categories (re)load.
+    let cat_holder = CatSlot { list: options.list.clone(), row: Rc::new(RefCell::new(None)), pos: if qbits.len() > 1 { 1 } else { 0 } };
     if qbits.len() > 1 {
         let (srv, cat, ch, wn) = (server.clone(), category.clone(), cat_holder.clone(), win.clone());
         let list = qbits.clone();
@@ -111,7 +112,6 @@ pub(super) fn open(win: &Window, link: Option<String>, file: Option<PathBuf>) {
             }
         }));
     }
-    options.add(&cat_holder);
     let st = stopped.clone();
     options.add(&w::switch_row(t("Add stopped"), Some(t("Don't start downloading straight away")), None, false, move |v| st.set(v)));
     load_categories(win, &cat_holder, qbits[0].clone(), category.clone());
@@ -214,7 +214,14 @@ pub(super) fn open(win: &Window, link: Option<String>, file: Option<PathBuf>) {
     win.push(&page);
 }
 
-fn load_categories(win: &Window, holder: &gtk::Box, server: crate::data::servers::Server, category: Rc<RefCell<String>>) {
+#[derive(Clone)]
+struct CatSlot {
+    list: gtk::ListBox,
+    row: Rc<RefCell<Option<adw::ActionRow>>>,
+    pos: i32,
+}
+
+fn load_categories(win: &Window, holder: &CatSlot, server: crate::data::servers::Server, category: Rc<RefCell<String>>) {
     let (holder, win) = (holder.clone(), win.clone());
     let api = Api::new(&server);
     rt::spawn_local(async move {
@@ -222,14 +229,16 @@ fn load_categories(win: &Window, holder: &gtk::Box, server: crate::data::servers
         if !category.borrow().is_empty() && !cats.contains(&category.borrow()) {
             category.replace(String::new());
         }
-        while let Some(c) = holder.first_child() {
-            holder.remove(&c);
-        }
         let mut opts = vec![(String::new(), t("No category").to_string())];
         opts.extend(cats.into_iter().map(|c| (c.clone(), c)));
         let cur = category.borrow().clone();
-        holder.append(&w::choice_row(&win, t("Category"), Some("folder-symbolic"), opts, cur, move |c| {
+        let row = w::choice_row(&win, t("Category"), Some("folder-symbolic"), opts, cur, move |c| {
             category.replace(c);
-        }));
+        });
+        if let Some(old) = holder.row.borrow_mut().take() {
+            holder.list.remove(&old);
+        }
+        holder.list.insert(&row, holder.pos);
+        holder.row.replace(Some(row));
     });
 }
