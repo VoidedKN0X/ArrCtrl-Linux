@@ -38,11 +38,13 @@ button.suggested-action { background: var(--ctrl-strong); color: var(--ctrl-on-s
 
 /* Sub screen top bars (CtrlDetailTopBar): a 44 square back button, the title on the left (titleLarge). */
 headerbar.ctrl-backbar { padding: 10px 12px 10px 14px; min-height: 44px; background: var(--window-bg-color); box-shadow: none; }
-headerbar.ctrl-backbar .square-button { margin-right: 14px; }
+headerbar.ctrl-backbar .start > .square-button { margin-right: 14px; }
 headerbar.ctrl-backbar .square-button image { -gtk-icon-size: 20px; }
 .back-title { font-size: 18px; font-weight: 600; letter-spacing: -0.1px; }
 /* Main tabs (CtrlTopBar): the wordmark, actions and the profile picture. */
-headerbar.ctrl-topbar { padding: 12px 14px 4px 14px; min-height: 44px; box-shadow: none; }
+/* With the header bar's own 6 a side and the wordmark's 6: the wordmark 20 in, the profile picture 20 from
+   the right (CtrlTopBar: Gutter on both sides). */
+headerbar.ctrl-topbar { padding: 12px 14px 4px 8px; min-height: 44px; box-shadow: none; }
 
 /* ArrCtrl */
 /* CtrlWordmark: "ArrCtrl", titleSmall in the muted tone. */
