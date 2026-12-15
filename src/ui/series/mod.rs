@@ -640,21 +640,21 @@ fn library(win: &Window, header: &adw::HeaderBar) -> gtk::Widget {
         });
     }));
 
-    // Header actions: add, grid/list, sort, search; refresh on the left (pull to refresh on Android).
+    // Title row actions as on Movies (SeriesScreen.kt TabTitle): search, sort, grid/list, add;
+    // refresh on the left of the header (pull to refresh on Android).
     let st = state.clone();
-    header.pack_end(&w::icon_button("list-add-symbolic", t("Add series"), move |_| {
+    let add_btn = w::icon_button("list-add-symbolic", t("Add series"), move |_| {
         if let Some(s) = st.server() {
             add::open(&st.win, &s.id, None);
         }
-    }));
+    });
     let st = state.clone();
     grid_btn.connect_clicked(move |_| {
         prefs::update(|x| x.series_grid = !x.series_grid);
         st.render();
     });
-    header.pack_end(&grid_btn);
     let st = state.clone();
-    header.pack_end(&w::icon_button("view-sort-descending-symbolic", t("Sort"), move |_| {
+    let sort_btn = w::icon_button("view-sort-ascending-symbolic", t("Sort"), move |_| {
         let pr = prefs::load();
         let opts: Vec<((String, bool), String)> = SORTS
             .iter()
@@ -668,9 +668,9 @@ fn library(win: &Window, header: &adw::HeaderBar) -> gtk::Widget {
             });
             st2.render();
         });
-    }));
+    });
     let (sb, st) = (search_bar.clone(), state.clone());
-    header.pack_end(&w::icon_button("system-search-symbolic", t("Search"), move |_| {
+    let search_btn = w::icon_button("system-search-symbolic", t("Search"), move |_| {
         let on = !sb.reveals_child();
         sb.set_reveal_child(on);
         if on {
@@ -678,7 +678,13 @@ fn library(win: &Window, header: &adw::HeaderBar) -> gtk::Widget {
         } else {
             st.search.set_text("");
         }
-    }));
+    });
+    title_row.append(&gtk::Box::builder().hexpand(true).build());
+    for b in [&search_btn, &sort_btn, &grid_btn, &add_btn] {
+        b.set_valign(gtk::Align::Center);
+        title_row.append(b);
+    }
+    title_row.set_margin_end(8);
     let st = state.clone();
     header.pack_start(&w::icon_button("view-refresh-symbolic", t("Retry"), move |_| st.load()));
 
