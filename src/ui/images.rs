@@ -64,6 +64,9 @@ pub fn load(pic: &gtk::Picture, server: &Server, path: &str) {
                     }
                 }
             }
+            // At most 6 downloads at a time, however fast a long grid scrolls.
+            static GATE: tokio::sync::Semaphore = tokio::sync::Semaphore::const_new(6);
+            let _turn = GATE.acquire().await.ok()?;
             let b = api.get_bytes(&u2).await.ok()?;
             let _ = std::fs::create_dir_all(cache_dir());
             let _ = std::fs::write(&file, &b);
