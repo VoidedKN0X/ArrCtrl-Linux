@@ -117,7 +117,7 @@ For checking screens on a device: `ARRCTRL_TAB=calendar`, `ARRCTRL_PAGE=settings
 `ARRCTRL_IMPORT=servers.json` (adds the servers in that file, in the import format). `ARRCTRL_TEST=1`
 runs a separate test instance with its own app ID and keyring items (point `XDG_CONFIG_HOME`,
 `XDG_DATA_HOME` and `XDG_CACHE_HOME` at a temporary folder too), so testing never touches the
-ArrCtrl you use. `scripts/make-icon.py` makes the app icon from the Android launcher icon. `ARRCTRL_TEST_FRAMES=<seconds>` scrolls the open tab's list for 4 s after that many seconds and prints the frame times; `CTRL_BLUR=0` turns the blur off and `CTRL_BLUR_RADIUS=<px>` changes its radius (15 by default).
+ArrCtrl you use. `scripts/make-icon.py` makes the app icon from the Android launcher icon. In builds with the `testhooks` feature, `ARRCTRL_TEST_FRAMES=<seconds>` scrolls the open tab's list for 4 s after that many seconds and prints the frame times; `CTRL_BLUR=0` turns the blur off and `CTRL_BLUR_RADIUS=<dp>` changes its radius (44 dp, as on Android).
 
 License: GPL-3.0-only, like ArrCtrl. ArrCtrl is an independent app and isn't made by or affiliated
 with the Radarr, Sonarr, Lidarr, Prowlarr, Bazarr, qBittorrent, autobrr or Cleanuparr projects.

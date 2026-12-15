@@ -33,6 +33,7 @@ impl RingHero {
         let area = gtk::DrawingArea::builder().content_width(SIZE).content_height(SIZE).halign(gtk::Align::Center).build();
         let shown = Rc::new(Cell::new(0.0f64));
         let sh = shown.clone();
+        let sg = shown.clone();
         area.set_draw_func(move |_, cr, w, h| draw(cr, w, h, sh.get()));
         // The ring is drawn in the palette's colours: draw it again when they change.
         let weak = area.downgrade();
@@ -55,7 +56,25 @@ impl RingHero {
         inner.append(&label);
         let o = gtk::Overlay::new();
         o.set_halign(gtk::Align::Center);
-        o.set_child(Some(&area));
+        // The glow (CtrlHeroRing): the lit arc at 55% (35% in light mode) under the ring, blurred 14 like
+        // Compose's blur(14.dp) (glow.rs).
+        let glow = crate::ui::glow::Glow::new(&area, 14.0, move |cr, w, h| {
+            let sweep = sg.get() * std::f64::consts::TAU;
+            if sweep <= 0.0 {
+                return;
+            }
+            let pal = crate::theme::palette();
+            let c = pal.accent;
+            let stroke = STROKE as f64;
+            let r = w.min(h) as f64 / 2.0 - (stroke / 2.0 + 8.0);
+            let start = -std::f64::consts::FRAC_PI_2;
+            cr.set_source_rgba(c.0 as f64, c.1 as f64, c.2 as f64, if pal.dark { 0.55 } else { 0.35 });
+            cr.set_line_width(stroke);
+            cr.set_line_cap(gtk::cairo::LineCap::Round);
+            cr.arc(w as f64 / 2.0, h as f64 / 2.0, r, start, start + sweep);
+            let _ = cr.stroke();
+        });
+        o.set_child(Some(&glow));
         o.add_overlay(&inner);
         let line = gtk::Label::builder().css_classes(["ring-line"]).wrap(true).justify(gtk::Justification::Center).margin_top(14).build();
         let sub = gtk::Label::builder().css_classes(["ring-sub"]).wrap(true).justify(gtk::Justification::Center).build();
@@ -120,15 +139,6 @@ fn draw(cr: &gtk::cairo::Context, w: i32, h: i32, frac: f64) {
         return;
     }
     let start = -FRAC_PI_2;
-    // The glow: wide, faint strokes under the ring, in place of Compose's 14dp blur.
-    let glow = if pal.dark { 0.55 } else { 0.35 };
-    cr.set_line_cap(gtk::cairo::LineCap::Round);
-    for (extra, a) in [(26.0, 0.10), (16.0, 0.16), (8.0, 0.24)] {
-        set(pal.accent, glow * a);
-        cr.set_line_width(STROKE + extra);
-        cr.arc(cx, cy, r, start, start + sweep);
-        let _ = cr.stroke();
-    }
     // Drawn in short pieces so the colour runs along the ring: accent, lighter halfway round, accent.
     let light = pal.accent.lerp(Rgb(1.0, 1.0, 1.0), 0.45);
     cr.set_line_width(STROKE);
