@@ -122,6 +122,8 @@ struct Lib {
     selection: RefCell<HashSet<i64>>,
     visible: RefCell<Vec<Movie>>,
     store: gtk::gio::ListStore,
+    /// What the store shows now (see render).
+    shown: RefCell<String>,
     chips_box: gtk::Box,
     title_row: gtk::Box,
     select_bar: gtk::Box,
@@ -173,6 +175,7 @@ pub fn tab(win: &Window, _header: &adw::HeaderBar) -> gtk::Widget {
         selection: RefCell::new(HashSet::new()),
         visible: RefCell::new(vec![]),
         store,
+        shown: RefCell::new(String::new()),
         chips_box: gtk::Box::new(gtk::Orientation::Vertical, 0),
         title_row: gtk::Box::new(gtk::Orientation::Horizontal, 0),
         select_bar: gtk::Box::new(gtk::Orientation::Horizontal, 2),
@@ -574,9 +577,15 @@ fn refilter(lib: &Rc<Lib>) {
     if pr.movies_sort_desc {
         v.reverse();
     }
-    let objs: Vec<glib::BoxedAnyObject> = v.iter().map(|m| glib::BoxedAnyObject::new(m.clone())).collect();
+    // Unchanged (coming back to the tab, a refresh with nothing new): the tiles stay as they are
+    // instead of being made again, with their posters, for every movie.
+    let print = format!("{v:?}|{:?}|{:?}|{}", lib.selection.borrow(), lib.downloading.borrow(), lib.store.n_items());
+    if lib.shown.replace(print.clone()) != print || lib.store.n_items() as usize != v.len() {
+        let objs: Vec<glib::BoxedAnyObject> = v.iter().map(|m| glib::BoxedAnyObject::new(m.clone())).collect();
+        lib.store.splice(0, lib.store.n_items(), &objs);
+        lib.shown.replace(format!("{v:?}|{:?}|{:?}|{}", lib.selection.borrow(), lib.downloading.borrow(), lib.store.n_items()));
+    }
     lib.visible.replace(v);
-    lib.store.splice(0, lib.store.n_items(), &objs);
     show_content(lib);
 }
 

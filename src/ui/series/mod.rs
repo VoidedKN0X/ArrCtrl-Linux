@@ -177,6 +177,8 @@ struct State {
     selection: RefCell<HashSet<i64>>,
     generation: Cell<u64>,
     store: gio::ListStore,
+    /// What the store shows now (see fill_store).
+    shown: RefCell<String>,
     body: gtk::Stack,
     selection_bar: gtk::Box,
     selection_count: gtk::Label,
@@ -322,8 +324,14 @@ impl State {
     }
 
     fn fill_store(&self) {
-        let items: Vec<glib::BoxedAnyObject> = self.visible().into_iter().map(glib::BoxedAnyObject::new).collect();
-        self.store.splice(0, self.store.n_items(), &items);
+        let visible = self.visible();
+        // Unchanged (coming back to the tab, a refresh with nothing new): the tiles stay as they are
+        // instead of being made again, with their posters, for every series.
+        let print = format!("{visible:?}|{:?}|{:?}|{:?}", self.selection.borrow(), self.downloading.borrow(), self.server().map(|s| s.id));
+        if self.shown.replace(print.clone()) != print || self.store.n_items() as usize != visible.len() {
+            let items: Vec<glib::BoxedAnyObject> = visible.into_iter().map(glib::BoxedAnyObject::new).collect();
+            self.store.splice(0, self.store.n_items(), &items);
+        }
         self.update_selection_bar();
     }
 
@@ -592,6 +600,7 @@ fn library(win: &Window, header: &adw::HeaderBar) -> gtk::Widget {
         selection: RefCell::new(HashSet::new()),
         generation: Cell::new(0),
         store: gio::ListStore::new::<glib::BoxedAnyObject>(),
+        shown: RefCell::new(String::new()),
         body: body.clone(),
         selection_bar: selection_bar.clone(),
         selection_count: selection_count.clone(),
