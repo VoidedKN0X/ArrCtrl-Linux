@@ -62,6 +62,7 @@ headerbar.ctrl-topbar { padding: 12px 14px 4px 8px; min-height: 44px; box-shadow
 .poster { border-radius: 14px; background: var(--ctrl-raised); }
 .poster-small { border-radius: 10px; background: var(--ctrl-raised); }
 .backdrop { background: var(--ctrl-raised); }
+.backdrop-fade { background-image: linear-gradient(to bottom, transparent, var(--window-bg-color)); }
 .chip { padding: 1px 8px; border-radius: 8px; font-size: 0.78em; font-weight: 700; background: var(--ctrl-raised); color: var(--ctrl-muted); }
 .chip-accent { background: var(--ctrl-strong); color: var(--ctrl-on-strong); }
 .chip-strong { background: var(--window-fg-color); color: var(--window-bg-color); }

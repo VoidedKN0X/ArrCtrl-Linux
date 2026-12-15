@@ -98,12 +98,42 @@ pub fn poster(server: &Server, path: &str, width: i32, css: &str) -> gtk::Pictur
     pic
 }
 
+/// A poster exactly `width` wide (2:3), whatever the picture's own size: a header box hands a plain
+/// picture its natural width (the image's), which made the series page's poster larger than 110 px.
+pub fn poster_fixed(server: &Server, path: &str, width: i32) -> gtk::Overlay {
+    let frame = gtk::Overlay::new();
+    let space = gtk::Box::new(gtk::Orientation::Vertical, 0);
+    space.set_size_request(width, width * 3 / 2);
+    frame.set_child(Some(&space));
+    frame.add_overlay(&poster(server, path, width, "poster"));
+    frame.set_halign(gtk::Align::Start);
+    frame
+}
+
 /// A wide backdrop picture.
 pub fn backdrop(server: &Server, path: &str, height: i32) -> gtk::Picture {
     let pic = gtk::Picture::builder().content_fit(gtk::ContentFit::Cover).css_classes(["backdrop"]).overflow(gtk::Overflow::Hidden).hexpand(true).build();
     pic.set_size_request(-1, height);
     load(&pic, server, path);
     pic
+}
+
+/// A backdrop that fades into the page at the bottom, as on Android's detail pages.
+pub fn backdrop_faded(server: &Server, path: &str, height: i32) -> gtk::Overlay {
+    let o = gtk::Overlay::new();
+    o.set_child(Some(&backdrop(server, path, height)));
+    let fade = gtk::Box::builder().css_classes(["backdrop-fade"]).can_target(false).build();
+    o.add_overlay(&fade);
+    o
+}
+
+/// The header under a detail page's backdrop: poster and facts side by side, bottom-aligned, with the
+/// page gutter, as on Android.
+pub fn detail_head() -> gtk::Box {
+    let head = gtk::Box::new(gtk::Orientation::Horizontal, 16);
+    head.set_margin_start(20);
+    head.set_margin_end(20);
+    head
 }
 
 /// Clears the disk cache (Forgot PIN, removed servers).

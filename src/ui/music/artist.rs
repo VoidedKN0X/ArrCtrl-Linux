@@ -91,13 +91,10 @@ fn build(win: &Window, page: &adw::NavigationPage, api: &Api, d: Data, show_all:
     page.set_title(&a.name);
     let server = a.server.clone();
     let col = w::column();
-    col.append(&images::backdrop(&server, &lidarr::fanart(a.id), 200));
+    col.append(&images::backdrop_faded(&server, &lidarr::fanart(a.id), 200));
 
     // Poster, name and what it is.
-    let top = gtk::Box::new(gtk::Orientation::Horizontal, 16);
-    top.set_margin_start(14);
-    top.set_margin_end(14);
-    top.set_margin_top(12);
+    let top = images::detail_head();
     top.append(&square(&server, &lidarr::poster(a.id, true), 110));
     let info = gtk::Box::new(gtk::Orientation::Vertical, 4);
     info.set_valign(gtk::Align::End);

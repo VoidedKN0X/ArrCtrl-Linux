@@ -162,14 +162,11 @@ fn build(ctx: &Ctx, d: Data) -> gtk::Widget {
     let body = w::column();
 
     // Artwork and facts.
-    let art = gtk::Overlay::new();
-    art.set_child(Some(&crate::ui::images::backdrop(server, &radarr::fanart(m.id), 200)));
-    body.append(&art);
-    let head = gtk::Box::new(gtk::Orientation::Horizontal, 16);
-    head.set_margin_start(16);
-    head.set_margin_end(16);
-    head.set_margin_top(12);
-    head.append(&crate::ui::images::poster(server, &radarr::poster(m.id, true), 110, "poster"));
+    body.append(&crate::ui::images::backdrop_faded(server, &radarr::fanart(m.id), 200));
+    let head = crate::ui::images::detail_head();
+    let poster = crate::ui::images::poster_fixed(server, &radarr::poster(m.id, true), 110);
+    poster.set_valign(gtk::Align::End);
+    head.append(&poster);
     let facts = gtk::Box::new(gtk::Orientation::Vertical, 4);
     facts.set_valign(gtk::Align::End);
     facts.append(&w::text(&m.title, &["title-2"]));

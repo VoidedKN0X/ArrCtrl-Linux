@@ -147,14 +147,9 @@ fn build(win: &Window, server: &Server, d: &Data, reload: Rc<dyn Fn()>) -> gtk::
     };
 
     // Header: backdrop, poster and what the series is.
-    let o = gtk::Overlay::new();
-    o.set_child(Some(&images::backdrop(server, &sonarr::fanart(s.id), 200)));
-    col.append(&o);
-    let head = gtk::Box::new(gtk::Orientation::Horizontal, 16);
-    head.set_margin_start(18);
-    head.set_margin_end(18);
-    head.set_margin_top(-60);
-    let poster = images::poster(server, &sonarr::poster(s.id, true), 110, "poster");
+    col.append(&images::backdrop_faded(server, &sonarr::fanart(s.id), 200));
+    let head = images::detail_head();
+    let poster = images::poster_fixed(server, &sonarr::poster(s.id, true), 110);
     poster.set_valign(gtk::Align::End);
     head.append(&poster);
     let info = gtk::Box::new(gtk::Orientation::Vertical, 4);
