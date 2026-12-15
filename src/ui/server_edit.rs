@@ -78,7 +78,7 @@ fn form(win: &Window, existing: Server, editing: bool) {
     address.set_input_purpose(gtk::InputPurpose::Url);
     fields.add(&name);
     fields.add(&address);
-    fields.set_footer(Some(&format!("{} · {}", t("IP address, local name or domain, with a path if it runs behind a reverse proxy"), f("http://192.168.1.10:{a0}", &[("a0", &kind.default_port())]))));
+    fields.set_footer(Some(&format!("{} · {}", t("IP address, local name or domain, with a path if it runs behind a reverse proxy"), f("http://192.168.0.10:{a0}", &[("a0", &kind.default_port())]))));
     let http_warn = gtk::Label::builder().wrap(true).xalign(0.0).css_classes(["group-footer"]).visible(false).build();
     fields.root.append(&http_warn);
     body.append(&fields.root);
