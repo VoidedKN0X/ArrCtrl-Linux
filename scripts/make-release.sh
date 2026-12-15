@@ -8,7 +8,7 @@ sh scripts/build-phone.sh --release
 R=target/release-pkg/ArrCtrl-Linux-$V-aarch64-alpine
 rm -rf "$R"; mkdir -p "$R"
 cp target/aarch64-unknown-linux-musl/release/arrctrl "$R/"
-cp data/com.vknxworks.ArrCtrl.desktop data/icons/com.vknxworks.ArrCtrl.png LICENSE "$R/"
+cp data/com.vknxworks.ArrCtrl.desktop data/com.vknxworks.ArrCtrl.metainfo.xml data/icons/com.vknxworks.ArrCtrl.png LICENSE "$R/"
 cat > "$R/install.sh" <<'INST'
 #!/bin/sh
 # Installs ArrCtrl for the current user (no root). Run on the phone:  sh install.sh
