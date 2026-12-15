@@ -42,6 +42,24 @@
     <control>keyboard</control>
     <control>pointing</control>
   </supports>
+  <screenshots>
+    <screenshot type="default">
+      <image>https://raw.githubusercontent.com/VoidedKN0X/ArrCtrl-Linux/main/data/screenshots/1-movies.png</image>
+      <caption>Movies from Radarr with download state</caption>
+    </screenshot>
+    <screenshot>
+      <image>https://raw.githubusercontent.com/VoidedKN0X/ArrCtrl-Linux/main/data/screenshots/2-movie.png</image>
+      <caption>A movie with its actions and settings</caption>
+    </screenshot>
+    <screenshot>
+      <image>https://raw.githubusercontent.com/VoidedKN0X/ArrCtrl-Linux/main/data/screenshots/3-calendar.png</image>
+      <caption>Upcoming episodes and releases</caption>
+    </screenshot>
+    <screenshot>
+      <image>https://raw.githubusercontent.com/VoidedKN0X/ArrCtrl-Linux/main/data/screenshots/4-activity.png</image>
+      <caption>Download speed, queue, torrents and history</caption>
+    </screenshot>
+  </screenshots>
   <content_rating type="oars-1.1"/>
   <releases>
     <release version="1.0.7" date="2026-12-15">

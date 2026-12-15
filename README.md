@@ -10,6 +10,14 @@ A native GTK4/libadwaita version of [ArrCtrl](https://github.com/VoidedKN0X/ArrC
 Written in Rust against the services' own APIs, with the Ctrl Tonal look of ArrCtrl 1.19 for
 Android. No Android runtime, no emulation, no web view.
 
+## Screenshots
+
+<p>
+  <img src="data/screenshots/1-movies.png" width="200" alt="Movies from Radarr with download state">
+  <img src="data/screenshots/2-movie.png" width="200" alt="A movie with its actions and settings">
+  <img src="data/screenshots/3-calendar.png" width="200" alt="Upcoming episodes and releases">
+</p>
+
 ## Install on your phone (postmarketOS / Alpine, aarch64)
 
 **With apk (recommended).** Add the [Ctrl apk repository](https://github.com/VoidedKN0X/ctrl-apk) to the phone once (three commands, in its README), then:
