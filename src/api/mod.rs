@@ -52,6 +52,17 @@ impl std::fmt::Display for ApiError {
 }
 impl std::error::Error for ApiError {}
 
+/// The server answered, but not with what the API sends (broken JSON, a web page).
+#[derive(Debug)]
+pub struct UnexpectedAnswer;
+
+impl std::fmt::Display for UnexpectedAnswer {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "unexpected answer")
+    }
+}
+impl std::error::Error for UnexpectedAnswer {}
+
 /// A request was redirected to another address; it was stopped before anything was sent there.
 #[derive(Debug)]
 pub struct RedirectBlocked;
@@ -265,17 +276,28 @@ impl Api {
         Ok(text)
     }
 
-    fn parse(text: &str) -> Value {
-        if text.trim().is_empty() { Value::Null } else { serde_json::from_str(text).unwrap_or(Value::Null) }
+    /// The answer as JSON. Empty is null; a broken JSON answer or a web page (a proxy's sign-in page,
+    /// an error page) is an [UnexpectedAnswer], never an empty list; other plain text (qBittorrent's
+    /// "Ok.") is null, as before.
+    fn parse(text: &str) -> Result<Value> {
+        let t = text.trim();
+        if t.is_empty() {
+            return Ok(Value::Null);
+        }
+        match serde_json::from_str(t) {
+            Ok(v) => Ok(v),
+            Err(_) if t.starts_with(['{', '[', '<']) => Err(UnexpectedAnswer.into()),
+            Err(_) => Ok(Value::Null),
+        }
     }
 
     pub async fn get(&self, path: &str) -> Result<Value> {
-        Ok(Self::parse(&self.checked(reqwest::Method::GET, path, Body::None, false).await?))
+        Self::parse(&self.checked(reqwest::Method::GET, path, Body::None, false).await?)
     }
 
     /// GET for answers that take long (interactive searches ask every indexer).
     pub async fn get_slow(&self, path: &str) -> Result<Value> {
-        Ok(Self::parse(&self.checked(reqwest::Method::GET, path, Body::None, true).await?))
+        Self::parse(&self.checked(reqwest::Method::GET, path, Body::None, true).await?)
     }
 
     pub async fn get_text(&self, path: &str) -> Result<String> {
@@ -292,33 +314,33 @@ impl Api {
     }
 
     pub async fn post_json(&self, path: &str, body: &Value) -> Result<Value> {
-        Ok(Self::parse(&self.checked(reqwest::Method::POST, path, Body::Json(body.clone()), false).await?))
+        Self::parse(&self.checked(reqwest::Method::POST, path, Body::Json(body.clone()), false).await?)
     }
 
     pub async fn post_json_slow(&self, path: &str, body: &Value) -> Result<Value> {
-        Ok(Self::parse(&self.checked(reqwest::Method::POST, path, Body::Json(body.clone()), true).await?))
+        Self::parse(&self.checked(reqwest::Method::POST, path, Body::Json(body.clone()), true).await?)
     }
 
     pub async fn put_json(&self, path: &str, body: &Value) -> Result<Value> {
-        Ok(Self::parse(&self.checked(reqwest::Method::PUT, path, Body::Json(body.clone()), false).await?))
+        Self::parse(&self.checked(reqwest::Method::PUT, path, Body::Json(body.clone()), false).await?)
     }
 
     pub async fn delete(&self, path: &str) -> Result<Value> {
-        Ok(Self::parse(&self.checked(reqwest::Method::DELETE, path, Body::None, false).await?))
+        Self::parse(&self.checked(reqwest::Method::DELETE, path, Body::None, false).await?)
     }
 
     pub async fn delete_json(&self, path: &str, body: &Value) -> Result<Value> {
-        Ok(Self::parse(&self.checked(reqwest::Method::DELETE, path, Body::Json(body.clone()), false).await?))
+        Self::parse(&self.checked(reqwest::Method::DELETE, path, Body::Json(body.clone()), false).await?)
     }
 
     /// PATCH with an empty body.
     pub async fn patch(&self, path: &str) -> Result<Value> {
-        Ok(Self::parse(&self.checked(reqwest::Method::PATCH, path, Body::Empty, false).await?))
+        Self::parse(&self.checked(reqwest::Method::PATCH, path, Body::Empty, false).await?)
     }
 
     /// POST with an empty body.
     pub async fn post_empty(&self, path: &str) -> Result<Value> {
-        Ok(Self::parse(&self.checked(reqwest::Method::POST, path, Body::Empty, false).await?))
+        Self::parse(&self.checked(reqwest::Method::POST, path, Body::Empty, false).await?)
     }
 
     /// POST of a form (application/x-www-form-urlencoded); returns the answer's text.
@@ -338,11 +360,26 @@ impl Api {
 
     /// Any method, any body; errors on HTTP failure like the others.
     pub async fn send(&self, method: reqwest::Method, path: &str, body: Body, slow: bool) -> Result<Value> {
-        Ok(Self::parse(&self.checked(method, path, body, slow).await?))
+        Self::parse(&self.checked(method, path, body, slow).await?)
     }
 }
 
 /// Percent-encodes a query value.
 pub fn enc(s: &str) -> String {
     url::form_urlencoded::byte_serialize(s.as_bytes()).collect()
+}
+
+#[cfg(test)]
+mod parse_tests {
+    use super::{Api, UnexpectedAnswer};
+
+    #[test]
+    fn broken_answers_are_errors() {
+        assert!(Api::parse("").unwrap().is_null());
+        assert!(Api::parse("Ok.").unwrap().is_null());
+        assert_eq!(Api::parse("[1, 2]").unwrap().as_array().map(|a| a.len()), Some(2));
+        for bad in ["{not json", "[{\"title\": \"x", "<html><body>Sign in</body></html>"] {
+            assert!(Api::parse(bad).unwrap_err().downcast_ref::<UnexpectedAnswer>().is_some(), "{bad}");
+        }
+    }
 }

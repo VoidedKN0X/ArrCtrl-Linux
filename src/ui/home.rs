@@ -121,10 +121,10 @@ pub fn page(win: &Window) -> adw::NavigationPage {
     win.widget().add_breakpoint(wide);
     win.set_tabs(Some(stack.clone()));
     // For checking screens on a device: ARRCTRL_TAB=series, ARRCTRL_PAGE=you|settings|…
-    if let Ok(t) = std::env::var("ARRCTRL_TAB") {
+    if let Ok(t) = crate::hook!("ARRCTRL_TAB") {
         stack.set_visible_child_name(&t);
     }
-    if let Ok(p) = std::env::var("ARRCTRL_PAGE") {
+    if let Ok(p) = crate::hook!("ARRCTRL_PAGE") {
         let w = win.clone();
         gtk::glib::idle_add_local_once(move || crate::ui::open_target(&w, &p));
     }
@@ -132,6 +132,27 @@ pub fn page(win: &Window) -> adw::NavigationPage {
     // the frame times.
     #[cfg(feature = "testhooks")]
     crate::ui::frametest::schedule(&stack, "ARRCTRL_TEST_FRAMES");
+    no_text_focus(&stack);
     adw::NavigationPage::builder().title("ArrCtrl").tag("home").child(&overlay).build()
 }
 
+/// Opening a tab, or the window, never puts the cursor in a search field (that would pop up the
+/// keyboard), as on Android; tapping the field does.
+fn no_text_focus(stack: &adw::ViewStack) {
+    fn clear(w: &impl IsA<gtk::Widget>) {
+        if let Some(r) = w.root()
+            && r.focus().is_some_and(|f| f.is::<gtk::Text>())
+        {
+            r.set_focus(None::<&gtk::Widget>);
+        }
+    }
+    stack.connect_visible_child_name_notify(clear);
+    stack.connect_map(|s| {
+        let w = s.downgrade();
+        gtk::glib::idle_add_local_once(move || {
+            if let Some(s) = w.upgrade() {
+                clear(&s);
+            }
+        });
+    });
+}

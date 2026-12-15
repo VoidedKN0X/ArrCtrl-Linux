@@ -95,29 +95,28 @@ own indigo; **Reduce transparency** makes the tab bar solid. Switches tick throu
 system fonts only (the phone's monospace font for labels). And **a hidden easter egg**: hold a tab's
 title for a moment.
 
-Not possible on Phosh: hiding the app in screenshots and in the app switcher (no such feature
+## Privacy
+
+ArrCtrl only talks to the servers you add (and, if you turn on push, your own ntfy server). No
+analytics, no crash reports, no third parties. API keys and passwords stay in the phone's keyring;
+what the checks remember is kept encrypted. **Run in the background** (Settings › Notifications)
+decides whether ArrCtrl keeps running after you close it: off, nothing of ArrCtrl runs or starts at
+login.
+
+## Not possible on Phosh
+
+Hiding the app in screenshots and in the app switcher (no such feature
 exists for apps there), the Android battery-optimisation and per-app notification channel settings
 (Linux has neither), and ntfy push through the ntfy Android app: here ArrCtrl itself listens on a
 topic of your ntfy server, which you enter on the Notifications screen. "Forgot PIN?" asks for your
 fingerprint first when one is enrolled, as Phosh offers apps no way to ask for the phone's own
 screen lock.
 
-## Build
+## Development
 
-```sh
-scripts/make-sysroot.sh                            # once: the phone's libraries (Alpine aarch64)
-scripts/build-phone.sh --release                   # cross-build for the phone
-PHONE=user@172.16.42.1 scripts/install-phone.sh    # build and install into the phone's ~/.local
-scripts/make-release.sh                            # the release tarball
-cargo run                                          # run on this computer for testing
-```
+Building from source and testing: [DEVELOPMENT.md](DEVELOPMENT.md).
 
-For checking screens on a device: `ARRCTRL_TAB=calendar`, `ARRCTRL_PAGE=settings` (or `you`,
-`notifications`, `health`, `movie/<server id>/<id>`, …), `ARRCTRL_THEME=light|dark|black` and
-`ARRCTRL_IMPORT=servers.json` (adds the servers in that file, in the import format). `ARRCTRL_TEST=1`
-runs a separate test instance with its own app ID and keyring items (point `XDG_CONFIG_HOME`,
-`XDG_DATA_HOME` and `XDG_CACHE_HOME` at a temporary folder too), so testing never touches the
-ArrCtrl you use. `scripts/make-icon.py` makes the app icon from the Android launcher icon. In builds with the `testhooks` feature, `ARRCTRL_TEST_FRAMES=<seconds>` scrolls the open tab's list for 4 s after that many seconds and prints the frame times; `CTRL_BLUR=0` turns the blur off and `CTRL_BLUR_RADIUS=<dp>` changes its radius (44 dp, as on Android).
+## License
 
-License: GPL-3.0-only, like ArrCtrl. ArrCtrl is an independent app and isn't made by or affiliated
+GPL-3.0-only, like ArrCtrl. ArrCtrl is an independent app and isn't made by or affiliated
 with the Radarr, Sonarr, Lidarr, Prowlarr, Bazarr, qBittorrent, autobrr or Cleanuparr projects.

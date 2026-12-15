@@ -460,7 +460,7 @@ fn changed() {
 pub fn keeps_running() -> bool {
     let p = prefs::load();
     // Handed over to NtfyCtrl, only the "downloading" notification needs ArrCtrl running.
-    p.notify_enabled && (!ntfyctrl::in_use() || p.notify_ongoing)
+    p.run_in_background && p.notify_enabled && (!ntfyctrl::in_use() || p.notify_ongoing)
 }
 
 /// A new random ntfy topic ("up" + 12 letters and digits, as ntfy's own UnifiedPush topics).
@@ -661,7 +661,7 @@ pub fn apply() {
     if let Some(id) = TIMER.with(|t| t.borrow_mut().take()) {
         id.remove();
     }
-    if ntfyctrl::in_use() {
+    if ntfyctrl::in_use() && p.run_in_background {
         // NtfyCtrl listens and keeps the time; ArrCtrl only checks when it's woken, and stays
         // running only for the "downloading" notification.
         PUSH.with(|x| x.replace(None));
@@ -699,13 +699,14 @@ pub fn apply() {
     kick_ongoing();
     HELD.with(|h| {
         let mut h = h.borrow_mut();
-        if p.notify_enabled && h.is_none() {
+        if keeps_running() && h.is_none() {
             *h = Some(app.hold());
-        } else if !p.notify_enabled {
+        } else if !keeps_running() {
             *h = None;
         }
     });
-    set_autostart(p.notify_enabled);
+    // "Run in the background" off: nothing starts ArrCtrl, and it ends with its window.
+    set_autostart(keeps_running());
     // Notifications on: secrets must be readable while locked (background checks sign in).
     if lock::is_open() {
         let _ = servers::apply_sealing();
@@ -719,9 +720,30 @@ fn set_autostart(on: bool) {
         let _ = std::fs::remove_file(file);
         return;
     }
-    let exe = std::env::current_exe().map(|p| p.display().to_string()).unwrap_or_else(|_| "arrctrl".into());
+    // Written again when it differs (a path that changed, or one with " (deleted)" from an update).
+    let exe = installed_exe();
     let _ = std::fs::create_dir_all(&dir);
-    let _ = std::fs::write(file, format!("[Desktop Entry]\nType=Application\nName=ArrCtrl (notifications)\nComment=Checks your servers and tells you what's new\nExec={exe} --background\nIcon=com.vknxworks.ArrCtrl\nNoDisplay=true\nX-GNOME-Autostart-enabled=true\n"));
+    let text = format!("[Desktop Entry]\nType=Application\nName=ArrCtrl (notifications)\nComment=Checks your servers and tells you what's new\nExec={exe} --background\nIcon=com.vknxworks.ArrCtrl\nNoDisplay=true\nX-GNOME-Autostart-enabled=true\n");
+    if std::fs::read_to_string(&file).ok().as_deref() != Some(text.as_str()) {
+        let _ = std::fs::write(file, text);
+    }
+}
+
+/// The path to start ArrCtrl by (autostart): the running binary's, without the " (deleted)" Linux
+/// adds to /proc/self/exe while an update replaces the file; if that file is gone, the installed one in
+/// ~/.local/bin, or just the program's name.
+fn installed_exe() -> String {
+    let exe = std::env::current_exe().ok().map(|p| p.display().to_string()).unwrap_or_default();
+    let exe = exe.strip_suffix(" (deleted)").unwrap_or(&exe).to_string();
+    let name = std::path::Path::new(&exe).file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_else(|| "arrctrl".into());
+    let local = glib::home_dir().join(".local/bin").join(&name);
+    if !exe.is_empty() && std::path::Path::new(&exe).is_file() {
+        exe
+    } else if local.is_file() {
+        local.display().to_string()
+    } else {
+        name
+    }
 }
 
 /// Called once at start-up.

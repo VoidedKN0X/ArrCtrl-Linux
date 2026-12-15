@@ -68,6 +68,7 @@ fn fill(win: &Window, body: &gtk::Box) {
     }
 
     let how = Group::new(Some(t("How ArrCtrl finds out"))).with_footer(t("Background checks run while ArrCtrl is open or in the background (it starts at login while notifications are on). With ntfy, your servers wake ArrCtrl the moment something happens; ArrCtrl then checks and notifies you. The README explains how to point each service at the address below."));
+    how.add(&widgets::switch_row(t("Run in the background"), Some(t("Keeps ArrCtrl running after you close it, and starts it when you log in. Off: no checks, push or download updates while it's closed.")), Some("system-run-symbolic"), s.run_in_background, |on| update(|p| p.run_in_background = on)));
     how.add(&widgets::choice_row(win, t("Check in the background"), Some("preferences-system-time-symbolic"), INTERVALS.iter().map(|m| (*m, interval_label(*m))).collect(), s.notify_interval, |v| update(|p| p.notify_interval = v)));
     // ntfy
     let state = notify::push_state();

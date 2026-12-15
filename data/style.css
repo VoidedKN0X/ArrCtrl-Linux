@@ -34,13 +34,13 @@ button.suggested-action { background: var(--ctrl-strong); color: var(--ctrl-on-s
 .ctrl-tab { min-width: 48px; min-height: 48px; padding: 0; margin: 6px 0; border-radius: 16px; background: transparent; color: var(--ctrl-muted); box-shadow: none; transition: background 200ms, color 200ms; }
 .ctrl-tab image { -gtk-icon-size: 20px; }
 .ctrl-tab.selected { background: var(--ctrl-tab-fill); color: var(--ctrl-tab-ink); padding: 0 16px; }
-.ctrl-tab-label { font-weight: 600; font-size: 14px; }
+.ctrl-tab-label { font-weight: 600; font-size: 10.5pt; }
 
 /* Sub screen top bars (CtrlDetailTopBar): a 44 square back button, the title on the left (titleLarge). */
 headerbar.ctrl-backbar { padding: 10px 12px 10px 14px; min-height: 44px; background: var(--window-bg-color); box-shadow: none; }
 headerbar.ctrl-backbar .start > .square-button { margin-right: 14px; }
 headerbar.ctrl-backbar .square-button image { -gtk-icon-size: 20px; }
-.back-title { font-size: 18px; font-weight: 600; letter-spacing: -0.1px; }
+.back-title { font-size: 13.5pt; font-weight: 600; letter-spacing: -0.1px; }
 /* Main tabs (CtrlTopBar): the wordmark, actions and the profile picture. */
 /* With the header bar's own 6 a side and the wordmark's 6: the wordmark 20 in, the profile picture 20 from
    the right (CtrlTopBar: Gutter on both sides). */
@@ -48,14 +48,14 @@ headerbar.ctrl-topbar { padding: 12px 14px 4px 8px; min-height: 44px; box-shadow
 
 /* ArrCtrl */
 /* CtrlWordmark: "ArrCtrl", titleSmall in the muted tone. */
-.ctrl-wordmark { font-weight: 600; font-size: 14px; color: var(--ctrl-muted); margin-left: 6px; }
+.ctrl-wordmark { font-weight: 600; font-size: 10.5pt; color: var(--ctrl-muted); margin-left: 6px; }
 /* TabTitle: headlineSmall (26), semibold, right under the wordmark. */
-.tab-title { font-size: 26px; font-weight: 600; letter-spacing: -0.6px; margin: 0 20px 10px 20px; }
+.tab-title { font-size: 19.5pt; font-weight: 600; letter-spacing: -0.6px; margin: 0 20px 10px 20px; }
 /* CtrlLabel (CtrlType.Label): the system monospace font, 11, in the muted tone. */
-.ctrl-label { font-family: monospace; font-size: 11px; font-weight: 500; letter-spacing: 1.7px; color: var(--ctrl-muted); }
+.ctrl-label { font-family: monospace; font-size: 8.25pt; font-weight: 500; letter-spacing: 1.7px; color: var(--ctrl-muted); }
 /* Group: the label 16 in from the card's edge, the footer too. */
 .group-title { margin: 18px 36px 8px 36px; }
-.group-footer { margin: 8px 24px 0 36px; font-size: 12px; color: var(--ctrl-muted); }
+.group-footer { margin: 8px 24px 0 36px; font-size: 9pt; color: var(--ctrl-muted); }
 .group-body { margin: 0 20px; }
 .mono { font-family: monospace; }
 .numeric { font-family: monospace; font-feature-settings: "tnum"; }
@@ -86,22 +86,22 @@ progressbar.ctrl-progress.error progress { background: var(--error-color); }
 progressbar.ctrl-progress.warning progress { background: var(--ctrl-warning); }
 /* The Pulse ring hero (PulseRingHero): no box; tappable with 28 corners. */
 .hero { padding: 10px 0; border-radius: 28px; }
-.ring-number { font-size: 56px; font-weight: 600; letter-spacing: -2.5px; font-feature-settings: "tnum"; }
-.ring-number.long { font-size: 44px; letter-spacing: -2px; }
-.ring-number.longer { font-size: 34px; letter-spacing: -1.5px; }
-.ring-unit { font-size: 26px; font-weight: 600; color: var(--ctrl-muted); margin-bottom: 8px; }
-.ring-label { font-size: 15px; color: var(--ctrl-muted); }
-.ring-line { font-size: 17px; }
-.ring-sub { font-size: 14px; color: var(--ctrl-muted); }
+.ring-number { font-size: 42pt; font-weight: 600; letter-spacing: -2.5px; font-feature-settings: "tnum"; }
+.ring-number.long { font-size: 33pt; letter-spacing: -2px; }
+.ring-number.longer { font-size: 25.5pt; letter-spacing: -1.5px; }
+.ring-unit { font-size: 19.5pt; font-weight: 600; color: var(--ctrl-muted); margin-bottom: 8px; }
+.ring-label { font-size: 11.25pt; color: var(--ctrl-muted); }
+.ring-line { font-size: 12.75pt; }
+.ring-sub { font-size: 10.5pt; color: var(--ctrl-muted); }
 /* The profile picture on You and the lock badge (68, 22 corners, the accent). */
 .avatar-tile { border-radius: 22px; background: var(--accent-bg-color); color: var(--accent-fg-color); }
 /* CtrlCard: a solid rounded block in the surface tone (glass), no edge. */
 .ctrl-card { padding: 16px; border-radius: 28px; background: var(--card-bg-color); }
 /* StatTile: no box, the value (titleLarge) over a small muted label. */
 .stat-tile { padding: 10px 0; }
-.stat-value { font-size: 18px; font-weight: 600; letter-spacing: -0.1px; font-feature-settings: "tnum"; }
-.stat-label { font-size: 11px; font-weight: 500; color: var(--ctrl-muted); }
-.big-number { font-size: 30px; font-weight: 600; letter-spacing: -0.9px; font-feature-settings: "tnum"; }
+.stat-value { font-size: 13.5pt; font-weight: 600; letter-spacing: -0.1px; font-feature-settings: "tnum"; }
+.stat-label { font-size: 8.25pt; font-weight: 500; color: var(--ctrl-muted); }
+.big-number { font-size: 22.5pt; font-weight: 600; letter-spacing: -0.9px; font-feature-settings: "tnum"; }
 /* CtrlFilterChip: fully round, surface with a thin edge; the selected one in the strong accent tone. */
 .server-chips button, .filter-chips button { border-radius: 999px; padding: 4px 14px; min-height: 0; background: var(--card-bg-color); border: 1px solid var(--ctrl-border); color: var(--ctrl-muted); }
 .server-chips button:checked, .filter-chips button:checked { background: var(--ctrl-strong); color: var(--ctrl-on-strong); border-color: var(--ctrl-strong); }
@@ -122,7 +122,7 @@ progressbar.ctrl-progress.warning progress { background: var(--ctrl-warning); }
 .pin-key { min-width: 72px; min-height: 60px; border-radius: 18px; font-size: 1.5em; font-weight: 600; }
 .lock-brand { font-family: monospace; font-size: 0.75em; letter-spacing: 0.15em; color: var(--ctrl-muted); }
 /* The easter egg's bubble: the accent container tone, fully round. */
-.egg { padding: 12px 20px; border-radius: 999px; background: var(--ctrl-tab-fill); color: var(--ctrl-tab-ink); font-weight: 600; font-size: 16px; }
+.egg { padding: 12px 20px; border-radius: 999px; background: var(--ctrl-tab-fill); color: var(--ctrl-tab-ink); font-weight: 600; font-size: 12pt; }
 .log-error { color: var(--error-color); }
 .log-warn { color: var(--ctrl-warning); }
 .release-rejected { color: var(--error-color); }

@@ -39,6 +39,9 @@ pub fn classify(e: &anyhow::Error) -> TestResult {
     if let Some(a) = e.downcast_ref::<ApiError>() {
         return if a.status == 401 || a.status == 403 { TestResult::BadKey } else { TestResult::HttpError(a.status) };
     }
+    if e.downcast_ref::<super::UnexpectedAnswer>().is_some() {
+        return TestResult::WrongService(None);
+    }
     let chain: Vec<String> = e.chain().map(|c| c.to_string()).collect();
     let mut src: Option<&(dyn std::error::Error + 'static)> = Some(e.as_ref());
     let mut all = String::new();

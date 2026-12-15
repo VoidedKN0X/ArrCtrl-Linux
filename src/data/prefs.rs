@@ -41,6 +41,9 @@ pub struct Prefs {
     pub disk_warn_percent: u32,
     /// Master switch for notifications. Off until you turn it on.
     pub notify_enabled: bool,
+    /// "Run in the background": ArrCtrl keeps running after its window closes and starts at login
+    /// while notifications are on. Off: nothing runs while it's closed.
+    pub run_in_background: bool,
     /// Minutes between background checks; 0 = only when a push wakes the app.
     pub notify_interval: u32,
     /// NotifyEvent names that are switched on.
@@ -77,6 +80,7 @@ impl Default for Prefs {
             calendar_hidden_servers: vec![],
             disk_warn_percent: 10,
             notify_enabled: false,
+            run_in_background: true,
             notify_interval: 30,
             notify_events: DEFAULT_NOTIFY_EVENTS.iter().map(|s| s.to_string()).collect(),
             notify_muted: vec![],
@@ -146,6 +150,7 @@ pub fn save(p: &Prefs) {
     if let Ok(j) = serde_json::to_vec_pretty(p) {
         let tmp = path.with_extension("json.tmp");
         if std::fs::write(&tmp, j).is_ok() {
+            let _ = std::fs::set_permissions(&tmp, <std::fs::Permissions as std::os::unix::fs::PermissionsExt>::from_mode(0o600));
             let _ = std::fs::rename(&tmp, &path);
         }
     }

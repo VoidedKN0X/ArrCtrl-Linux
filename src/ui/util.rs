@@ -20,6 +20,10 @@ pub fn humanize(err: &anyhow::Error) -> String {
     if let Some(m) = err.downcast_ref::<Message>() {
         return m.0.clone();
     }
+    if err.downcast_ref::<crate::api::UnexpectedAnswer>().is_some() {
+        // Not knowing which service it was meant to be: no "isn't Radarr" here.
+        return t("The server answered with something ArrCtrl can't read. Check the address and port.").into();
+    }
     match classify(err) {
         TestResult::Unreachable(_) if !is_network(err) => format!("{err}"),
         r => result_text(&r, ServiceType::Radarr),

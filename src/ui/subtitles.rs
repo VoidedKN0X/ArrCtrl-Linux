@@ -180,7 +180,8 @@ pub fn media_page(win: &Window, server: &Server, radarr_id: Option<i64>, series_
     let reload: Rc<dyn Fn()> = {
         let h = holder.clone();
         Rc::new(move || {
-            if let Some(l) = h.borrow().as_ref() {
+            let l = h.borrow().clone();
+            if let Some(l) = &l {
                 l.reload();
             }
         })

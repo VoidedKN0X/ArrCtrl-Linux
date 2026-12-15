@@ -93,7 +93,8 @@ impl Window {
     /// Shows a main tab ("movies", "series", "calendar", "activity", "more"), closing pushed screens.
     pub fn select_tab(&self, name: &str) {
         self.0.nav.pop_to_tag("home");
-        if let Some(s) = self.0.tabs.borrow().as_ref() {
+        let s = self.0.tabs.borrow().clone();
+        if let Some(s) = &s {
             s.set_visible_child_name(name);
         }
     }
@@ -101,7 +102,7 @@ impl Window {
     /// Builds the main screen (and the lock screen over it when the app lock is on).
     pub fn start(&self) {
         // For testing on a device: ARRCTRL_IMPORT=servers.json adds the servers in it (the import format).
-        if let Some(text) = std::env::var("ARRCTRL_IMPORT").ok().and_then(|f| std::fs::read_to_string(f).ok()) {
+        if let Some(text) = crate::hook!("ARRCTRL_IMPORT").ok().and_then(|f| std::fs::read_to_string(f).ok()) {
             let list: Vec<_> = crate::data::import_format::parse(&text).unwrap_or_default().into_iter().filter_map(|e| match e {
                 crate::data::import_format::Entry::Ok(s) => Some(s),
                 _ => None,

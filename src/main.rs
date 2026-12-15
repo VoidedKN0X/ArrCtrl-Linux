@@ -2,6 +2,43 @@
 //! ArrCtrl for Linux phones: Radarr, Sonarr, Lidarr, Prowlarr, Bazarr, qBittorrent, autobrr and
 //! Cleanuparr in one app, on GTK4/libadwaita.
 
+/// A test or debug hook from the environment (`<APP>_TAB`, …): only in builds with the
+/// `testhooks` feature; release builds don't read (or contain) them.
+#[macro_export]
+macro_rules! hook {
+    ($name:literal) => {{
+        #[cfg(feature = "testhooks")]
+        let v = std::env::var($name);
+        #[cfg(not(feature = "testhooks"))]
+        let v: ::std::result::Result<String, ::std::env::VarError> = Err(std::env::VarError::NotPresent);
+        v
+    }};
+}
+
+/// [hook] for `var_os`.
+#[macro_export]
+macro_rules! hook_os {
+    ($name:literal) => {{
+        #[cfg(feature = "testhooks")]
+        let v = std::env::var_os($name);
+        #[cfg(not(feature = "testhooks"))]
+        let v: Option<std::ffi::OsString> = None;
+        v
+    }};
+}
+
+/// Forgets a test hook once it has been used (testhooks builds only).
+#[macro_export]
+macro_rules! unhook {
+    ($name:literal) => {{
+        #[cfg(feature = "testhooks")]
+        {
+            let name: &str = $name;
+            unsafe { std::env::remove_var(name) };
+        }
+    }};
+}
+
 mod api;
 mod data;
 mod fmt;
@@ -27,7 +64,7 @@ pub const APP_ID: &str = "com.vknxworks.ArrCtrl";
 /// touches the ArrCtrl you use or its servers.
 pub fn test_mode() -> bool {
     static T: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
-    *T.get_or_init(|| std::env::var_os("ARRCTRL_TEST").is_some())
+    *T.get_or_init(|| crate::hook_os!("ARRCTRL_TEST").is_some())
 }
 
 /// The application ID (also the keyring items' "application" attribute).
@@ -37,7 +74,7 @@ pub fn app_id() -> &'static str {
 
 fn main() -> gtk::glib::ExitCode {
     tracing_subscriber::fmt()
-        .with_env_filter(tracing_subscriber::EnvFilter::try_from_env("ARRCTRL_LOG").unwrap_or_else(|_| "warn,arrctrl=info".into()))
+        .with_env_filter(tracing_subscriber::EnvFilter::try_from_default_env().unwrap_or_else(|_| "warn".into()))
         .init();
     let _ = rt::rt();
     gio::resources_register_include!("arrctrl.gresource").expect("bundled resources");
@@ -45,7 +82,12 @@ fn main() -> gtk::glib::ExitCode {
     app.connect_startup(|app| {
         let p = data::prefs::load();
         // For checking screens on a device: ARRCTRL_THEME=light|dark|black overrides the setting.
-        let theme = std::env::var("ARRCTRL_THEME").unwrap_or(p.theme.clone());
+        let theme = crate::hook!("ARRCTRL_THEME").unwrap_or(p.theme.clone());
+        // Test hook: CTRL_FONT_SCALE=1.25 scales every text like the phone's text size setting.
+        #[cfg(feature = "testhooks")]
+        if let (Some(s), Some(st)) = (crate::hook!("CTRL_FONT_SCALE").ok().and_then(|v| v.parse::<f64>().ok()), gtk::Settings::default()) {
+            st.set_gtk_xft_dpi((96.0 * 1024.0 * s) as i32);
+        }
         theme::init("/com/vknxworks/ArrCtrl", &theme, p.wallpaper_colour, p.reduce_transparency);
         let quit = gio::SimpleAction::new("quit", None);
         let a = app.clone();
@@ -127,7 +169,9 @@ fn activate(app: &adw::Application, show: bool) {
     // Started at login while NtfyCtrl does the background work: start-up already handed over
     // (registration up to date, own autostart entry gone). Only the "downloading" notification
     // still needs ArrCtrl running (NtfyCtrl then starts it at login).
-    if !show && ui::window::Window::current().is_none() && ntfyctrl::in_use() && !notify::keeps_running() {
+    // "Run in the background" off (or nothing to do in the background): started with --background, it
+    // ends right away.
+    if !show && ui::window::Window::current().is_none() && !notify::keeps_running() {
         return;
     }
     if let Some(w) = ui::window::Window::current() {
@@ -136,11 +180,8 @@ fn activate(app: &adw::Application, show: bool) {
         }
         return;
     }
+    // Running on with the window closed is notify::apply()'s hold (only while it's wanted).
     let win = ui::window::Window::new(app);
-    if notify::keeps_running() {
-        // Keep running (and checking) with the window closed.
-        std::mem::forget(app.hold());
-    }
     win.start();
     if show {
         win.present();

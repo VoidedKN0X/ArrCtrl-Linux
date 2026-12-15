@@ -110,7 +110,8 @@ fn wanted_sheet(win: &Window, server: &Server, w: &WantedItem, reload: Rc<std::c
     let close = {
         let d = dialog.clone();
         move || {
-            if let Some(d) = d.borrow().as_ref() {
+            let d = d.borrow().clone();
+            if let Some(d) = &d {
                 d.close();
             }
         }
@@ -145,7 +146,8 @@ fn wanted_sheet(win: &Window, server: &Server, w: &WantedItem, reload: Rc<std::c
         c();
         let r = reload.clone();
         subtitles::profile_dialog(&win2, &a, wi.radarr_id, if wi.radarr_id.is_none() { wi.series_id } else { None }, Rc::new(move || {
-            if let Some(f) = r.borrow().as_ref() {
+            let f = r.borrow().clone();
+            if let Some(f) = &f {
                 f();
             }
         }));
@@ -218,7 +220,8 @@ fn providers(win: &Window, server: &Server) -> gtk::Widget {
                     widgets::confirm(&w2, t("Reset throttled providers?"), Some(t("Bazarr stops waiting and uses every throttled provider again straight away. If the problem is still there, they'll be throttled again.")), t("Reset"), false, move || {
                         let (a, h) = (a4.clone(), h4.clone());
                         widgets::act(&w3, async move { bazarr::reset_providers(&a).await }, t("Providers reset"), move || {
-                            if let Some(l) = h.borrow().as_ref() {
+                            let l = h.borrow().clone();
+                            if let Some(l) = &l {
                                 l.reload();
                             }
                         });

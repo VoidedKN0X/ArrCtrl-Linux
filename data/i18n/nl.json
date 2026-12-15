@@ -940,5 +940,8 @@
 "↑": "↑",
 "↓": "↓",
 "↓ {a0}\n↑ {a1}": "↓ {a0}\n↑ {a1}",
-"↓ {a0}  ↑ {a1}  {a2}": "↓ {a0}  ↑ {a1}  {a2}"
+"↓ {a0}  ↑ {a1}  {a2}": "↓ {a0}  ↑ {a1}  {a2}",
+"Run in the background": "Op de achtergrond draaien",
+"Keeps ArrCtrl running after you close it, and starts it when you log in. Off: no checks, push or download updates while it's closed.": "Houdt ArrCtrl actief nadat je het sluit en start het wanneer je inlogt. Uit: geen controles, push of downloadupdates zolang het gesloten is.",
+"The server answered with something ArrCtrl can't read. Check the address and port.": "De server antwoordde met iets dat ArrCtrl niet kan lezen. Controleer het adres en de poort."
 }
