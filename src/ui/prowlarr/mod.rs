@@ -162,6 +162,7 @@ fn search(win: &Window, server: &Server) -> gtk::Widget {
         }
         while let Some(c) = area.first_child() {
             area.remove(&c);
+            crate::ui::release::removed(&c);
         }
         let (api, w2) = (api.clone(), w.clone());
         let loader = Loader::new(

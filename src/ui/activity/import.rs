@@ -38,6 +38,7 @@ impl State {
     fn render(self: &Rc<Self>) {
         while let Some(c) = self.body.first_child() {
             self.body.remove(&c);
+            crate::ui::release::removed(&c);
         }
         let Some(list) = self.files.borrow().clone() else {
             self.body.append(&w::loading());
@@ -192,6 +193,7 @@ fn library_picker(st: &Rc<State>, on_pick: impl Fn(LibraryEntry) + 'static) {
             move |q: &str| {
                 while let Some(c) = list.first_child() {
                     list.remove(&c);
+                    crate::ui::release::removed(&c);
                 }
                 let q = q.trim().to_lowercase();
                 for e in all.iter().filter(|e| q.is_empty() || e.title.to_lowercase().contains(&q)).take(200) {
@@ -333,6 +335,7 @@ pub(super) fn open(win: &Window, server_id: &str, download_id: &str, title: &str
             Err(e) => {
                 while let Some(c) = s2.body.first_child() {
                     s2.body.remove(&c);
+                    crate::ui::release::removed(&c);
                 }
                 s2.body.append(&w::empty("dialog-error-symbolic", &crate::ui::util::humanize(&e), None));
             }

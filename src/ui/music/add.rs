@@ -58,6 +58,7 @@ pub fn open(win: &Window, server_id: &str) {
         }
         while let Some(c) = results.first_child() {
             results.remove(&c);
+            crate::ui::release::removed(&c);
         }
         results.append(&w::loading());
         let (api, results, win, sid) = (api2.clone(), results.clone(), win2.clone(), sid.clone());
@@ -66,6 +67,7 @@ pub fn open(win: &Window, server_id: &str) {
             let r = rt::run(async move { lidarr::lookup(&a2, &term).await }).await;
             while let Some(c) = results.first_child() {
                 results.remove(&c);
+                crate::ui::release::removed(&c);
             }
             match r {
                 Err(e) => results.append(&w::empty("dialog-error-symbolic", &crate::ui::util::humanize(&e), None)),
@@ -144,6 +146,7 @@ fn add_sheet(win: &Window, api: &Api, a: &LookupArtist) {
         move |c| {
             while let Some(x) = body.first_child() {
                 body.remove(&x);
+                crate::ui::release::removed(&x);
             }
             let opts = Rc::new(RefCell::new(AddOptions {
                 quality_profile_id: c.profiles.first().map(|p| p.id).unwrap_or(0),

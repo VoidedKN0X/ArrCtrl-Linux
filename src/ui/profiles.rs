@@ -39,6 +39,7 @@ fn hint(text: &str) -> gtk::Label {
 fn clear(b: &gtk::Box) {
     while let Some(c) = b.first_child() {
         b.remove(&c);
+        crate::ui::release::removed(&c);
     }
 }
 
@@ -228,6 +229,8 @@ fn quality_tab(win: &Window, server: &Server, refresh: &RefCell<Option<Hook>>) -
     let l = loader.clone();
     holder.replace(Some(Rc::new(move || l.reload())));
     refresh.replace(holder.borrow().clone());
+    // The loader holds itself through this: let go of it when the screen closes (release.rs).
+    crate::ui::release::on_close(&loader.stack, { let c = holder.clone(); move || drop(c.take()) });
     loader.stack.clone().upcast()
 }
 
@@ -490,6 +493,8 @@ fn formats_tab(win: &Window, server: &Server, refresh: &RefCell<Option<Hook>>) -
     let l = loader.clone();
     holder.replace(Some(Rc::new(move || l.reload())));
     refresh.replace(holder.borrow().clone());
+    // The loader holds itself through this: let go of it when the screen closes (release.rs).
+    crate::ui::release::on_close(&loader.stack, { let c = holder.clone(); move || drop(c.take()) });
     loader.stack.clone().upcast()
 }
 

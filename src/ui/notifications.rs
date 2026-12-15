@@ -45,6 +45,7 @@ fn update(f: impl FnOnce(&mut prefs::Prefs)) {
 fn fill(win: &Window, body: &gtk::Box) {
     while let Some(c) = body.first_child() {
         body.remove(&c);
+        crate::ui::release::removed(&c);
     }
     let s = prefs::load();
     let g = Group::new(None).with_footer(t("ArrCtrl checks your servers itself and tells you what's new. Nothing goes through any outside service."));

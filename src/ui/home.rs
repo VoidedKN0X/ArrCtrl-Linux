@@ -128,6 +128,21 @@ pub fn page(win: &Window) -> adw::NavigationPage {
         let w = win.clone();
         gtk::glib::idle_add_local_once(move || crate::ui::open_target(&w, &p));
     }
+    // ARRCTRL_TEST_SOAK=<secs> (testhooks builds): every few seconds the next tab or screen, for long runs.
+    #[cfg(feature = "testhooks")]
+    {
+        use crate::ui::soak::Step;
+        let mut steps: Vec<Step> = vec![];
+        for tab in ["movies", "series", "calendar", "activity", "more"] {
+            let s = stack.clone();
+            steps.push((tab, std::rc::Rc::new(move || s.set_visible_child_name(tab))));
+        }
+        for p in ["you", "settings", "notifications", "health", "wanted", "stats", "profiles", "maintenance", "music", "prowlarr", "import", "movie/3", "series/1"] {
+            let w = win.clone();
+            steps.push((p, std::rc::Rc::new(move || crate::ui::open_target(&w, &soak_target(p)))));
+        }
+        crate::ui::soak::start(win.widget(), "ARRCTRL_TEST_SOAK", "ARRCTRL_TEST_FONT", steps);
+    }
     // ARRCTRL_TEST_FRAMES=12 (testhooks builds): after 12 s, scrolls the open tab's list for 4 s and prints
     // the frame times.
     #[cfg(feature = "testhooks")]
@@ -155,4 +170,18 @@ fn no_text_focus(stack: &adw::ViewStack) {
             }
         });
     });
+}
+
+/// Test builds: "movie/3" and "series/1" on the first Radarr or Sonarr server.
+#[cfg(feature = "testhooks")]
+fn soak_target(p: &str) -> String {
+    use crate::data::servers::ServiceType;
+    let kind = match p.split('/').next() {
+        Some("movie") => ServiceType::Radarr,
+        Some("series") => ServiceType::Sonarr,
+        _ => return p.to_string(),
+    };
+    let id = crate::data::servers::all().into_iter().find(|s| s.kind == kind).map(|s| s.id).unwrap_or_default();
+    let (what, n) = p.split_once('/').unwrap_or((p, ""));
+    format!("{what}/{id}/{n}")
 }

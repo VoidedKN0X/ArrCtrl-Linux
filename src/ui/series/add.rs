@@ -176,6 +176,7 @@ fn add_sheet(win: &Window, server: &Server, s: LookupSeries) {
         }));
         while let Some(x) = body.first_child() {
             body.remove(&x);
+            crate::ui::release::removed(&x);
         }
         let g = w::Group::new(None);
         let c2 = c.clone();

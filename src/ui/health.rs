@@ -28,6 +28,7 @@ pub fn server_error(server: &Server, r: &TestResult) -> gtk::Widget {
 fn build(win: &Window, body: &gtk::Box, results: &[ServerHealth], rerender: Rc<dyn Fn()>) {
     while let Some(c) = body.first_child() {
         body.remove(&c);
+        crate::ui::release::removed(&c);
     }
     let threshold = prefs::load().disk_warn_percent;
     let count: usize = results.iter().map(|h| h.problem_count(threshold)).sum();
@@ -131,6 +132,8 @@ pub fn open(win: &Window) {
             let again = holder.borrow().clone().expect("render");
             build(&win, &body, &results.borrow(), again);
         })));
+        // The closure holds itself through render: let go of it when the screen closes (release.rs).
+        crate::ui::release::on_close(&stack, { let c = render.clone(); move || drop(c.take()) });
     }
     let load = {
         let (stack, results, render) = (stack.clone(), results.clone(), render.clone());

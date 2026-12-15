@@ -334,6 +334,7 @@ impl State {
         self.grid_btn.set_tooltip_text(Some(if grid { t("Show as list") } else { t("Show as grid") }));
         while let Some(c) = self.chips_slot.first_child() {
             self.chips_slot.remove(&c);
+            crate::ui::release::removed(&c);
         }
         let me = self.clone();
         self.chips_slot.append(&w::server_chips(&Self::sonarrs(), &server.id, move |id| {
@@ -402,6 +403,7 @@ fn factory(state: &Rc<State>, grid: bool) -> gtk::SignalListItemFactory {
         let Some(server) = st.server() else { return };
         while let Some(c) = root.first_child() {
             root.remove(&c);
+            crate::ui::release::removed(&c);
         }
         root.set_widget_name(&s.id.to_string());
         let selected = st.selection.borrow().contains(&s.id);
@@ -427,6 +429,7 @@ fn factory(state: &Rc<State>, grid: bool) -> gtk::SignalListItemFactory {
                 c.set_halign(gtk::Align::Start);
                 c.set_valign(gtk::Align::End);
                 c.add_css_class("poster-overlay");
+                c.set_ellipsize(gtk::pango::EllipsizeMode::End);
                 o.add_overlay(&c);
             }
             if !s.monitored {
@@ -753,6 +756,7 @@ pub fn tab(win: &Window, header: &adw::HeaderBar) -> gtk::Widget {
             has.set(Some(any));
             while let Some(c) = holder.first_child() {
                 holder.remove(&c);
+                crate::ui::release::removed(&c);
             }
             for wd in packed.borrow_mut().drain(..) {
                 header.remove(&wd);

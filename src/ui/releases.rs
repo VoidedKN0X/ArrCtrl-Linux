@@ -82,6 +82,8 @@ fn load(win: &Window, server: Server, query: String, stack: gtk::Stack, st: Rc<S
     spin.append(&gtk::Label::builder().label(t("Asking your indexers. This can take a minute.")).wrap(true).justify(gtk::Justification::Center).css_classes(["dim-label"]).build());
     if let Some(old) = stack.child_by_name("loading") {
         stack.remove(&old);
+        // Never shown again: its handlers go with it (release.rs).
+        crate::ui::release::removed(&old);
     }
     stack.add_named(&spin, Some("loading"));
     stack.set_visible_child_name("loading");
@@ -112,6 +114,8 @@ fn load(win: &Window, server: Server, query: String, stack: gtk::Stack, st: Rc<S
 fn replace(stack: &gtk::Stack, name: &str, wdg: &impl IsA<gtk::Widget>) {
     if let Some(old) = stack.child_by_name(name) {
         stack.remove(&old);
+        // Never shown again: its handlers go with it (release.rs).
+        crate::ui::release::removed(&old);
     }
     stack.add_named(wdg, Some(name));
     stack.set_visible_child_name(name);
@@ -120,6 +124,7 @@ fn replace(stack: &gtk::Stack, name: &str, wdg: &impl IsA<gtk::Widget>) {
 fn render(win: &Window, server: &Server, st: &Rc<State>) {
     while let Some(c) = st.rows.first_child() {
         st.rows.remove(&c);
+        crate::ui::release::removed(&c);
     }
     let list = st.list.borrow();
     let allowed = list.iter().filter(|r| !r.rejected).count() as i64;

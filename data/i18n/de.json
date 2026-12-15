@@ -342,6 +342,7 @@
 "Jobs": "Jobs",
 "Jobs OK": "Jobs OK",
 "Keep each season in its own folder": "Jede Staffel in einem eigenen Ordner halten",
+"Keeps ArrCtrl running after you close it, and starts it when you log in. Off: no checks, push or download updates while it's closed.": "Lässt ArrCtrl nach dem Schließen weiterlaufen und startet es bei der Anmeldung. Aus: keine Prüfungen, kein Push und keine Download-Updates, solange es geschlossen ist.",
 "Languages updated": "Sprachen aktualisiert",
 "Last 24 hours": "Letzte 24 Stunden",
 "Last 30 days": "Letzte 30 Tage",
@@ -607,6 +608,7 @@
 "Retry": "Erneut versuchen",
 "Review certificate": "Zertifikat prüfen",
 "Root folder": "Stammordner",
+"Run in the background": "Im Hintergrund ausführen",
 "Run now": "Jetzt ausführen",
 "Run {a0} now?": "{a0} jetzt ausführen?",
 "Running version {a0}": "Version {a0} läuft",
@@ -755,6 +757,7 @@
 "The passwords aren't the same": "Die Passwörter stimmen nicht überein",
 "The quality to upgrade until is switched off. Mark another one with the circle.": "Die Qualität, bis zu der verbessert wird, ist ausgeschaltet. Markiere eine andere mit dem Kreis.",
 "The server answered with an error (HTTP {a0})": "Der Server hat mit einem Fehler geantwortet (HTTP {a0})",
+"The server answered with something ArrCtrl can't read. Check the address and port.": "Der Server hat etwas geantwortet, das ArrCtrl nicht lesen kann. Prüfe Adresse und Port.",
 "The server didn't accept this:\n{a0}": "Der Server hat das nicht angenommen:\n{a0}",
 "The server didn't answer in time": "Der Server hat nicht rechtzeitig geantwortet",
 "The server downloads and installs version {a0} and restarts. {a1} is unreachable for a minute or so, and downloads being imported at that moment wait until it is back. The server makes a backup of itself first.": "Der Server lädt Version {a0} herunter, installiert sie und startet neu. {a1} ist etwa eine Minute nicht erreichbar, und Downloads, die gerade importiert werden, warten, bis er zurück ist. Der Server sichert sich vorher selbst.",
@@ -940,8 +943,5 @@
 "↑": "↑",
 "↓": "↓",
 "↓ {a0}\n↑ {a1}": "↓ {a0}\n↑ {a1}",
-"↓ {a0}  ↑ {a1}  {a2}": "↓ {a0}  ↑ {a1}  {a2}",
-"Run in the background": "Im Hintergrund ausführen",
-"Keeps ArrCtrl running after you close it, and starts it when you log in. Off: no checks, push or download updates while it's closed.": "Lässt ArrCtrl nach dem Schließen weiterlaufen und startet es bei der Anmeldung. Aus: keine Prüfungen, kein Push und keine Download-Updates, solange es geschlossen ist.",
-"The server answered with something ArrCtrl can't read. Check the address and port.": "Der Server hat etwas geantwortet, das ArrCtrl nicht lesen kann. Prüfe Adresse und Port."
+"↓ {a0}  ↑ {a1}  {a2}": "↓ {a0}  ↑ {a1}  {a2}"
 }

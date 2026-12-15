@@ -52,6 +52,7 @@ fn field(b: &gtk::Box, label: &str, v: i64) -> gtk::Entry {
 fn load(form: &gtk::Box, win: &Window, d: &adw::Dialog, server: Server, on_saved: Rc<dyn Fn()>) {
     while let Some(c) = form.first_child() {
         form.remove(&c);
+        crate::ui::release::removed(&c);
     }
     form.append(&w::loading());
     let (form, win, d) = (form.clone(), win.clone(), d.clone());
@@ -61,6 +62,7 @@ fn load(form: &gtk::Box, win: &Window, d: &adw::Dialog, server: Server, on_saved
         let r = rt::run(async move { Ok::<_, anyhow::Error>((qbit::speed_limits(&a2).await?, qbit::alt_speed_active(&a2).await?)) }).await;
         while let Some(c) = form.first_child() {
             form.remove(&c);
+            crate::ui::release::removed(&c);
         }
         let (l, alt) = match r {
             Ok(v) => v,

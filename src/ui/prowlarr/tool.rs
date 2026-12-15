@@ -43,6 +43,7 @@ pub fn scaffold(win: &Window, title: &str, kind: ServiceType, build: impl Fn(&Wi
         Rc::new(move || {
             while let Some(c) = holder.first_child() {
                 holder.remove(&c);
+                crate::ui::release::removed(&c);
             }
             if let Some(s) = servers::by_id(&chosen.borrow()) {
                 holder.append(&build(&w, &s));
@@ -74,6 +75,7 @@ pub fn tabs(names: Vec<String>, build: impl Fn(usize) -> gtk::Widget + 'static) 
         move |i: usize| {
             while let Some(c) = holder.first_child() {
                 holder.remove(&c);
+                crate::ui::release::removed(&c);
             }
             holder.append(&build(i));
         }
@@ -182,6 +184,7 @@ pub fn paged<T: Send + 'static>(
                             count.set(0);
                             while let Some(c) = top.first_child() {
                                 top.remove(&c);
+                                crate::ui::release::removed(&c);
                             }
                             if let Some(h) = head(total) {
                                 top.append(&h);
@@ -190,6 +193,8 @@ pub fn paged<T: Send + 'static>(
                         if reset && items.is_empty() {
                             if let Some(old) = stack.child_by_name("empty") {
                                 stack.remove(&old);
+                                // Never shown again: its handlers go with it (release.rs).
+                                crate::ui::release::removed(&old);
                             }
                             stack.add_named(&widgets::empty(empty.0, &empty.1, None), Some("empty"));
                             stack.set_visible_child_name("empty");
@@ -206,6 +211,8 @@ pub fn paged<T: Send + 'static>(
                         if reset {
                             if let Some(old) = stack.child_by_name("error") {
                                 stack.remove(&old);
+                                // Never shown again: its handlers go with it (release.rs).
+                                crate::ui::release::removed(&old);
                             }
                             let fr = fetch_ref.clone();
                             stack.add_named(&widgets::error_view(&e, move || if let Some(f) = fr.borrow().clone() { f(true) }), Some("error"));
@@ -219,6 +226,8 @@ pub fn paged<T: Send + 'static>(
         })
     };
     fetch.replace(Some(f.clone()));
+    // The closure holds itself through fetch: let go of it when the screen closes (release.rs).
+    crate::ui::release::on_close(&stack, { let c = fetch.clone(); move || drop(c.take()) });
     let f2 = f.clone();
     more.connect_clicked(move |_| f2(false));
     f(true);

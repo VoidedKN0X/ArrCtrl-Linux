@@ -52,6 +52,7 @@ fn content(win: &Window, server: &Server, hours: Rc<Cell<i64>>) -> gtk::Widget {
         Rc::new(move || {
             while let Some(c) = holder.first_child() {
                 holder.remove(&c);
+                crate::ui::release::removed(&c);
             }
             let api = Api::new(&s);
             let h = hours.get();

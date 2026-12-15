@@ -353,6 +353,7 @@ pub fn tab(win: &Window, _header: &adw::HeaderBar) -> gtk::Widget {
 fn build_server_chips(lib: &Rc<Lib>) {
     while let Some(c) = lib.chips_box.first_child() {
         lib.chips_box.remove(&c);
+        crate::ui::release::removed(&c);
     }
     let all = lib.radarrs();
     let sel = lib.server().map(|s| s.id).unwrap_or_default();
@@ -585,6 +586,7 @@ fn show_content(lib: &Rc<Lib>) {
     lib.view_button.set_tooltip_text(Some(if grid { t("Show as list") } else { t("Show as grid") }));
     while let Some(c) = lib.banner.first_child() {
         lib.banner.remove(&c);
+        crate::ui::release::removed(&c);
     }
     if let (Some(e), Some(s)) = (lib.error.borrow().as_ref(), lib.server()) {
         lib.banner.append(&server_error_card(&s, e));
@@ -598,6 +600,7 @@ fn show_content(lib: &Rc<Lib>) {
     if lib.visible.borrow().is_empty() {
         while let Some(c) = lib.empty_box.first_child() {
             lib.empty_box.remove(&c);
+            crate::ui::release::removed(&c);
         }
         if !(none && lib.error.borrow().is_some()) {
             let e = if none { w::empty("video-x-generic-symbolic", t("No movies yet"), Some(t("Tap + to add one."))) } else { w::empty("video-x-generic-symbolic", t("No movies match"), None) };
@@ -679,6 +682,8 @@ fn setup_factories(lib: &Rc<Lib>) {
             chip.set_halign(gtk::Align::Start);
             chip.set_valign(gtk::Align::End);
             chip.add_css_class("poster-overlay");
+            // Long names ("Heruntergeladen" in large text) shorten instead of sticking out of the poster.
+            chip.set_ellipsize(gtk::pango::EllipsizeMode::End);
             o.add_overlay(&chip);
             if !m.monitored {
                 let img = gtk::Image::from_icon_name("view-conceal-symbolic");
@@ -753,6 +758,7 @@ fn setup_factories(lib: &Rc<Lib>) {
             meta.set_label(&parts.into_iter().flatten().collect::<Vec<_>>().join(" · "));
             while let Some(c) = badges.first_child() {
                 badges.remove(&c);
+                crate::ui::release::removed(&c);
             }
             badges.append(&badge_chip(badge(&m, lib.downloading.borrow().contains(&m.id))));
             if !m.monitored {

@@ -37,6 +37,7 @@ pub fn open(win: &Window) {
 fn fill(win: &Window, body: &gtk::Box) {
     while let Some(c) = body.first_child() {
         body.remove(&c);
+        crate::ui::release::removed(&c);
     }
     let p = prefs::load();
     let g = Group::new(Some(t("Notifications")));

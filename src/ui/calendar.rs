@@ -471,6 +471,7 @@ fn build(ui: &Rc<Ui>) {
     let root = &ui.root;
     while let Some(c) = root.first_child() {
         root.remove(&c);
+        crate::ui::release::removed(&c);
     }
     root.append(&w::tab_title(t("Calendar")));
     let media = media_servers();
@@ -621,6 +622,7 @@ fn show(ui: &Rc<Ui>) {
     let c = &ui.content;
     while let Some(x) = c.first_child() {
         c.remove(&x);
+        crate::ui::release::removed(&x);
     }
     let media = media_servers();
     if media.is_empty() {
@@ -686,7 +688,7 @@ fn agenda_view(ui: &Rc<Ui>, st: &State, shown: &[&Entry], col: &gtk::Box, td: i6
     if st.loading {
         col.append(&w::loading());
     } else {
-        let more = gtk::Button::builder().label(t("Show the next four weeks")).halign(gtk::Align::Center).margin_top(16).css_classes(["pill"]).build();
+        let more = gtk::Button::builder().child(&gtk::Label::builder().label(t("Show the next four weeks")).wrap(true).justify(gtk::Justification::Center).build()).halign(gtk::Align::Center).margin_top(16).css_classes(["pill"]).build();
         let u = ui.clone();
         more.connect_clicked(move |_| {
             u.st.borrow_mut().agenda_days += AGENDA_STEP;

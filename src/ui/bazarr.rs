@@ -41,6 +41,7 @@ fn kind_switch(extra: Option<gtk::Button>, build: impl Fn(bool) -> gtk::Widget +
             ep.set(e);
             while let Some(c) = holder.first_child() {
                 holder.remove(&c);
+                crate::ui::release::removed(&c);
             }
             holder.append(&build(e));
         })

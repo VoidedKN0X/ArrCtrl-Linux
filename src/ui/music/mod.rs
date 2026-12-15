@@ -190,6 +190,7 @@ pub fn open_music(win: &Window) {
         Rc::new(move || {
             while let Some(c) = list_box.first_child() {
                 list_box.remove(&c);
+                crate::ui::release::removed(&c);
             }
             let s = st.borrow();
             let Some(server) = servers::by_id(&s.server) else { return };
@@ -272,6 +273,8 @@ pub fn open_music(win: &Window) {
         })
     };
     load_hook.replace(Some(load.clone()));
+    // The closure holds itself through load_hook: let go of it when the screen closes (release.rs).
+    crate::ui::release::on_close(&list_box, { let c = load_hook.clone(); move || drop(c.take()) });
 
     // Builds the screen for the chosen server (or the empty state without a Lidarr server).
     let build: Rc<dyn Fn()> = {
@@ -279,6 +282,7 @@ pub fn open_music(win: &Window) {
         Rc::new(move || {
             while let Some(c) = body.first_child() {
                 body.remove(&c);
+                crate::ui::release::removed(&c);
             }
             let lidarrs = servers::of_type(ServiceType::Lidarr);
             let chosen = st.borrow().server.clone();
@@ -324,6 +328,8 @@ pub fn open_music(win: &Window) {
         })
     };
     build_hook.replace(Some(build.clone()));
+    // The closure holds itself through build_hook: let go of it when the screen closes (release.rs).
+    crate::ui::release::on_close(&list_box, { let c = build_hook.clone(); move || drop(c.take()) });
     {
         let (st, sl) = (st.clone(), show_list.clone());
         search_entry.connect_search_changed(move |e| {

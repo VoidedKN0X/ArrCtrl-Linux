@@ -342,6 +342,7 @@
 "Jobs": "Tâches",
 "Jobs OK": "Tâches OK",
 "Keep each season in its own folder": "Garder chaque saison dans son propre dossier",
+"Keeps ArrCtrl running after you close it, and starts it when you log in. Off: no checks, push or download updates while it's closed.": "Garde ArrCtrl actif après sa fermeture et le lance à la connexion. Désactivé : ni vérifications, ni push, ni suivi des téléchargements tant qu'il est fermé.",
 "Languages updated": "Langues mises à jour",
 "Last 24 hours": "Dernières 24 heures",
 "Last 30 days": "30 derniers jours",
@@ -607,6 +608,7 @@
 "Retry": "Réessayer",
 "Review certificate": "Examiner le certificat",
 "Root folder": "Dossier racine",
+"Run in the background": "Fonctionner en arrière-plan",
 "Run now": "Lancer maintenant",
 "Run {a0} now?": "Lancer {a0} maintenant ?",
 "Running version {a0}": "Version {a0} en cours d'exécution",
@@ -755,6 +757,7 @@
 "The passwords aren't the same": "Les mots de passe ne sont pas identiques",
 "The quality to upgrade until is switched off. Mark another one with the circle.": "La qualité jusqu'à laquelle mettre à niveau est désactivée. Marquez-en une autre avec le cercle.",
 "The server answered with an error (HTTP {a0})": "Le serveur a répondu avec une erreur (HTTP {a0})",
+"The server answered with something ArrCtrl can't read. Check the address and port.": "Le serveur a répondu quelque chose qu'ArrCtrl ne sait pas lire. Vérifiez l'adresse et le port.",
 "The server didn't accept this:\n{a0}": "Le serveur n'a pas accepté ceci :\n{a0}",
 "The server didn't answer in time": "Le serveur n'a pas répondu à temps",
 "The server downloads and installs version {a0} and restarts. {a1} is unreachable for a minute or so, and downloads being imported at that moment wait until it is back. The server makes a backup of itself first.": "Le serveur télécharge et installe la version {a0} puis redémarre. {a1} est injoignable pendant environ une minute, et les téléchargements en cours d'import à ce moment attendent son retour. Le serveur fait d'abord une sauvegarde de lui-même.",
@@ -940,8 +943,5 @@
 "↑": "↑",
 "↓": "↓",
 "↓ {a0}\n↑ {a1}": "↓ {a0}\n↑ {a1}",
-"↓ {a0}  ↑ {a1}  {a2}": "↓ {a0}  ↑ {a1}  {a2}",
-"Run in the background": "Fonctionner en arrière-plan",
-"Keeps ArrCtrl running after you close it, and starts it when you log in. Off: no checks, push or download updates while it's closed.": "Garde ArrCtrl actif après sa fermeture et le lance à la connexion. Désactivé : ni vérifications, ni push, ni suivi des téléchargements tant qu'il est fermé.",
-"The server answered with something ArrCtrl can't read. Check the address and port.": "Le serveur a répondu quelque chose qu'ArrCtrl ne sait pas lire. Vérifiez l'adresse et le port."
+"↓ {a0}  ↑ {a1}  {a2}": "↓ {a0}  ↑ {a1}  {a2}"
 }

@@ -175,6 +175,7 @@ fn add_sheet(win: &Window, server: &Server, m: &LookupMovie) {
         st.tags.replace(tg);
         while let Some(c) = rows.first_child() {
             rows.remove(&c);
+            crate::ui::release::removed(&c);
         }
         let g = w::Group::new(None);
         let popts = st.profiles.borrow().iter().map(|p| (p.id, p.name.clone())).collect();

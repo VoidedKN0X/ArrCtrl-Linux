@@ -23,8 +23,8 @@ pub fn open(win: &Window) {
     intro.set_margin_top(6);
     body.append(&intro);
     let buttons = gtk::Box::builder().spacing(12).homogeneous(true).margin_start(12).margin_end(12).margin_top(12).build();
-    let scan = gtk::Button::builder().child(&adw::ButtonContent::builder().icon_name("camera-photo-symbolic").label(t("Scan QR")).build()).build();
-    let paste = gtk::Button::builder().child(&adw::ButtonContent::builder().icon_name("edit-paste-symbolic").label(t("Paste")).build()).build();
+    let scan = gtk::Button::builder().child(&adw::ButtonContent::builder().icon_name("camera-photo-symbolic").label(t("Scan QR")).can_shrink(true).build()).build();
+    let paste = gtk::Button::builder().child(&adw::ButtonContent::builder().icon_name("edit-paste-symbolic").label(t("Paste")).can_shrink(true).build()).build();
     buttons.append(&scan);
     buttons.append(&paste);
     body.append(&buttons);
@@ -100,6 +100,8 @@ pub fn open(win: &Window) {
     };
     {
         let r = reparse.clone();
+        // The buffer isn't a widget (release.rs doesn't drop its handlers): drop them with the view.
+        crate::ui::release::on_close(&view, { let b: gtk::glib::Object = view.buffer().upcast(); move || unsafe { gtk::glib::gobject_ffi::g_signal_handlers_destroy(b.as_ptr()) } });
         view.buffer().connect_changed(move |_| r());
     }
     {

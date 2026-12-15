@@ -35,10 +35,19 @@ fn note(text: &str) -> gtk::Label {
 fn clear(b: &gtk::Box) {
     while let Some(c) = b.first_child() {
         b.remove(&c);
+        crate::ui::release::removed(&c);
     }
 }
 
 type Reload = Rc<RefCell<Option<Rc<dyn Fn()>>>>;
+
+/// The tab closed: `r` lets go of `mine` (unless another tab's reload is in it by now).
+fn forget(r: &Reload, mine: Option<Rc<dyn Fn()>>) {
+    let ours = matches!((&*r.borrow(), &mine), (Some(a), Some(b)) if Rc::ptr_eq(a, b));
+    if ours {
+        r.take();
+    }
+}
 
 fn reload(r: &Reload) {
     if let Some(f) = r.borrow().clone() {
@@ -128,6 +137,8 @@ fn backups(win: &Window, server: &Server, refresh: &Reload) -> gtk::Widget {
     let l = loader.clone();
     holder.replace(Some(Rc::new(move || l.reload())));
     refresh.replace(holder.borrow().clone());
+    // The loader holds itself through these: let go of it when the screen closes (release.rs).
+    crate::ui::release::on_close(&loader.stack, { let (c, r) = (holder.clone(), refresh.clone()); move || forget(&r, c.take()) });
     loader.stack.clone().upcast()
 }
 
@@ -236,6 +247,8 @@ fn updates(win: &Window, server: &Server, refresh: &Reload) -> gtk::Widget {
     );
     let l = loader.clone();
     refresh.replace(Some(Rc::new(move || l.reload())));
+    // The loader holds itself through this: let go of it when the screen closes (release.rs).
+    crate::ui::release::on_close(&loader.stack, { let (r, mine) = (refresh.clone(), refresh.borrow().clone()); move || forget(&r, mine.clone()) });
     loader.stack.clone().upcast()
 }
 
@@ -339,6 +352,8 @@ fn logs(win: &Window, server: &Server, refresh: &Reload) -> gtk::Widget {
             area.append(&loader.stack);
             let l = loader.clone();
             refresh.replace(Some(Rc::new(move || l.reload())));
+            // The loader holds itself through this: let go of it when the screen closes (release.rs).
+            crate::ui::release::on_close(&loader.stack, { let (r, mine) = (refresh.clone(), refresh.borrow().clone()); move || forget(&r, mine.clone()) });
         })
     };
     let levels: Vec<(Option<&'static str>, String)> =

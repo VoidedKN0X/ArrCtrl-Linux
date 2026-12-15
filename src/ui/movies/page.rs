@@ -114,6 +114,8 @@ fn load(ctx: &Ctx) {
         let show = |name: &str, wdg: gtk::Widget| {
             if let Some(old) = stack.child_by_name(name) {
                 stack.remove(&old);
+                // Never shown again: its handlers go with it (release.rs).
+                crate::ui::release::removed(&old);
             }
             stack.add_named(&wdg, Some(name));
             stack.set_visible_child_name(name);

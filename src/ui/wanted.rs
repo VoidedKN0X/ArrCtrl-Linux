@@ -226,6 +226,7 @@ pub fn open(win: &Window, server_id: Option<String>) {
             // Missing / Cutoff unmet, with the count on the chosen one.
             while let Some(c) = segment_box.first_child() {
                 segment_box.remove(&c);
+                crate::ui::release::removed(&c);
             }
             let label = |cut: bool| {
                 let l = if cut { t("Cutoff unmet") } else { t("Missing") };
@@ -243,6 +244,7 @@ pub fn open(win: &Window, server_id: Option<String>) {
             }));
             while let Some(c) = list_holder.first_child() {
                 list_holder.remove(&c);
+                crate::ui::release::removed(&c);
             }
             let col = w::column();
             if let Some(e) = &s.error {
@@ -289,6 +291,8 @@ pub fn open(win: &Window, server_id: Option<String>) {
         })
     };
     render_hook.replace(Some(render.clone()));
+    // The closure holds itself through render_hook: let go of it when the screen closes (release.rs).
+    crate::ui::release::on_close(&body, { let c = render_hook.clone(); move || drop(c.take()) });
 
     let load: Rc<dyn Fn(bool)> = {
         let (st, render) = (st.clone(), render.clone());
@@ -338,6 +342,8 @@ pub fn open(win: &Window, server_id: Option<String>) {
         })
     };
     load_hook.replace(Some(load.clone()));
+    // The closure holds itself through load_hook: let go of it when the screen closes (release.rs).
+    crate::ui::release::on_close(&body, { let c = load_hook.clone(); move || drop(c.take()) });
 
     let (st2, l2) = (st.clone(), load.clone());
     chips_holder.append(&w::server_chips(&all, &first.id, move |id| {

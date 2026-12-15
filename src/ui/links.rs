@@ -121,6 +121,7 @@ pub fn open(win: &Window, kind: &str, tmdb: i64, tvdb: i64) {
         }
         while let Some(c) = body.first_child() {
             body.remove(&c);
+            crate::ui::release::removed(&c);
         }
         match (failure, list.len()) {
             // Every server failed: say why instead of offering to add something that may already be there.

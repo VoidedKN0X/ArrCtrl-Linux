@@ -18,6 +18,7 @@ pub fn tab(win: &Window, _header: &adw::HeaderBar) -> gtk::Widget {
         move || {
             while let Some(c) = body.first_child() {
                 body.remove(&c);
+                crate::ui::release::removed(&c);
             }
             body.append(&widgets::tab_title(t("More")));
             let list = servers::all();

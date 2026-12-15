@@ -377,6 +377,7 @@ fn set_location(win: &Window, tr: &Torrent, c: Changed) {
 fn fill_recent(rb: &gtk::Box, e: &gtk::Entry, sid: &str) {
     while let Some(c) = rb.first_child() {
         rb.remove(&c);
+        crate::ui::release::removed(&c);
     }
     let recent = recent_paths::get(sid);
     if recent.is_empty() {

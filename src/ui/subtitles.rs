@@ -131,6 +131,7 @@ fn fill_series_group(win: &Window, b: &gtk::Box, series_id: i64, tvdb_id: Option
         .await;
         while let Some(c) = b2.first_child() {
             b2.remove(&c);
+            crate::ui::release::removed(&c);
         }
         let Some((server, m, profiles)) = found else { return };
         let g = Group::new(Some(t("Subtitles"))).with_footer(t("From Bazarr. Open an episode to see its subtitles or get another language."));
@@ -363,6 +364,7 @@ pub fn profile_dialog(win: &Window, api: &Api, radarr_id: Option<i64>, series_id
         .await;
         while let Some(c) = content.first_child() {
             content.remove(&c);
+            crate::ui::release::removed(&c);
         }
         let (profiles, names, current) = match r {
             Ok(v) => v,
@@ -460,6 +462,7 @@ fn language_picker(win: &Window, api: &Api, on_pick: Rc<dyn Fn(BazarrLanguage, b
         let r = rt::run(async move { bazarr::languages(&a).await }).await;
         while let Some(c) = content.first_child() {
             content.remove(&c);
+            crate::ui::release::removed(&c);
         }
         let all = match r {
             Ok(v) => v,
@@ -479,6 +482,7 @@ fn language_picker(win: &Window, api: &Api, on_pick: Rc<dyn Fn(BazarrLanguage, b
             Rc::new(move || {
                 while let Some(c) = list.first_child() {
                     list.remove(&c);
+                    crate::ui::release::removed(&c);
                 }
                 let every = show_all.get() || enabled.is_empty();
                 query.set_visible(every);
@@ -538,6 +542,7 @@ pub fn search_page(win: &Window, server: &Server, radarr_id: Option<i64>, series
         Rc::new(move || {
             while let Some(c) = holder.first_child() {
                 holder.remove(&c);
+                crate::ui::release::removed(&c);
             }
             let searching = gtk::Box::new(gtk::Orientation::Vertical, 0);
             searching.set_vexpand(true);
@@ -560,6 +565,7 @@ pub fn search_page(win: &Window, server: &Server, radarr_id: Option<i64>, series
                 .await;
                 while let Some(c) = holder2.first_child() {
                     holder2.remove(&c);
+                    crate::ui::release::removed(&c);
                 }
                 match r {
                     Err(e) => holder2.append(&widgets::empty("dialog-warning-symbolic", &crate::ui::util::humanize(&e), None)),

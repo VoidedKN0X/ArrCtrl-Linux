@@ -117,6 +117,7 @@ impl Group {
     pub fn clear(&self) {
         while let Some(c) = self.list.first_child() {
             self.list.remove(&c);
+            crate::ui::release::removed(&c);
         }
     }
     pub fn is_empty(&self) -> bool {
@@ -397,6 +398,8 @@ impl<T: Send + 'static> Loader<T> {
                     let w = (me.show)(v);
                     if let Some(old) = me.stack.child_by_name("content") {
                         me.stack.remove(&old);
+                        // Never shown again: its handlers go with it (release.rs).
+                        crate::ui::release::removed(&old);
                     }
                     me.stack.add_named(&w, Some("content"));
                     me.stack.set_visible_child_name("content");
@@ -404,6 +407,8 @@ impl<T: Send + 'static> Loader<T> {
                 Err(e) => {
                     if let Some(old) = me.stack.child_by_name("error") {
                         me.stack.remove(&old);
+                        // Never shown again: its handlers go with it (release.rs).
+                        crate::ui::release::removed(&old);
                     }
                     let m2 = me.clone();
                     let v = error_view(&e, move || m2.reload());

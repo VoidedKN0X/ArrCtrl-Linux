@@ -392,6 +392,7 @@ impl Model {
         self.render_hero(tr);
         while let Some(c) = self.body.first_child() {
             self.body.remove(&c);
+            crate::ui::release::removed(&c);
         }
         match seg {
             Seg::Queue => queue::render(self),
@@ -627,6 +628,7 @@ pub fn tab(win: &Window, header: &adw::HeaderBar) -> gtk::Widget {
         }
         while let Some(c) = h.first_child() {
             h.remove(&c);
+            crate::ui::release::removed(&c);
         }
         // Signal handlers from the old model are on the holder: a fresh holder child keeps them harmless
         // (they only reach the old model through a weak reference).

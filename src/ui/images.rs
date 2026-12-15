@@ -19,7 +19,8 @@ thread_local! {
     static ORDER: RefCell<Vec<String>> = const { RefCell::new(Vec::new()) };
 }
 
-const MEMORY_MAX: usize = 300;
+/// Decoded posters kept in memory (about 0.4 MB each at 250 px): enough for a screenful and back.
+const MEMORY_MAX: usize = 100;
 
 fn cache_dir() -> std::path::PathBuf {
     glib::user_cache_dir().join("arrctrl").join("images")
@@ -30,9 +31,13 @@ fn cache_file(url: &str) -> std::path::PathBuf {
 }
 
 fn remember(url: &str, tex: &gdk::Texture) {
-    MEMORY.with(|m| m.borrow_mut().insert(url.to_string(), tex.clone()));
+    let known = MEMORY.with(|m| m.borrow_mut().insert(url.to_string(), tex.clone()).is_some());
     ORDER.with(|o| {
         let mut o = o.borrow_mut();
+        if known {
+            // Loaded twice at once: once in the order is enough.
+            o.retain(|u| u != url);
+        }
         o.push(url.to_string());
         if o.len() > MEMORY_MAX {
             let old = o.remove(0);

@@ -106,6 +106,7 @@ impl Page {
         for c in [&self.head, &self.body] {
             while let Some(x) = c.first_child() {
                 c.remove(&x);
+                crate::ui::release::removed(&x);
             }
         }
         let d = self.data.borrow();

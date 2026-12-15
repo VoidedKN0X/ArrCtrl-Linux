@@ -156,6 +156,8 @@ pub(super) fn open(win: &Window, link: Option<String>, file: Option<PathBuf>) {
         f
     };
     let r2 = refresh.clone();
+    // The buffer isn't a widget (release.rs doesn't drop its handlers): drop them with the view.
+    crate::ui::release::on_close(&view, { let b: gtk::glib::Object = view.buffer().upcast(); move || unsafe { gtk::glib::gobject_ffi::g_signal_handlers_destroy(b.as_ptr()) } });
     view.buffer().connect_changed(move |_| r2());
     {
         let (wn, file, r3) = (win.clone(), file.clone(), refresh.clone());

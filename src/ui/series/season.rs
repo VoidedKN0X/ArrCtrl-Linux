@@ -144,6 +144,8 @@ pub fn open(win: &Window, server_id: &str, series_id: i64, season: i64) {
         })
     };
     reload.replace(Some(load.clone()));
+    // The closure holds itself through reload: let go of it when the screen closes (release.rs).
+    crate::ui::release::on_close(&stack, { let c = reload.clone(); move || drop(c.take()) });
     page.connect_shown(move |_| load());
     win.push(&page);
 }
