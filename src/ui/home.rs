@@ -157,7 +157,7 @@ pub fn page(win: &Window) -> adw::NavigationPage {
             let s = stack.clone();
             steps.push((tab, std::rc::Rc::new(move || s.set_visible_child_name(tab))));
         }
-        for p in ["you", "settings", "notifications", "health", "wanted", "stats", "profiles", "maintenance", "music", "prowlarr", "import", "movie/3", "series/1"] {
+        for p in ["you", "settings", "notifications", "health", "wanted", "stats", "profiles", "maintenance", "music", "prowlarr", "import", "movie/3", "series/1", "artist/1"] {
             let w = win.clone();
             steps.push((p, std::rc::Rc::new(move || crate::ui::open_target(&w, &soak_target(p)))));
         }
@@ -199,6 +199,7 @@ fn soak_target(p: &str) -> String {
     let kind = match p.split('/').next() {
         Some("movie") => ServiceType::Radarr,
         Some("series") => ServiceType::Sonarr,
+        Some("artist") => ServiceType::Lidarr,
         _ => return p.to_string(),
     };
     let id = crate::data::servers::all().into_iter().find(|s| s.kind == kind).map(|s| s.id).unwrap_or_default();
