@@ -1,6 +1,6 @@
 # ArrCtrl for Linux phones
 
-[![Tests](https://github.com/VoidedKN0X/ArrCtrl-Linux/actions/workflows/ci.yml/badge.svg?branch=main&event=push)](https://github.com/VoidedKN0X/ArrCtrl-Linux/actions/workflows/ci.yml)
+[![Tests](https://github.com/VoidedKN0X/ArrCtrl-Linux/actions/workflows/ci.yml/badge.svg?branch=main&event=push)](https://github.com/VoidedKN0X/ArrCtrl-Linux/actions/workflows/ci.yml) [![Latest release](https://img.shields.io/github/v/release/VoidedKN0X/ArrCtrl-Linux?label=release)](https://github.com/VoidedKN0X/ArrCtrl-Linux/releases/latest) [![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue)](LICENSE)
 
 A native GTK4/libadwaita version of [ArrCtrl](https://github.com/VoidedKN0X/ArrCtrl), the app for
 [Radarr](https://radarr.video/), [Sonarr](https://sonarr.tv/), [Lidarr](https://lidarr.audio/),
@@ -17,29 +17,6 @@ Android. No Android runtime, no emulation, no web view.
   <img src="data/screenshots/2-movie.png" width="200" alt="A movie with its actions and settings">
   <img src="data/screenshots/3-calendar.png" width="200" alt="Upcoming episodes and releases">
 </p>
-
-## Install on your phone (postmarketOS / Alpine, aarch64)
-
-**With apk (recommended).** Add the [Ctrl apk repository](https://github.com/VoidedKN0X/ctrl-apk) to the phone once (three commands, in its README), then:
-
-```sh
-sudo apk add arrctrl
-```
-
-It installs in `/usr` with everything it needs, and updates with the rest of the system (`sudo apk upgrade`, or GNOME Software's updates).
-
-**Or by hand, from a release:**
-
-Download `ArrCtrl-Linux-<version>-aarch64-alpine.tar.gz` from the
-[latest release](https://github.com/VoidedKN0X/ArrCtrl-Linux/releases/latest), then on the phone:
-
-```sh
-sudo apk add gtk4.0 libadwaita gnome-keyring gst-plugins-good
-tar xzf ArrCtrl-Linux-*-aarch64-alpine.tar.gz && cd ArrCtrl-Linux-*-aarch64-alpine
-sh install.sh
-```
-
-`gst-plugins-good` (and `libcamera` for phone cameras) is only needed to scan a QR code with the camera.
 
 ## Features
 
@@ -115,6 +92,40 @@ own indigo; **Reduce transparency** makes the tab bar solid. Switches tick throu
 system fonts only (the phone's monospace font for labels). And **a hidden easter egg**: hold a tab's
 title for a moment.
 
+## Install on your phone (postmarketOS / Alpine, aarch64)
+
+**With apk (recommended).** Add the [Ctrl apk repository](https://github.com/VoidedKN0X/ctrl-apk) to the phone once (three commands, in its README), then:
+
+```sh
+sudo apk add arrctrl
+```
+
+It installs in `/usr` with everything it needs, and updates with the rest of the system (`sudo apk upgrade`, or GNOME Software's updates).
+
+**Or by hand, from a release:**
+
+Download `ArrCtrl-Linux-<version>-aarch64-alpine.tar.gz` from the
+[latest release](https://github.com/VoidedKN0X/ArrCtrl-Linux/releases/latest), then on the phone:
+
+```sh
+sudo apk add gtk4.0 libadwaita gnome-keyring gst-plugins-good
+tar xzf ArrCtrl-Linux-*-aarch64-alpine.tar.gz && cd ArrCtrl-Linux-*-aarch64-alpine
+sh install.sh
+```
+
+`gst-plugins-good` (and `libcamera` for phone cameras) is only needed to scan a QR code with the camera.
+
+## Built by GitHub
+
+**Built by GitHub, not on a personal computer.** Releases are built by [GitHub Actions](.github/workflows/ci.yml)
+from the code in this repository, natively on aarch64 in Alpine edge, after the tests pass; the job that
+builds has no secrets and the job that publishes runs none of the app's code.
+
+**Check a download.** Compare `sha256sum ArrCtrl-Linux-<version>-aarch64-alpine.tar.gz` with the SHA-256 in
+the release notes, and check where it was built with the [GitHub CLI](https://cli.github.com/):
+`gh attestation verify ArrCtrl-Linux-<version>-aarch64-alpine.tar.gz -R VoidedKN0X/ArrCtrl-Linux --signer-workflow VoidedKN0X/ctrl-apk/.github/workflows/app-release.yml`
+(the release workflow is shared by all Ctrl apps and lives in the Ctrl apk repository).
+
 ## Privacy
 
 ArrCtrl only talks to the servers you add (and, if you turn on push, your own ntfy server). No
@@ -122,6 +133,10 @@ analytics, no crash reports, no third parties. API keys and passwords stay in th
 what the checks remember is kept encrypted. **Run in the background** (Settings › Notifications)
 decides whether ArrCtrl keeps running after you close it: off, nothing of ArrCtrl runs or starts at
 login.
+
+## Security
+
+Found a security problem? Please don't open a public issue: [report it privately](https://github.com/VoidedKN0X/ArrCtrl-Linux/security/advisories/new). [SECURITY.md](SECURITY.md) says what counts, which versions get fixes and how releases are built and protected.
 
 ## Not possible on Phosh
 
@@ -194,17 +209,6 @@ Native apps for self-hosted services and everyday tools, all with the same desig
 | VaultCtrl | Bitwarden and Vaultwarden password manager | [VaultCtrl](https://github.com/VoidedKN0X/VaultCtrl) | [VaultCtrl-Linux](https://github.com/VoidedKN0X/VaultCtrl-Linux) |
 | WakeCtrl | Keep the screen awake, per app or while charging | [WakeCtrl](https://github.com/VoidedKN0X/WakeCtrl) | – |
 | WrtCtrl | Manage your OpenWrt router | [WrtCtrl](https://github.com/VoidedKN0X/WrtCtrl) | [WrtCtrl-Linux](https://github.com/VoidedKN0X/WrtCtrl-Linux) |
-
-## Built by GitHub
-
-**Built by GitHub, not on a personal computer.** Releases are built by [GitHub Actions](.github/workflows/ci.yml)
-from the code in this repository, natively on aarch64 in Alpine edge, after the tests pass; the job that
-builds has no secrets and the job that publishes runs none of the app's code.
-
-**Check a download.** Compare `sha256sum ArrCtrl-Linux-<version>-aarch64-alpine.tar.gz` with the SHA-256 in
-the release notes, and check where it was built with the [GitHub CLI](https://cli.github.com/):
-`gh attestation verify ArrCtrl-Linux-<version>-aarch64-alpine.tar.gz -R VoidedKN0X/ArrCtrl-Linux --signer-workflow VoidedKN0X/ctrl-apk/.github/workflows/app-release.yml`
-(the release workflow is shared by all Ctrl apps and lives in the Ctrl apk repository).
 
 ## License
 
