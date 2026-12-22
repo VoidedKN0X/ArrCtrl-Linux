@@ -4,6 +4,10 @@ What changed in each release of ArrCtrl for Linux, newest first. Every release o
 
 This file follows the release list in the app's AppStream metadata (`data/com.vknxworks.ArrCtrl.metainfo.xml`), which is what GNOME Software shows.
 
+## v1.0.11 (2026-12-22)
+
+Tapping the tab you are already on scrolls its list back to the top. Messages show above the tab bar and wrap instead of being cut off. Activity shows the full names of Queue, Torrents and History in French and German. On the Music page the Wanted button has its own icon. The QR code reader was updated (a security fix in one of its parts).
+
 ## v1.0.10 (2026-12-16)
 
 The app lock is harder to get around: the lock stays on when its settings file is removed, the wait after wrong PINs survives a restart, the app locks when the phone's screen locks, and Forgot PIN asks for the phone's password first.
