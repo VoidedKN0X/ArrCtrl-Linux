@@ -516,3 +516,29 @@ pub fn remove_all() {
     crate::api::forget_clients();
     reload();
 }
+
+#[cfg(test)]
+mod tests {
+    use super::urls::{is_local_host, normalise};
+
+    #[test]
+    fn plain_http_only_at_home() {
+        for h in ["localhost", "nas", "nas.lan", "192.168.0.10", "10.1.2.3", "172.31.0.1", "100.64.0.1", "[fd12::1]", "::1", "box.example.ts.net"] {
+            assert!(is_local_host(h), "{h}");
+        }
+        for h in ["", "example.org", "172.32.0.1", "100.128.0.1", "192.169.0.1", "300.1.1.1", "2001:db8::1", "lan.example.org", "10.example.org"] {
+            assert!(!is_local_host(h), "{h}");
+        }
+    }
+
+    #[test]
+    fn typed_addresses() {
+        assert_eq!(normalise(" nas.lan:8989/ ").as_deref(), Some("http://nas.lan:8989"));
+        assert_eq!(normalise("arr.example.org/sonarr/").as_deref(), Some("https://arr.example.org/sonarr"));
+        assert_eq!(normalise("http://arr.example.org").as_deref(), Some("http://arr.example.org"));
+        assert_eq!(normalise("[fd12::1]:7878").as_deref(), Some("http://[fd12::1]:7878"));
+        for bad in ["", "ftp://a.lan", "http://", "file:///etc/passwd"] {
+            assert_eq!(normalise(bad), None, "{bad}");
+        }
+    }
+}

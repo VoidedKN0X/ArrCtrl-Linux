@@ -84,3 +84,58 @@ pub fn parse(text: &str) -> Option<Vec<Entry>> {
             .collect(),
     )
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn one(json: &str) -> Entry {
+        let mut l = parse(json).expect("a list");
+        assert_eq!(l.len(), 1);
+        l.remove(0)
+    }
+
+    #[test]
+    fn reads_names_loosely() {
+        for json in [
+            r#"{"arrctrl":1,"servers":[{"type":"radarr","url":"192.168.0.10:7878/","apiKey":" k1 ","name":"Films"}]}"#,
+            "\u{feff}[{\"Service\":\"Radarr\",\"ADDRESS\":\"http://192.168.0.10:7878\",\"api_key\":\"k1\",\"name\":\"Films\"}]",
+        ] {
+            let Entry::Ok(s) = one(json) else { panic!("refused") };
+            assert_eq!((s.kind.id(), s.url.as_str(), s.api_key.as_str(), s.name.as_str()), ("radarr", "http://192.168.0.10:7878", "k1", "Films"));
+        }
+    }
+
+    #[test]
+    fn says_what_is_wrong_and_where() {
+        let l = parse(r#"[{"type":"radar","url":"http://a.lan"},{"type":"sonarr","url":"ftp://a.lan","apiKey":"k"},{"type":"sonarr","url":"a.lan"},{"type":"qbittorrent","url":"a.lan"},5]"#).unwrap();
+        assert!(matches!(&l[0], Entry::Bad(1, Problem::UnknownType(t)) if t == "radar"));
+        assert!(matches!(&l[1], Entry::Bad(2, Problem::BadUrl(u)) if u == "ftp://a.lan"));
+        assert!(matches!(&l[2], Entry::Bad(3, Problem::MissingKey)));
+        assert!(matches!(&l[3], Entry::Bad(4, Problem::MissingLogin)));
+        assert!(matches!(&l[4], Entry::Bad(5, Problem::UnknownType(_))));
+        for other in ["", "  ", "hello", "5", "{}", r#"{"servers":{}}"#] {
+            assert!(parse(other).is_none(), "{other}");
+        }
+    }
+
+    #[test]
+    fn an_api_key_wins_over_a_password() {
+        let Entry::Ok(s) = one(r#"[{"type":"qbittorrent","url":"a.lan","user":"alice","pass":"p","apiKey":"k"}]"#) else { panic!() };
+        assert_eq!((s.username.as_str(), s.password.as_str(), s.api_key.as_str()), ("", "", "k"));
+        let Entry::Ok(s) = one(r#"[{"type":"qbittorrent","url":"a.lan","user":"alice","pass":"p"}]"#) else { panic!() };
+        assert_eq!((s.username.as_str(), s.password.as_str()), ("alice", "p"));
+    }
+
+    #[test]
+    fn only_a_whole_fingerprint_is_trusted() {
+        let fp = "AB:".repeat(31) + "AB";
+        let with = |c: &str| match one(&format!(r#"[{{"type":"sonarr","url":"https://a.lan","apiKey":"k","certSha256":"{c}"}}]"#)) {
+            Entry::Ok(s) => s.cert_sha256,
+            _ => panic!(),
+        };
+        assert_eq!(with(&fp), "ab".repeat(32));
+        assert_eq!(with(&fp[3..]), "");
+        assert_eq!(with(&"zz".repeat(32)), "");
+    }
+}

@@ -405,3 +405,58 @@ fn preview(win: &Window, c: Config, fill_offers: impl Fn() + 'static) {
         w.toast(t("Settings restored"));
     });
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Made outside this app, with another library, after the format of ArrCtrl for Android
+    /// (BackupCrypto.kt). Password "päss wörd 1".
+    const SAMPLE: &str = "ARRCTRL-BACKUP1\n310000\nAQIDBAUGBwgJCgsMDQ4PEA==\noKGio6Slpqeoqaqr\nU8w5cSYATENxHFMkx+g5cJSDLCA40PXRGiU5PpH18BYbIR3Bg8p8VqyEeF7dIr80NBbCJFdtnqWyny7FZ95VVJBNIr+apa+tqxXW6MN521xskjPG+uFD5nlxcfqot5Q+pNxxX2FrAzBAdTDXJ1tWm/HlUCljOp858Qss53R/L5ESt3nhgj41rDAsHyKcs0autN3FnloC9dW8S8yPV/OFiH7lxk1s9Nf3ZRk5TQ+leS5gNMBXI0cKw5d32FOVT4/TeqQ73Q==\n";
+
+    #[test]
+    fn opens_the_shared_format() {
+        let plain = open(SAMPLE, "päss wörd 1").ok().expect("opens");
+        let c = parse(std::str::from_utf8(&plain).unwrap()).ok().expect("a config");
+        assert_eq!(c.settings.theme.as_deref(), Some("DARK"));
+        assert_eq!(c.settings.disk_warn_percent, Some(10));
+        assert_eq!(c.settings.movies_grid, None);
+        assert_eq!(c.servers.len(), 1);
+        assert_eq!((c.servers[0].kind.as_str(), c.servers[0].url.as_str(), c.servers[0].had_key), ("radarr", "http://192.168.0.10:7878", true));
+        // Windows line endings and blank lines around it, as a mail program may leave them.
+        assert!(open(&format!("\n{}\n", SAMPLE.replace('\n', "\r\n")), "päss wörd 1").is_ok());
+    }
+
+    #[test]
+    fn refuses_what_isnt_right() {
+        assert!(matches!(open(SAMPLE, "pass word 1"), Err(OpenError::WrongPassword)));
+        assert!(matches!(open("hello", "x"), Err(OpenError::NotABackup)));
+        // A made-up number of rounds would keep the phone busy for minutes, or make the key weak.
+        for n in ["4000000000", "5000001", "1000", "-1", "x"] {
+            assert!(matches!(open(&SAMPLE.replacen("310000", n, 1), "päss wörd 1"), Err(OpenError::NotABackup)));
+        }
+        // A changed file is noticed.
+        let changed = SAMPLE.replacen("oKGio6Sl", "BKGio6Sl", 1);
+        assert_ne!(changed, SAMPLE);
+        assert!(matches!(open(&changed, "päss wörd 1"), Err(OpenError::WrongPassword)));
+    }
+
+    #[test]
+    fn seals_and_opens() {
+        let a = seal(b"text", "long enough");
+        assert_eq!(a.lines().count(), 5);
+        assert_eq!(open(&a, "long enough").ok().unwrap(), b"text");
+        assert_ne!(a, seal(b"text", "long enough"));
+    }
+
+    #[test]
+    fn config_checks() {
+        assert!(matches!(parse("{}"), Err(false)));
+        assert!(matches!(parse(r#"{"format":"arrctrl-config","version":2}"#), Err(true)));
+        let long = "x".repeat(300);
+        let c = parse(&format!(r#"{{"format":"arrctrl-config","version":1,"new":1,"servers":[{{"type":"nope","url":"http://a.lan"}},{{"type":"sonarr","url":"ftp://a.lan"}},{{"type":"sonarr","url":"nas.lan:8989/","name":"{long}","username":"{long}"}}]}}"#)).ok().unwrap();
+        assert_eq!(c.servers.len(), 1);
+        assert_eq!(c.servers[0].url, "http://nas.lan:8989");
+        assert_eq!((c.servers[0].name.len(), c.servers[0].username.len()), (80, 200));
+    }
+}
