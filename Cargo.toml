@@ -31,7 +31,7 @@ aes-gcm = "0.10"
 oo7 = { version = "0.7", default-features = false, features = ["tokio", "native_crypto"] }
 gst = { package = "gstreamer", version = "0.25", features = ["v1_24"] }
 gst-app = { package = "gstreamer-app", version = "0.25", features = ["v1_24"] }
-rqrr = "0.9"
+rqrr = "0.10"
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter"] }
 

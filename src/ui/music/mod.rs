@@ -221,7 +221,7 @@ pub fn open_music(win: &Window) {
                 })
                 .collect();
             if visible.is_empty() {
-                list_box.append(&w::empty("folder-music-symbolic", if s.artists.is_empty() { t("No artists yet") } else { t("No movies match") }, None));
+                list_box.append(&w::empty("folder-music-symbolic", if s.artists.is_empty() { t("No artists yet") } else { t("No artists match") }, None));
                 return;
             }
             let lb = gtk::ListBox::builder().selection_mode(gtk::SelectionMode::None).css_classes(["boxed-list", "group-body"]).build();
@@ -356,7 +356,8 @@ pub fn open_music(win: &Window) {
         }
     });
     let (w3, st4) = (win.clone(), st.clone());
-    let wanted = w::icon_button("edit-find-symbolic", t("Wanted"), move |_| {
+    // Not a second magnifier next to Search.
+    let wanted = w::icon_button("find-location-symbolic", t("Wanted"), move |_| {
         let id = st4.borrow().server.clone();
         crate::ui::wanted::open(&w3, Some(id).filter(|i| !i.is_empty()));
     });
