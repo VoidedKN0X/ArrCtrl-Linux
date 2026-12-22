@@ -4,6 +4,10 @@ What changed in each release of ArrCtrl for Linux, newest first. Every release o
 
 This file follows the release list in the app's AppStream metadata (`data/com.vknxworks.ArrCtrl.metainfo.xml`), which is what GNOME Software shows.
 
+## v1.0.12 (2026-12-22)
+
+If the keyring does not answer at start, the app no longer makes a new key in place of the one your saved data is sealed with; it waits and tries again next time.
+
 ## v1.0.11 (2026-12-22)
 
 Tapping the tab you are already on scrolls its list back to the top. Messages show above the tab bar and wrap instead of being cut off. Activity shows the full names of Queue, Torrents and History in French and German. On the Music page the Wanted button has its own icon. The QR code reader was updated (a security fix in one of its parts).
