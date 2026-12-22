@@ -944,5 +944,16 @@
 "↑": "↑",
 "↓": "↓",
 "↓ {a0}\n↑ {a1}": "↓ {a0}\n↑ {a1}",
-"↓ {a0}  ↑ {a1}  {a2}": "↓ {a0}  ↑ {a1}  {a2}"
+"↓ {a0}  ↑ {a1}  {a2}": "↓ {a0}  ↑ {a1}  {a2}",
+"Episodes on disk": "Folgen auf der Festplatte",
+"On disk": "Auf der Festplatte",
+"Artists": "Künstler",
+"Tracks on disk": "Titel auf der Festplatte",
+"Size of all torrents": "Größe aller Torrents",
+"Downloaded, all time": "Insgesamt heruntergeladen",
+"Uploaded, all time": "Insgesamt hochgeladen",
+"Indexers used": "Genutzte Indexer",
+"Searches": "Suchen",
+"Failed searches": "Fehlgeschlagene Suchen",
+"Saved on the server": "Auf dem Server gespeichert"
 }

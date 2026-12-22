@@ -944,5 +944,16 @@
 "↑": "↑",
 "↓": "↓",
 "↓ {a0}\n↑ {a1}": "↓ {a0}\n↑ {a1}",
-"↓ {a0}  ↑ {a1}  {a2}": "↓ {a0}  ↑ {a1}  {a2}"
+"↓ {a0}  ↑ {a1}  {a2}": "↓ {a0}  ↑ {a1}  {a2}",
+"Episodes on disk": "Afleveringen op schijf",
+"On disk": "Op schijf",
+"Artists": "Artiesten",
+"Tracks on disk": "Nummers op schijf",
+"Size of all torrents": "Grootte van alle torrents",
+"Downloaded, all time": "Totaal gedownload",
+"Uploaded, all time": "Totaal geüpload",
+"Indexers used": "Gebruikte indexers",
+"Searches": "Zoekopdrachten",
+"Failed searches": "Mislukte zoekopdrachten",
+"Saved on the server": "Opgeslagen op de server"
 }
