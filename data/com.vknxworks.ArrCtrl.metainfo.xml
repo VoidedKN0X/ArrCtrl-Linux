@@ -62,6 +62,12 @@
   </screenshots>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="1.0.15" date="2026-12-23">
+      <description>
+        <p>"Forgot PIN?" now asks twice, deletes the servers with their keys first and takes the lock off last. If the app is stopped halfway, the reset is finished at the next start, before anything is shown. A tap on a torrent is no longer lost when the list refreshes, and the names under the buttons of a series are whole in German.</p>
+      </description>
+      <url type="details">https://github.com/VoidedKN0X/ArrCtrl-Linux/releases/tag/v1.0.15</url>
+    </release>
     <release version="1.0.14" date="2026-12-23">
       <description>
         <p>Fixed: tapping a found release did nothing. At large text, the download speed ran over its ring and names on Activity and on a film's page were cut off.</p>

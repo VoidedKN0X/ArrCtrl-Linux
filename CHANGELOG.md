@@ -4,6 +4,10 @@ What changed in each release of ArrCtrl for Linux, newest first. Every release o
 
 This file follows the release list in the app's AppStream metadata (`data/com.vknxworks.ArrCtrl.metainfo.xml`), which is what GNOME Software shows.
 
+## v1.0.15 (2026-12-23)
+
+"Forgot PIN?" now asks twice, deletes the servers with their keys first and takes the lock off last. If the app is stopped halfway, the reset is finished at the next start, before anything is shown. A tap on a torrent is no longer lost when the list refreshes, and the names under the buttons of a series are whole in German.
+
 ## v1.0.14 (2026-12-23)
 
 Fixed: tapping a found release did nothing. At large text, the download speed ran over its ring and names on Activity and on a film's page were cut off.
