@@ -4,6 +4,10 @@ What changed in each release of ArrCtrl for Linux, newest first. Every release o
 
 This file follows the release list in the app's AppStream metadata (`data/com.vknxworks.ArrCtrl.metainfo.xml`), which is what GNOME Software shows.
 
+## v1.0.14 (2026-12-23)
+
+Fixed: tapping a found release did nothing. At large text, the download speed ran over its ring and names on Activity and on a film's page were cut off.
+
 ## v1.0.13 (2026-12-22)
 
 the statistics page and "Saved on the server" are now fully in Dutch, French and German.
