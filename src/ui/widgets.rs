@@ -278,9 +278,7 @@ pub fn confirm_checks(win: &Window, title: &str, body: Option<&str>, checks: Vec
     let b = gtk::Box::new(gtk::Orientation::Vertical, 4);
     let boxes: Vec<gtk::CheckButton> = checks.iter().map(|(l, v)| gtk::CheckButton::builder().label(l).active(*v).build()).collect();
     for c in &boxes {
-        if let Some(l) = c.child().and_downcast::<gtk::Label>() {
-            l.set_wrap(true);
-        }
+        wrap_check(c);
         b.append(c);
     }
     d.set_extra_child(Some(&b));
@@ -548,4 +546,14 @@ pub fn open_url(win: &Window, url: &str) {
     crate::ui::lock::expect_return();
     let launcher = gtk::UriLauncher::new(url);
     launcher.launch(Some(win.widget()), gtk::gio::Cancellable::NONE, |_| {});
+}
+
+/// A tick box's words go on in a next line when they don't fit on one: a tick box that can't shrink
+/// makes its page or dialog wider than the screen (large text, longer languages).
+pub fn wrap_check(c: &gtk::CheckButton) {
+    if let Some(l) = c.last_child().and_downcast::<gtk::Label>() {
+        l.set_wrap(true);
+        l.set_wrap_mode(gtk::pango::WrapMode::WordChar);
+        l.set_xalign(0.0);
+    }
 }

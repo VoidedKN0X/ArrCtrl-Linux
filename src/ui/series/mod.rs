@@ -58,6 +58,7 @@ pub fn tags_picker(win: &Window, all: &[arr::Tag], initial: &[i64], on: impl Fn(
     let mut sorted = all.to_vec();
     sorted.sort_by_key(|x| x.label.to_lowercase());
     let checks: Vec<(i64, gtk::CheckButton)> = sorted.iter().map(|tg| (tg.id, gtk::CheckButton::builder().label(&tg.label).active(initial.contains(&tg.id)).build())).collect();
+    checks.iter().for_each(|(_, c)| crate::ui::widgets::wrap_check(c));
     if checks.is_empty() {
         b.append(&w::text(t("No tags yet. Create them in the web UI."), &["dim-label"]));
     }

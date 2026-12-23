@@ -182,6 +182,7 @@ fn confirm_remove(m: &Rc<Model>, q: &QueueItem, sheet: &adw::Dialog) {
     let from_client = gtk::CheckButton::builder().label(t("Also remove it from the download client")).active(true).build();
     let blocklist = gtk::CheckButton::builder().label(t("Add the release to the blocklist")).build();
     let skip = gtk::CheckButton::builder().label(t("Don't search for a replacement")).visible(false).build();
+    [&from_client, &blocklist, &skip].into_iter().for_each(crate::ui::widgets::wrap_check);
     let s2 = skip.clone();
     blocklist.connect_toggled(move |b| s2.set_visible(b.is_active()));
     for c in [&from_client, &blocklist, &skip] {

@@ -78,6 +78,7 @@ pub(crate) fn tags_dialog(win: &Window, all: &[Tag], initial: &[i64], on: impl F
     let mut sorted = all.to_vec();
     sorted.sort_by_key(|x| x.label.to_lowercase());
     let checks: Vec<(i64, gtk::CheckButton)> = sorted.iter().map(|x| (x.id, gtk::CheckButton::builder().label(&x.label).active(initial.contains(&x.id)).build())).collect();
+    checks.iter().for_each(|(_, c)| crate::ui::widgets::wrap_check(c));
     if all.is_empty() {
         d.set_body(t("No tags yet. Create them in the web UI."));
     } else {
