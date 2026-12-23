@@ -73,7 +73,8 @@ a QR code (the format is in the [Android README](https://github.com/VoidedKN0X/A
 **Privacy and security**: API keys and passwords are encrypted with a key kept in the keyring
 (gnome-keyring), and so is what the notification checks remember. **App lock** with its own PIN
 (at least 6 digits, PBKDF2 with 600,000 rounds and a keyring pepper) and optional fingerprint unlock
-through fprintd, wrong-PIN waits, lock again after a chosen time, and "Forgot PIN?". While locked
+through fprintd, wrong-PIN waits, lock again after a chosen time, and "Forgot PIN?",
+which asks for the phone's own password and erases everything ArrCtrl keeps here, the lock last. While locked
 (and with notifications off) your API keys and passwords stay encrypted with the PIN.
 
 **Everything else**: an **encrypted backup** of ArrCtrl's own configuration in the same file format
@@ -143,9 +144,8 @@ Found a security problem? Please don't open a public issue: [report it privately
 Hiding the app in screenshots and in the app switcher (no such feature
 exists for apps there), the Android battery-optimisation and per-app notification channel settings
 (Linux has neither), and ntfy push through the ntfy Android app: here ArrCtrl itself listens on a
-topic of your ntfy server, which you enter on the Notifications screen. "Forgot PIN?" asks for your
-fingerprint first when one is enrolled, as Phosh offers apps no way to ask for the phone's own
-screen lock.
+topic of your ntfy server, which you enter on the Notifications screen. "Forgot PIN?" asks for the
+phone's password first, as Phosh offers apps no way to ask for the phone's own screen lock.
 
 ## Development
 

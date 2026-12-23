@@ -528,6 +528,13 @@ fn registration(p: &prefs::Prefs) -> ntfyctrl::Registration {
     }
 }
 
+/// Takes back the notification that stays while something downloads ("Forgot PIN?").
+pub fn withdraw_all() {
+    if let Some(app) = APP.with(|a| a.borrow().clone()) {
+        ntfyctrl::withdraw(&app, "ongoing");
+    }
+}
+
 fn kick_ongoing() {
     let p = prefs::load();
     let Some(app) = APP.with(|a| a.borrow().clone()) else { return };
