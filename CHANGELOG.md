@@ -4,6 +4,10 @@ What changed in each release of ArrCtrl for Linux, newest first. Every release o
 
 This file follows the release list in the app's AppStream metadata (`data/com.vknxworks.ArrCtrl.metainfo.xml`), which is what GNOME Software shows.
 
+## v1.0.17 (2026-12-23)
+
+"Forgot PIN?" now erases everything ArrCtrl keeps on this phone (servers, saved pictures, settings) and says exactly what goes, as on Android; cut off halfway, it finishes at the next start.
+
 ## v1.0.16 (2026-12-23)
 
 Long tick-box texts, such as when deleting a torrent, now wrap at large text instead of being cut off.
