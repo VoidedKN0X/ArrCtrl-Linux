@@ -5,21 +5,54 @@
   <project_license>GPL-3.0-only</project_license>
   <name>ArrCtrl</name>
   <summary>Radarr, Sonarr, Lidarr, Prowlarr, Bazarr, qBittorrent, autobrr and Cleanuparr in one app</summary>
+  <summary xml:lang="nl">Radarr, Sonarr, Lidarr, Prowlarr, Bazarr, qBittorrent, autobrr en Cleanuparr in één app</summary>
+  <summary xml:lang="fr">Radarr, Sonarr, Lidarr, Prowlarr, Bazarr, qBittorrent, autobrr et Cleanuparr dans une seule app</summary>
+  <summary xml:lang="de">Radarr, Sonarr, Lidarr, Prowlarr, Bazarr, qBittorrent, autobrr und Cleanuparr in einer App</summary>
   <developer id="com.vknxworks">
     <name>VKNXWorks</name>
   </developer>
   <description>
     <p>ArrCtrl brings Radarr, Sonarr, Lidarr, Prowlarr, Bazarr, qBittorrent, autobrr and Cleanuparr together in one app. It is the Linux version of ArrCtrl for Android, talking to each service's own API.</p>
+    <p xml:lang="nl">ArrCtrl brengt Radarr, Sonarr, Lidarr, Prowlarr, Bazarr, qBittorrent, autobrr en Cleanuparr samen in één app. Het is de Linux-versie van ArrCtrl voor Android en gebruikt de eigen API van elke dienst.</p>
+    <p xml:lang="fr">ArrCtrl réunit Radarr, Sonarr, Lidarr, Prowlarr, Bazarr, qBittorrent, autobrr et Cleanuparr dans une seule app. C'est la version Linux d'ArrCtrl pour Android ; elle utilise l'API propre à chaque service.</p>
+    <p xml:lang="de">ArrCtrl vereint Radarr, Sonarr, Lidarr, Prowlarr, Bazarr, qBittorrent, autobrr und Cleanuparr in einer App. Es ist die Linux-Version von ArrCtrl für Android und nutzt die eigene API jedes Dienstes.</p>
     <p>Written natively in Rust with GTK 4 and libadwaita for postmarketOS and other Linux phones with Phosh: no Android runtime, no emulation, no web view.</p>
+    <p xml:lang="nl">Rechtstreeks in Rust geschreven met GTK 4 en libadwaita, voor postmarketOS en andere Linux-telefoons met Phosh: geen Android-runtime, geen emulatie, geen webweergave.</p>
+    <p xml:lang="fr">Écrit nativement en Rust avec GTK 4 et libadwaita pour postmarketOS et les autres téléphones Linux avec Phosh : ni environnement Android, ni émulation, ni vue web.</p>
+    <p xml:lang="de">Nativ in Rust mit GTK 4 und libadwaita geschrieben, für postmarketOS und andere Linux-Telefone mit Phosh: keine Android-Laufzeit, keine Emulation, keine Webansicht.</p>
     <ul>
       <li>Movies and series from Radarr and Sonarr as a poster grid or list, with search and add</li>
+      <li xml:lang="nl">Films en series uit Radarr en Sonarr als posterraster of lijst, met zoeken en toevoegen</li>
+      <li xml:lang="fr">Films et séries de Radarr et Sonarr en grille d'affiches ou en liste, avec recherche et ajout</li>
+      <li xml:lang="de">Filme und Serien aus Radarr und Sonarr als Posterraster oder Liste, mit Suchen und Hinzufügen</li>
       <li>Music from Lidarr: artists and albums, monitoring and profiles</li>
+      <li xml:lang="nl">Muziek uit Lidarr: artiesten en albums, bewaking en profielen</li>
+      <li xml:lang="fr">Musique de Lidarr : artistes et albums, surveillance et profils</li>
+      <li xml:lang="de">Musik aus Lidarr: Künstler und Alben, Überwachung und Profile</li>
       <li>Wanted lists, a calendar of upcoming episodes and movies, and the download queues</li>
+      <li xml:lang="nl">Lijsten met wat ontbreekt, een kalender met komende afleveringen en films, en de downloadwachtrijen</li>
+      <li xml:lang="fr">Listes des titres manquants, calendrier des épisodes et films à venir, et files de téléchargement</li>
+      <li xml:lang="de">Listen fehlender Titel, ein Kalender kommender Folgen und Filme sowie die Download-Warteschlangen</li>
       <li>Add torrents from magnet links and .torrent files</li>
+      <li xml:lang="nl">Torrents toevoegen via magneetlinks en .torrent-bestanden</li>
+      <li xml:lang="fr">Ajout de torrents par liens magnet et fichiers .torrent</li>
+      <li xml:lang="de">Torrents über Magnet-Links und .torrent-Dateien hinzufügen</li>
       <li>Subtitles through Bazarr for every movie and episode</li>
+      <li xml:lang="nl">Ondertitels via Bazarr voor elke film en aflevering</li>
+      <li xml:lang="fr">Sous-titres via Bazarr pour chaque film et épisode</li>
+      <li xml:lang="de">Untertitel über Bazarr für jeden Film und jede Folge</li>
       <li>System health for every server, with low disk space warnings</li>
+      <li xml:lang="nl">Systeemstatus van elke server, met waarschuwing bij weinig schijfruimte</li>
+      <li xml:lang="fr">État du système de chaque serveur, avec alerte quand l'espace disque manque</li>
+      <li xml:lang="de">Systemzustand jedes Servers, mit Warnung bei wenig Speicherplatz</li>
       <li>Background checks and instant notifications through ntfy</li>
+      <li xml:lang="nl">Controles op de achtergrond en directe meldingen via ntfy</li>
+      <li xml:lang="fr">Vérifications en arrière-plan et notifications instantanées via ntfy</li>
+      <li xml:lang="de">Prüfungen im Hintergrund und sofortige Benachrichtigungen über ntfy</li>
       <li>API keys encrypted with a key kept in the keyring, and an encrypted settings backup</li>
+      <li xml:lang="nl">API-sleutels versleuteld met een sleutel in de sleutelbos, en een versleutelde back-up van de instellingen</li>
+      <li xml:lang="fr">Clés API chiffrées avec une clé gardée dans le trousseau, et sauvegarde chiffrée des réglages</li>
+      <li xml:lang="de">API-Schlüssel mit einem Schlüssel aus dem Schlüsselbund verschlüsselt, und eine verschlüsselte Sicherung der Einstellungen</li>
     </ul>
   </description>
   <launchable type="desktop-id">com.vknxworks.ArrCtrl.desktop</launchable>

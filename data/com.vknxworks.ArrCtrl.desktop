@@ -2,7 +2,13 @@
 Type=Application
 Name=ArrCtrl
 GenericName=Download manager
+GenericName[nl]=Downloadbeheer
+GenericName[fr]=Gestionnaire de téléchargements
+GenericName[de]=Download-Manager
 Comment=Radarr, Sonarr, Lidarr, Prowlarr, Bazarr, qBittorrent, autobrr and Cleanuparr in one app
+Comment[nl]=Radarr, Sonarr, Lidarr, Prowlarr, Bazarr, qBittorrent, autobrr en Cleanuparr in één app
+Comment[fr]=Radarr, Sonarr, Lidarr, Prowlarr, Bazarr, qBittorrent, autobrr et Cleanuparr dans une seule app
+Comment[de]=Radarr, Sonarr, Lidarr, Prowlarr, Bazarr, qBittorrent, autobrr und Cleanuparr in einer App
 Exec=arrctrl %U
 Icon=com.vknxworks.ArrCtrl
 Terminal=false
