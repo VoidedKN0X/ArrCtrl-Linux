@@ -43,5 +43,11 @@
 "↓ {a0}  ↑ {a1}  {a2}": "↓ {a0}  ↑ {a1}  {a2}",
 "Run in the background": "Fonctionner en arrière-plan",
 "Keeps ArrCtrl running after you close it, and starts it when you log in. Off: no checks, push or download updates while it's closed.": "Garde ArrCtrl actif après sa fermeture et le lance à la connexion. Désactivé : ni vérifications, ni push, ni suivi des téléchargements tant qu'il est fermé.",
-"The server answered with something ArrCtrl can't read. Check the address and port.": "Le serveur a répondu quelque chose qu'ArrCtrl ne sait pas lire. Vérifiez l'adresse et le port."
+"The server answered with something ArrCtrl can't read. Check the address and port.": "Le serveur a répondu quelque chose qu'ArrCtrl ne sait pas lire. Vérifiez l'adresse et le port.",
+"Continue": "Continuer",
+"Delete and reset?": "Supprimer et réinitialiser ?",
+"This can't be undone. Your phone may ask for its password first.": "Cette action est irréversible. Votre téléphone demandera peut-être d'abord son mot de passe.",
+"Delete and reset": "Supprimer et réinitialiser",
+"Not everything could be deleted, so the app lock stays on. Try again.": "Tout n'a pas pu être supprimé : le verrouillage reste actif. Réessayez.",
+"Something went wrong": "Une erreur est survenue"
 }

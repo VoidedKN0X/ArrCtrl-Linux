@@ -38,7 +38,7 @@ fn action(icon: &str, label: &str, danger: bool, on: impl Fn() + 'static) -> gtk
     let col = gtk::Box::new(gtk::Orientation::Vertical, 4);
     col.set_size_request(76, -1);
     col.append(&b);
-    let l = gtk::Label::builder().label(label).wrap(true).justify(gtk::Justification::Center).max_width_chars(10).css_classes(["caption"]).build();
+    let l = gtk::Label::builder().label(crate::ui::movies::page::short_lines(label)).justify(gtk::Justification::Center).css_classes(["caption"]).build();
     if danger {
         l.add_css_class("error-text");
     }
@@ -177,7 +177,7 @@ fn build(win: &Window, server: &Server, d: &Data, reload: Rc<dyn Fn()>) -> gtk::
     col.append(&head);
 
     // Actions.
-    let actions = gtk::Box::new(gtk::Orientation::Horizontal, 4);
+    let actions = gtk::Box::new(gtk::Orientation::Horizontal, 8);
     actions.set_margin_start(14);
     actions.set_margin_top(12);
     {

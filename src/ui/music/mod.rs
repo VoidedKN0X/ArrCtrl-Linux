@@ -102,7 +102,7 @@ pub(crate) fn tags_dialog(win: &Window, all: &[Tag], initial: &[i64], on: impl F
 pub(crate) fn action_button(icon: &str, label: &str, danger: bool, on: impl Fn() + 'static) -> gtk::Button {
     let b = gtk::Box::new(gtk::Orientation::Vertical, 4);
     b.append(&gtk::Image::from_icon_name(icon));
-    b.append(&gtk::Label::builder().label(label).css_classes(["caption"]).wrap(true).justify(gtk::Justification::Center).max_width_chars(10).build());
+    b.append(&gtk::Label::builder().label(crate::ui::movies::page::short_lines(label)).css_classes(["caption"]).justify(gtk::Justification::Center).build());
     let btn = gtk::Button::builder().child(&b).css_classes(["flat"]).width_request(84).build();
     if danger {
         btn.add_css_class("error-text");

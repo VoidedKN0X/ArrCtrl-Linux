@@ -57,36 +57,41 @@ pub fn load(pic: &gtk::Picture, server: &Server, path: &str) {
         return;
     }
     let weak = pic.downgrade();
-    rt::spawn_local(async move {
-        let file = cache_file(&url);
-        let u2 = url.clone();
-        let bytes = rt::run(async move {
-            // A cached copy younger than a week is used as is.
-            if let Ok(meta) = std::fs::metadata(&file) {
-                if meta.modified().ok().and_then(|m| m.elapsed().ok()).is_some_and(|age| age.as_secs() < 7 * 86_400) {
-                    if let Ok(b) = std::fs::read(&file) {
-                        return Some(b);
+    // (Only when it comes near the screen, and still wanted then.)
+    let (w2, u2) = (pic.downgrade(), url.clone());
+    let wanted = move || w2.upgrade().is_some_and(|p| unsafe { p.data::<String>("arrctrl-url").is_some_and(|u| *u.as_ref() == u2) });
+    crate::ui::near::when_near(pic, wanted, move || {
+        rt::spawn_local(async move {
+            let file = cache_file(&url);
+            let u2 = url.clone();
+            let bytes = rt::run(async move {
+                // A cached copy younger than a week is used as is.
+                if let Ok(meta) = std::fs::metadata(&file) {
+                    if meta.modified().ok().and_then(|m| m.elapsed().ok()).is_some_and(|age| age.as_secs() < 7 * 86_400) {
+                        if let Ok(b) = std::fs::read(&file) {
+                            return Some(b);
+                        }
                     }
                 }
+                // At most 6 downloads at a time, however fast a long grid scrolls.
+                static GATE: tokio::sync::Semaphore = tokio::sync::Semaphore::const_new(6);
+                let _turn = GATE.acquire().await.ok()?;
+                let b = api.get_bytes(&u2).await.ok()?;
+                let _ = std::fs::create_dir_all(cache_dir());
+                let _ = std::fs::write(&file, &b);
+                Some(b)
+            })
+            .await;
+            let Some(bytes) = bytes else { return };
+            let Ok(tex) = gdk::Texture::from_bytes(&glib::Bytes::from_owned(bytes)) else { return };
+            remember(&url, &tex);
+            if let Some(p) = weak.upgrade() {
+                let current = unsafe { p.data::<String>("arrctrl-url").map(|u| u.as_ref().clone()) };
+                if current.as_deref() == Some(url.as_str()) {
+                    p.set_paintable(Some(&tex));
+                }
             }
-            // At most 6 downloads at a time, however fast a long grid scrolls.
-            static GATE: tokio::sync::Semaphore = tokio::sync::Semaphore::const_new(6);
-            let _turn = GATE.acquire().await.ok()?;
-            let b = api.get_bytes(&u2).await.ok()?;
-            let _ = std::fs::create_dir_all(cache_dir());
-            let _ = std::fs::write(&file, &b);
-            Some(b)
-        })
-        .await;
-        let Some(bytes) = bytes else { return };
-        let Ok(tex) = gdk::Texture::from_bytes(&glib::Bytes::from_owned(bytes)) else { return };
-        remember(&url, &tex);
-        if let Some(p) = weak.upgrade() {
-            let current = unsafe { p.data::<String>("arrctrl-url").map(|u| u.as_ref().clone()) };
-            if current.as_deref() == Some(url.as_str()) {
-                p.set_paintable(Some(&tex));
-            }
-        }
+        });
     });
 }
 

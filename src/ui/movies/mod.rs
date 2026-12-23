@@ -3,7 +3,7 @@
 //! with the chips), as a poster grid or a list, with search, filters, sort and bulk editing.
 
 mod add;
-mod page;
+pub(crate) mod page;
 
 use std::cell::{Cell, RefCell};
 use std::collections::HashSet;

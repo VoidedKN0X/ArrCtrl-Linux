@@ -955,5 +955,11 @@
 "Indexers used": "Indexeurs utilisés",
 "Searches": "Recherches",
 "Failed searches": "Recherches échouées",
-"Saved on the server": "Enregistré sur le serveur"
+"Saved on the server": "Enregistré sur le serveur",
+"Continue": "Continuer",
+"Delete and reset?": "Supprimer et réinitialiser ?",
+"This can't be undone. Your phone may ask for its password first.": "Cette action est irréversible. Votre téléphone demandera peut-être d'abord son mot de passe.",
+"Delete and reset": "Supprimer et réinitialiser",
+"Not everything could be deleted, so the app lock stays on. Try again.": "Tout n'a pas pu être supprimé : le verrouillage reste actif. Réessayez.",
+"Something went wrong": "Une erreur est survenue"
 }

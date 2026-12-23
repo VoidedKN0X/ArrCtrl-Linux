@@ -55,8 +55,3 @@ pub fn prune_one(server_id: &str) {
         write(&m);
     }
 }
-
-/// Drops everything ("Forgot PIN?").
-pub fn clear() {
-    let _ = std::fs::remove_file(path());
-}

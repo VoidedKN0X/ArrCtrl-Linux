@@ -81,6 +81,9 @@ pub(crate) struct Model {
     alt_button: gtk::Button,
     limits_button: gtk::Button,
     tick: RefCell<Option<glib::SourceId>>,
+    /// Since when a finger is on the list (0: none), and whether new figures wait for it to lift.
+    touched_at: Cell<i64>,
+    render_late: Cell<bool>,
 }
 
 fn now_ms() -> i64 {
@@ -263,6 +266,34 @@ impl Model {
         );
     }
 
+    /// Follows the finger on the list, so [render] can wait for it.
+    fn watch_touch(self: &Rc<Self>) {
+        let c = gtk::EventControllerLegacy::builder().propagation_phase(gtk::PropagationPhase::Capture).build();
+        let me = Rc::downgrade(self);
+        c.connect_event(move |_, e| {
+            use gtk::gdk::EventType as T;
+            let Some(m) = me.upgrade() else { return glib::Propagation::Proceed };
+            match e.event_type() {
+                T::TouchBegin | T::ButtonPress => m.touched_at.set(now_ms()),
+                T::TouchEnd | T::TouchCancel | T::ButtonRelease => {
+                    m.touched_at.set(0);
+                    if m.render_late.replace(false) {
+                        // After the row has seen the end of the tap too.
+                        let me = Rc::downgrade(&m);
+                        glib::timeout_add_local_once(std::time::Duration::from_millis(60), move || {
+                            if let Some(m) = me.upgrade() {
+                                m.render();
+                            }
+                        });
+                    }
+                }
+                _ => {}
+            }
+            glib::Propagation::Proceed
+        });
+        self.body.add_controller(c);
+    }
+
     // ------------------------------------------------------------ polling
 
     /// Once a second while the tab is on screen: torrents every 2 s (5 s on the other segments; qBittorrent
@@ -390,6 +421,12 @@ impl Model {
         }
         self.limits_button.set_visible(self.has_qbit());
         self.render_hero(tr);
+        // The list is made anew with every answer (every 2 s for torrents): not under a finger, or the
+        // tap is lost with the row it was on. (After 10 s it is, should the end of a touch be missed.)
+        if self.touched_at.get() > 0 && now_ms() - self.touched_at.get() < 10_000 {
+            self.render_late.set(true);
+            return;
+        }
         while let Some(c) = self.body.first_child() {
             self.body.remove(&c);
             crate::ui::release::removed(&c);
@@ -412,7 +449,7 @@ impl Model {
         self.hero.set_visible(true);
         let dl = crate::fmt::speed(tr.dl_speed);
         let (num, unit) = dl.rsplit_once(' ').map(|(a, b)| (a.to_string(), b.to_string())).unwrap_or((dl.clone(), String::new()));
-        let mut line = vec![format!("{} {}", t("Upload speed"), crate::fmt::speed(tr.up_speed))];
+        let mut line = vec![format!("{} {}", t("Upload speed"), crate::fmt::speed(tr.up_speed).replace('/', "/\u{2060}"))];
         if let Some(free) = tr.free_space {
             line.push(f("{a0} free", &[("a0", &crate::fmt::bytes(free))]));
         }
@@ -549,7 +586,10 @@ fn build(win: &Window, header: &adw::HeaderBar, holder: &gtk::Box) -> Option<Rc<
         alt_button: alt_button.clone(),
         limits_button: limits_button.clone(),
         tick: RefCell::new(None),
+        touched_at: Cell::new(0),
+        render_late: Cell::new(false),
     });
+    m.watch_touch();
     let wn = win.clone();
     add_button.connect_clicked(move |_| open_add_torrent(&wn, None, None));
     let weak = Rc::downgrade(&m);

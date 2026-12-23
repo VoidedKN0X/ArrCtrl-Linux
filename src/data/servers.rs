@@ -510,13 +510,6 @@ pub fn unseal_all() -> anyhow::Result<()> {
     Ok(())
 }
 
-/// Removes every server and its secrets ("Forgot PIN?").
-pub fn remove_all() {
-    let _ = std::fs::remove_file(path());
-    crate::api::forget_clients();
-    reload();
-}
-
 #[cfg(test)]
 mod tests {
     use super::urls::{is_local_host, normalise};

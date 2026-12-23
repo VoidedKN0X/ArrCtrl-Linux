@@ -955,5 +955,11 @@
 "Indexers used": "Genutzte Indexer",
 "Searches": "Suchen",
 "Failed searches": "Fehlgeschlagene Suchen",
-"Saved on the server": "Auf dem Server gespeichert"
+"Saved on the server": "Auf dem Server gespeichert",
+"Continue": "Weiter",
+"Delete and reset?": "Löschen und zurücksetzen?",
+"This can't be undone. Your phone may ask for its password first.": "Das lässt sich nicht rückgängig machen. Dein Smartphone fragt vielleicht zuerst nach seinem Passwort.",
+"Delete and reset": "Zurücksetzen",
+"Not everything could be deleted, so the app lock stays on. Try again.": "Es konnte nicht alles gelöscht werden, daher bleibt die App-Sperre an. Versuche es noch einmal.",
+"Something went wrong": "Etwas ist schiefgelaufen"
 }

@@ -43,5 +43,11 @@
 "↓ {a0}  ↑ {a1}  {a2}": "↓ {a0}  ↑ {a1}  {a2}",
 "Run in the background": "Im Hintergrund ausführen",
 "Keeps ArrCtrl running after you close it, and starts it when you log in. Off: no checks, push or download updates while it's closed.": "Lässt ArrCtrl nach dem Schließen weiterlaufen und startet es bei der Anmeldung. Aus: keine Prüfungen, kein Push und keine Download-Updates, solange es geschlossen ist.",
-"The server answered with something ArrCtrl can't read. Check the address and port.": "Der Server hat etwas geantwortet, das ArrCtrl nicht lesen kann. Prüfe Adresse und Port."
+"The server answered with something ArrCtrl can't read. Check the address and port.": "Der Server hat etwas geantwortet, das ArrCtrl nicht lesen kann. Prüfe Adresse und Port.",
+"Continue": "Weiter",
+"Delete and reset?": "Löschen und zurücksetzen?",
+"This can't be undone. Your phone may ask for its password first.": "Das lässt sich nicht rückgängig machen. Dein Smartphone fragt vielleicht zuerst nach seinem Passwort.",
+"Delete and reset": "Zurücksetzen",
+"Not everything could be deleted, so the app lock stays on. Try again.": "Es konnte nicht alles gelöscht werden, daher bleibt die App-Sperre an. Versuche es noch einmal.",
+"Something went wrong": "Etwas ist schiefgelaufen"
 }

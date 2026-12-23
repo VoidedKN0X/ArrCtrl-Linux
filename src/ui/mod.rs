@@ -14,6 +14,7 @@ pub mod egg;
 pub mod health;
 pub mod home;
 pub mod images;
+pub mod near;
 pub mod import;
 pub mod links;
 pub mod lock;

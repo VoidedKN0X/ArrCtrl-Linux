@@ -143,7 +143,7 @@ fn act(ctx: &Ctx, done: &str, job: impl std::future::Future<Output = anyhow::Res
 
 /// The text in lines of about ten letters. (A label that wraps by itself loses its last line in a row
 /// that scrolls sideways: the row takes the height of one line.)
-fn short_lines(text: &str) -> String {
+pub(crate) fn short_lines(text: &str) -> String {
     let mut out = String::new();
     let mut n = 0;
     for w in text.split(' ') {
