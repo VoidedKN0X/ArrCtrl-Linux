@@ -62,6 +62,12 @@
   </screenshots>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="1.0.18" date="2026-12-23">
+      <description>
+        <p>While ArrCtrl is locked, its PIN page no longer wakes the phone twice a second.</p>
+      </description>
+      <url type="details">https://github.com/VoidedKN0X/ArrCtrl-Linux/releases/tag/v1.0.18</url>
+    </release>
     <release version="1.0.17" date="2026-12-23">
       <description>
         <p>"Forgot PIN?" now erases everything ArrCtrl keeps on this phone (servers, saved pictures, settings) and says exactly what goes, as on Android; cut off halfway, it finishes at the next start.</p>
