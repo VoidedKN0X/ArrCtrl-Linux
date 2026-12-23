@@ -87,11 +87,12 @@ progressbar.ctrl-progress.error progress { background: var(--error-color); }
 progressbar.ctrl-progress.warning progress { background: var(--ctrl-warning); }
 /* The Pulse ring hero (PulseRingHero): no box; tappable with 28 corners. */
 .hero { padding: 10px 0; border-radius: 28px; }
-.ring-number { font-size: 42pt; font-weight: 600; letter-spacing: -2.5px; font-feature-settings: "tnum"; }
-.ring-number.long { font-size: 33pt; letter-spacing: -2px; }
-.ring-number.longer { font-size: 25.5pt; letter-spacing: -1.5px; }
-.ring-unit { font-size: 19.5pt; font-weight: 600; color: var(--ctrl-muted); margin-bottom: 8px; }
-.ring-label { font-size: 11.25pt; color: var(--ctrl-muted); }
+/* In px: the ring keeps its size, so its text does too (large text ran over it). */
+.ring-number { font-size: 56px; font-weight: 600; letter-spacing: -2.5px; font-feature-settings: "tnum"; }
+.ring-number.long { font-size: 44px; letter-spacing: -2px; }
+.ring-number.longer { font-size: 34px; letter-spacing: -1.5px; }
+.ring-unit { font-size: 26px; font-weight: 600; color: var(--ctrl-muted); margin-bottom: 8px; }
+.ring-label { font-size: 15px; color: var(--ctrl-muted); }
 .ring-line { font-size: 12.75pt; }
 .ring-sub { font-size: 10.5pt; color: var(--ctrl-muted); }
 /* The profile picture on You and the lock badge (68, 22 corners, the accent). */
@@ -157,3 +158,5 @@ progressbar.ctrl-progress.series-unmonitored progress { background: var(--ctrl-s
 .ctrl-blur-source { background-color: var(--window-bg-color); }
 /* Messages above the floating tab bar. */
 toastoverlay.above-bar > toast { margin-bottom: 76px; }
+/* The parts of Activity: the names whole at large text in every language. */
+.linked.tight > button { padding-left: 8px; padding-right: 8px; }

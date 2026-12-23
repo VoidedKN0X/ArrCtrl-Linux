@@ -51,14 +51,14 @@ pub fn open(win: &Window, server: Server, title: String, query: String) {
     let body = w::column();
     let st = Rc::new(State { list: RefCell::new(vec![]), sort: Cell::new(Sort::Best), hide_rejected: Cell::new(false), sent: RefCell::new(HashSet::new()), body, rows, count });
     let sorts = vec![(Sort::Best, t("Best").to_string()), (Sort::Seeders, t("Seeders").into()), (Sort::Size, t("Size").into()), (Sort::Age, t("Newest").into()), (Sort::Score, t("Format score").into())];
-    let chip_row = gtk::Box::new(gtk::Orientation::Horizontal, 0);
+    let chip_row = gtk::Box::new(gtk::Orientation::Vertical, 0);
     let s2 = st.clone();
     let (win2, srv2) = (win.clone(), server.clone());
     chip_row.append(&w::chips(sorts, Some(Sort::Best), move |s| {
         s2.sort.set(s);
         render(&win2, &srv2, &s2);
     }));
-    let hide = gtk::ToggleButton::builder().label(t("Hide rejected")).valign(gtk::Align::Center).margin_end(14).build();
+    let hide = gtk::ToggleButton::builder().label(t("Hide rejected")).valign(gtk::Align::Center).margin_start(14).margin_bottom(4).build();
     hide.add_css_class("filter-chips");
     let (s3, win3, srv3) = (st.clone(), win.clone(), server.clone());
     hide.connect_toggled(move |b| {
@@ -198,6 +198,13 @@ fn row(win: &Window, server: &Server, st: &Rc<State>, r: &Release) -> gtk::ListB
             w::confirm(&win, t("Grab a rejected release?"), Some(&body), t("Grab anyway"), false, grab);
         } else {
             grab();
+        }
+    });
+    // A tap isn't the row's own signal, that one is only the keyboard's.
+    let tapped = row.downgrade();
+    crate::ui::activity::on_tap(&row, move || {
+        if let Some(row) = tapped.upgrade() {
+            row.emit_activate();
         }
     });
     row

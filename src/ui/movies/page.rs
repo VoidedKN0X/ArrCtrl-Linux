@@ -141,11 +141,28 @@ fn act(ctx: &Ctx, done: &str, job: impl std::future::Future<Output = anyhow::Res
     w::act(&ctx.0, job, done, move || load(&c2));
 }
 
+/// The text in lines of about ten letters. (A label that wraps by itself loses its last line in a row
+/// that scrolls sideways: the row takes the height of one line.)
+fn short_lines(text: &str) -> String {
+    let mut out = String::new();
+    let mut n = 0;
+    for w in text.split(' ') {
+        let len = w.chars().count();
+        if n > 0 {
+            out.push(if n + 1 + len > 11 { '\n' } else { ' ' });
+            n = if n + 1 + len > 11 { 0 } else { n + 1 };
+        }
+        out.push_str(w);
+        n += len;
+    }
+    out
+}
+
 fn action_button(icon: &str, label: &str, danger: bool, on: impl Fn() + 'static) -> gtk::Widget {
     let b = gtk::Box::new(gtk::Orientation::Vertical, 4);
     b.set_width_request(76);
     let btn = gtk::Button::builder().icon_name(icon).tooltip_text(label).css_classes(["square-button"]).halign(gtk::Align::Center).build();
-    let l = gtk::Label::builder().label(label).wrap(true).justify(gtk::Justification::Center).max_width_chars(10).css_classes(["caption"]).build();
+    let l = gtk::Label::builder().label(short_lines(label)).justify(gtk::Justification::Center).css_classes(["caption"]).build();
     if danger {
         btn.add_css_class("error-text");
         l.add_css_class("error-text");
@@ -424,4 +441,14 @@ fn rename(ctx: &Ctx, api: &Api, id: i64) {
             act(&c2, t("Renaming"), async move { radarr::rename(&api, id, &ids).await });
         });
     });
+}
+
+#[cfg(test)]
+mod short_lines_tests {
+    #[test]
+    fn lines() {
+        assert_eq!(super::short_lines("Search"), "Search");
+        assert_eq!(super::short_lines("Afspelen in JellyCtrl"), "Afspelen in\nJellyCtrl");
+        assert_eq!(super::short_lines("Lire dans JellyCtrl"), "Lire dans\nJellyCtrl");
+    }
 }

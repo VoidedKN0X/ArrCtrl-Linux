@@ -576,7 +576,7 @@ fn build(win: &Window, header: &adw::HeaderBar, holder: &gtk::Box) -> Option<Rc<
     if segs.len() > 1 {
         // Each part as wide as its name needs, the rest shared out: equal widths cut "File d'attente" and
         // "Warteschlange" short although the row had room.
-        let row = gtk::Box::builder().css_classes(["linked"]).homogeneous(false).margin_start(12).margin_end(12).margin_top(6).margin_bottom(8).build();
+        let row = gtk::Box::builder().css_classes(["linked", "tight"]).homogeneous(false).margin_start(12).margin_end(12).margin_top(6).margin_bottom(8).build();
         let mut first: Option<gtk::ToggleButton> = None;
         let mut list = vec![];
         for s in segs {
