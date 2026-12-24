@@ -95,6 +95,12 @@
   </screenshots>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="1.0.19" date="2026-12-24">
+      <description>
+        <p>Panels that slide up from the bottom, such as the global speed limits and a download's details, now open at their full height. Before, some showed only the first line.</p>
+      </description>
+      <url type="details">https://github.com/VoidedKN0X/ArrCtrl-Linux/releases/tag/v1.0.19</url>
+    </release>
     <release version="1.0.18" date="2026-12-23">
       <description>
         <p>While ArrCtrl is locked, its PIN page no longer wakes the phone twice a second.</p>

@@ -4,6 +4,10 @@ What changed in each release of ArrCtrl for Linux, newest first. Every release o
 
 This file follows the release list in the app's AppStream metadata (`data/com.vknxworks.ArrCtrl.metainfo.xml`), which is what GNOME Software shows.
 
+## v1.0.19 (2026-12-24)
+
+Panels that slide up from the bottom, such as the global speed limits and a download's details, now open at their full height. Before, some showed only the first line.
+
 ## v1.0.18 (2026-12-23)
 
 While ArrCtrl is locked, its PIN page no longer wakes the phone twice a second.
