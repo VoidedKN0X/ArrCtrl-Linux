@@ -408,6 +408,11 @@ pub fn of_type(kind: ServiceType) -> Vec<Server> {
     all().into_iter().filter(|s| s.kind == kind).collect()
 }
 
+/// Whether a saved login can still only be read with the lock's key.
+pub fn needs_lock() -> bool {
+    read_raw().iter().any(|s| [&s.api_key_enc, &s.password_enc].iter().any(|e| lock::needs_key(&keys::decrypt_secret(e))))
+}
+
 /// Whether any saved secret is sealed with the app lock (so it can't be read while locked).
 pub fn any_sealed() -> bool {
     has_sealed(&read_raw())
@@ -439,12 +444,20 @@ pub fn watch(owner: &impl gtk::prelude::IsA<gtk::Widget>, f: impl Fn() + 'static
 }
 
 fn edit(transform: impl FnOnce(Vec<Server>) -> Vec<Server>) -> anyhow::Result<()> {
+    edit_as(transform, seal_policy())
+}
+
+fn edit_as(transform: impl FnOnce(Vec<Server>) -> Vec<Server>, seal: bool) -> anyhow::Result<()> {
     let raw = read_raw();
+    // What the keyring can't open now reads as empty: never written back like that, nor taken for unsealed.
+    if keys::find(keys::CREDENTIALS, false).is_err() {
+        anyhow::bail!("{}", t("Couldn't open the keyring to keep your API keys safe."));
+    }
     if !lock::is_open() && has_sealed(&raw) {
         return Err(Locked.into());
     }
     let next = transform(decode(&raw));
-    let stored = encode(&next, seal_policy())?;
+    let stored = encode(&next, seal)?;
     let p = path();
     if let Some(d) = p.parent() {
         std::fs::create_dir_all(d)?;
@@ -500,14 +513,7 @@ pub fn apply_sealing() -> anyhow::Result<()> {
 
 /// Like [apply_sealing], but never sealing (turning the lock off).
 pub fn unseal_all() -> anyhow::Result<()> {
-    let raw = read_raw();
-    if !lock::is_open() && has_sealed(&raw) {
-        return Err(Locked.into());
-    }
-    let stored = encode(&decode(&raw), false)?;
-    std::fs::write(path(), serde_json::to_vec_pretty(&stored)?)?;
-    reload();
-    Ok(())
+    edit_as(|l| l, false)
 }
 
 #[cfg(test)]
