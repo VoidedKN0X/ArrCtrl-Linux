@@ -467,12 +467,13 @@ impl Model {
 
 /// A bottom sheet with a title and a scrolled body (CtrlSheet).
 pub(crate) fn sheet(win: &Window, title: &str, body: &impl IsA<gtk::Widget>) -> adw::Dialog {
-    let d = adw::Dialog::builder().title(title).content_width(440).build();
+    let d = adw::Dialog::builder().title(title).build();
     let tv = adw::ToolbarView::new();
     tv.add_top_bar(&adw::HeaderBar::new());
     let sc = gtk::ScrolledWindow::builder().hscrollbar_policy(gtk::PolicyType::Never).propagate_natural_height(true).max_content_height(640).child(body).build();
     tv.set_content(Some(&sc));
     d.set_child(Some(&tv));
+    crate::ui::sheet::follow(&d, 440);
     d.present(Some(win.widget()));
     d
 }

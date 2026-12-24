@@ -30,6 +30,7 @@ pub mod ring;
 pub mod series;
 pub mod server_edit;
 pub mod settings;
+pub mod sheet;
 pub mod stats;
 pub mod status;
 pub mod subtitles;

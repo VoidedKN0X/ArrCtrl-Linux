@@ -245,7 +245,7 @@ pub fn summary(text: &str) -> gtk::Widget {
 
 /// A small dialog (CtrlSheet): title, then `content`, scrolling when tall.
 pub fn sheet(win: &Window, title: &str, content: &impl IsA<gtk::Widget>) -> adw::Dialog {
-    let d = adw::Dialog::builder().title(title).content_width(420).build();
+    let d = adw::Dialog::builder().title(title).build();
     let b = gtk::Box::new(gtk::Orientation::Vertical, 10);
     b.set_margin_start(18);
     b.set_margin_end(18);
@@ -256,6 +256,7 @@ pub fn sheet(win: &Window, title: &str, content: &impl IsA<gtk::Widget>) -> adw:
     tv.add_top_bar(&adw::HeaderBar::new());
     tv.set_content(Some(&sc));
     d.set_child(Some(&tv));
+    crate::ui::sheet::follow(&d, 420);
     d.present(Some(win.widget()));
     d
 }
