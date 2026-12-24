@@ -20,7 +20,7 @@
 "Your fingerprint, checked by fprintd. The PIN is still needed after a restart and every 72 hours.": "Votre empreinte digitale, vérifiée par fprintd. Le code PIN reste nécessaire après un redémarrage et toutes les 72 heures.",
 "Your servers wake ArrCtrl through your own ntfy server": "Vos serveurs réveillent ArrCtrl via votre propre serveur ntfy",
 "d": "j",
-"github.com/VoidedKN0X/ArrCtrl": "github.com/VoidedKN0X/ArrCtrl",
+"github.com/VoidedKN0X/ArrCtrl-Linux": "github.com/VoidedKN0X/ArrCtrl-Linux",
 "h": "h",
 "http://192.168.0.10:{a0}": "http://192.168.0.10:{a0}",
 "in {a0} {a1}": "dans {a0} {a1}",

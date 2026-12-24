@@ -148,7 +148,7 @@ pub(super) fn open(win: &Window, link: Option<String>, file: Option<PathBuf>) {
             let links = extract_links(&buf.text(&buf.start_iter(), &buf.end_iter(), false));
             add.set_sensitive(chosen.is_some() || !links.is_empty());
             let label = if chosen.is_none() && links.len() > 1 { p("Add {n} torrent", "Add {n} torrents", links.len() as i64, &[]) } else { t("Add torrent").to_string() };
-            if let Some(c) = add.child().and_downcast::<adw::ButtonContent>() {
+            if let Some(c) = add.child().and_downcast::<gtk::Label>() {
                 c.set_label(&label);
             }
         });

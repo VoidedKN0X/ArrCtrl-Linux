@@ -459,11 +459,11 @@ pub fn text(s: &str, css: &[&str]) -> gtk::Label {
 /// The main call to action (CtrlPrimaryButton): the strong accent tone, 56px tall.
 pub fn cta(label: &str, icon: Option<&str>, on: impl Fn(&gtk::Button) + 'static) -> gtk::Button {
     let b = gtk::Button::builder().css_classes(["cta"]).build();
-    let content = adw::ButtonContent::builder().label(label).build();
-    if let Some(i) = icon {
-        content.set_icon_name(i);
+    match icon {
+        Some(i) => b.set_child(Some(&adw::ButtonContent::builder().label(label).icon_name(i).build())),
+        // (An AdwButtonContent without an icon shows GTK's "missing picture".)
+        None => b.set_child(Some(&gtk::Label::builder().label(label).ellipsize(gtk::pango::EllipsizeMode::End).build())),
     }
-    b.set_child(Some(&content));
     b.connect_clicked(on);
     b
 }
