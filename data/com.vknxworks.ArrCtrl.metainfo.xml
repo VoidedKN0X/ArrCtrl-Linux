@@ -95,6 +95,12 @@
   </screenshots>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="1.0.20" date="2026-12-24">
+      <description>
+        <p>If your phone's keyring doesn't answer, ArrCtrl says so and no longer calls your PIN wrong, also when you turn off the app lock. After wrong PINs, a wait that is over no longer starts again when you open ArrCtrl again. Buttons such as Add torrent no longer show a broken picture, and Source code and Report a bug now open this app's own page.</p>
+      </description>
+      <url type="details">https://github.com/VoidedKN0X/ArrCtrl-Linux/releases/tag/v1.0.20</url>
+    </release>
     <release version="1.0.19" date="2026-12-24">
       <description>
         <p>Panels that slide up from the bottom, such as the global speed limits and a download's details, now open at their full height. Before, some showed only the first line.</p>

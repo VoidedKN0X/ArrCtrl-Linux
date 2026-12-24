@@ -4,6 +4,10 @@ What changed in each release of ArrCtrl for Linux, newest first. Every release o
 
 This file follows the release list in the app's AppStream metadata (`data/com.vknxworks.ArrCtrl.metainfo.xml`), which is what GNOME Software shows.
 
+## v1.0.20 (2026-12-24)
+
+If your phone's keyring doesn't answer, ArrCtrl says so and no longer calls your PIN wrong, also when you turn off the app lock. After wrong PINs, a wait that is over no longer starts again when you open ArrCtrl again. Buttons such as Add torrent no longer show a broken picture, and Source code and Report a bug now open this app's own page.
+
 ## v1.0.19 (2026-12-24)
 
 Panels that slide up from the bottom, such as the global speed limits and a download's details, now open at their full height. Before, some showed only the first line.
