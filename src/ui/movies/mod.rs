@@ -428,8 +428,12 @@ fn selection_changed(lib: &Rc<Lib>) {
     lib.title_row.set_visible(n == 0);
     lib.select_count.set_label(&f("{a0} selected", &[("a0", &n)]));
     // Redraw the items so their check marks follow.
-    let len = lib.store.n_items();
-    lib.store.items_changed(0, len, len);
+    // Taken away and set again: a list keeps the row of an item it already shows, without filling it again.
+    let (g, l) = (lib.grid.factory(), lib.list.factory());
+    lib.grid.set_factory(gtk::ListItemFactory::NONE);
+    lib.grid.set_factory(g.as_ref());
+    lib.list.set_factory(gtk::ListItemFactory::NONE);
+    lib.list.set_factory(l.as_ref());
 }
 
 type Job = std::pin::Pin<Box<dyn std::future::Future<Output = anyhow::Result<()>> + Send>>;

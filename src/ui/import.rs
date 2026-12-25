@@ -157,7 +157,9 @@ fn decode(width: usize, height: usize, luma: &[u8]) -> Option<String> {
 /// The camera, through GStreamer: libcamera first (phone cameras), then a plain V4L2 device.
 fn camera_pipeline() -> Option<(gst::Pipeline, gst_app::AppSink)> {
     gst::init().ok()?;
-    for src in ["libcamerasrc", "v4l2src", "autovideosrc"] {
+    // In a test (ARRCTRL_TEST_CAMERA) only a made-up picture, never the camera.
+    let sources: &[&str] = if crate::hook!("ARRCTRL_TEST_CAMERA").is_ok() { &["videotestsrc pattern=ball is-live=true"] } else { &["libcamerasrc", "v4l2src", "autovideosrc"] };
+    for src in sources {
         let desc = format!("{src} ! videoconvert ! videoscale ! video/x-raw,format=RGBx,width=640,height=480 ! appsink name=sink max-buffers=1 drop=true sync=false");
         let Ok(p) = gst::parse::launch(&desc) else { continue };
         let Ok(p) = p.downcast::<gst::Pipeline>() else { continue };
@@ -245,6 +247,21 @@ pub fn scan_qr(win: &Window, done: impl Fn(String) + 'static) {
             msg.set_label(t("Couldn't open the camera. Choose a picture of the QR code instead, or paste the settings."));
         }
     }
+    // Out of sight (the lock, another app on top): the camera stops, and films again after that.
+    let (p2, p3) = (pipeline.clone(), pipeline.clone());
+    crate::ui::covered::watch(
+        &col,
+        move || {
+            if let Some(p) = p2.borrow().as_ref() {
+                let _ = p.set_state(gst::State::Null);
+            }
+        },
+        move || {
+            if let Some(p) = p3.borrow().as_ref() {
+                let _ = p.set_state(gst::State::Playing);
+            }
+        },
+    );
     let p2 = pipeline.clone();
     d.connect_closed(move |_| {
         if let Some(p) = p2.borrow_mut().take() {

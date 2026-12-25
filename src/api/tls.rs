@@ -111,15 +111,11 @@ impl ServerCertVerifier for Capture {
 /// runs, and it's aborted once the certificate arrives: no HTTP request, no API key or password is
 /// ever sent to an unverified server. Blocking: call it on a worker thread.
 pub fn fetch_leaf(base: &str) -> anyhow::Result<String> {
-    use std::net::ToSocketAddrs;
     let u = url::Url::parse(base)?;
     anyhow::ensure!(u.scheme() == "https", "Only https addresses have a certificate");
     let host = u.host_str().ok_or_else(|| anyhow::anyhow!("no host"))?.trim_matches(|c| c == '[' || c == ']').to_string();
     let port = u.port_or_known_default().unwrap_or(443);
-    let addr = (host.as_str(), port).to_socket_addrs()?.next().ok_or_else(|| anyhow::anyhow!("host not found"))?;
-    let mut sock = std::net::TcpStream::connect_timeout(&addr, std::time::Duration::from_secs(15))?;
-    sock.set_read_timeout(Some(std::time::Duration::from_secs(15)))?;
-    sock.set_write_timeout(Some(std::time::Duration::from_secs(15)))?;
+    let mut sock = super::dial::connect_blocking(crate::rt::rt(), host.trim_matches(['[', ']']), port, std::time::Duration::from_secs(15))?;
     let capture = Arc::new(Capture(std::sync::Mutex::new(None)));
     let cfg = rustls::ClientConfig::builder_with_provider(provider())
         .with_safe_default_protocol_versions()?

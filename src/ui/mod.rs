@@ -17,6 +17,8 @@ pub mod images;
 pub mod near;
 pub mod import;
 pub mod links;
+pub mod cover;
+pub mod covered;
 pub mod lock;
 pub mod maintenance;
 pub mod more;
