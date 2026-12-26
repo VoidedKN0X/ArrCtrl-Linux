@@ -1,4 +1,6 @@
 {
+"Can't sign in to {a0}": "Anmeldung bei {a0} nicht möglich",
+"The server refused the saved key or password, so it isn't checked any more. Open ArrCtrl to try again.": "Der Server hat den gespeicherten Schlüssel oder das Passwort abgelehnt und wird deshalb nicht mehr geprüft. Öffne ArrCtrl, um es noch einmal zu versuchen.",
 "(HI)": "(HG)",
 "(forced)": "(erzwungen)",
 "+{a0} more": "+{a0} weitere",

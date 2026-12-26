@@ -1,4 +1,6 @@
 {
+"Can't sign in to {a0}": "Kan niet aanmelden bij {a0}",
+"The server refused the saved key or password, so it isn't checked any more. Open ArrCtrl to try again.": "De server heeft de bewaarde sleutel of het wachtwoord geweigerd en wordt daarom niet meer gecontroleerd. Open ArrCtrl om het opnieuw te proberen.",
 "(HI)": "(SH)",
 "(forced)": "(geforceerd)",
 "+{a0} more": "+{a0} meer",

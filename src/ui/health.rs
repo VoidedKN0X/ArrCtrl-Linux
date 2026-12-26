@@ -42,7 +42,7 @@ fn build(win: &Window, body: &gtk::Box, results: &[ServerHealth], rerender: Rc<d
     icon.add_css_class(if count == 0 { "ok-text" } else { "error-text" });
     card.append(&icon);
     let title = if count == 0 { t("Everything looks healthy").to_string() } else { p("{n} problem", "{n} problems", count as i64, &[]) };
-    card.append(&gtk::Label::builder().label(title).css_classes(["heading"]).xalign(0.0).wrap(true).build());
+    card.append(&gtk::Label::builder().label(title).css_classes(["heading"]).xalign(0.0).wrap(true).wrap_mode(gtk::pango::WrapMode::WordChar).build());
     if count > 0 {
         card.add_css_class("chip-error");
     }

@@ -75,6 +75,8 @@ impl Page {
                 Ok::<_, anyhow::Error>(d)
             })
             .await;
+            // (The rows are made anew: not under a finger, or its tap is lost.)
+            rt::not_mid_tap().await;
             me.busy.set(false);
             {
                 let mut cur = me.data.borrow_mut();
@@ -309,7 +311,7 @@ pub(super) fn open(win: &Window, server_id: &str, hash: &str) {
     head.set_margin_top(4);
     col.append(&head);
     let tabs_row = gtk::Box::builder().css_classes(["linked"]).margin_start(12).margin_end(12).margin_top(6).build();
-    col.append(&tabs_row);
+    col.append(&w::sideways(&tabs_row));
     let body = gtk::Box::new(gtk::Orientation::Vertical, 0);
     body.set_margin_bottom(24);
     col.append(&body);

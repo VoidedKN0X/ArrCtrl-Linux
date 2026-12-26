@@ -129,7 +129,7 @@ fn open_sheet(m: &Rc<Model>, key: &str) {
     let Some(q) = m.queue.borrow().iter().find(|x| x.key() == key).cloned() else { return };
     let win = m.win.clone();
     let b = sheet_box();
-    b.append(&gtk::Label::builder().label(&q.title).xalign(0.0).wrap(true).css_classes(["title-3"]).build());
+    b.append(&gtk::Label::builder().label(&q.title).xalign(0.0).wrap(true).wrap_mode(gtk::pango::WrapMode::WordChar).css_classes(["title-3"]).build());
     if let Some(d) = &q.detail {
         b.append(&w::text(d, &["dim-label"]));
     }
@@ -161,7 +161,7 @@ fn open_sheet(m: &Rc<Model>, key: &str) {
     let d = sheet(&win, &q.title, &b);
     if q.can_manual_import() {
         let btn = gtk::Button::builder().css_classes(["suggested-action"]).margin_top(6).build();
-        btn.set_child(Some(&adw::ButtonContent::builder().label(t("Manual import")).icon_name("document-send-symbolic").build()));
+        btn.set_child(Some(&crate::ui::widgets::wraps(adw::ButtonContent::builder().label(t("Manual import")).icon_name("document-send-symbolic").build())));
         let (d2, w2, q2) = (d.clone(), win.clone(), q.clone());
         btn.connect_clicked(move |_| {
             d2.close();
@@ -170,7 +170,7 @@ fn open_sheet(m: &Rc<Model>, key: &str) {
         b.append(&btn);
     }
     let rm = gtk::Button::builder().build();
-    rm.set_child(Some(&adw::ButtonContent::builder().label(t("Remove from queue")).icon_name("user-trash-symbolic").build()));
+    rm.set_child(Some(&crate::ui::widgets::wraps(adw::ButtonContent::builder().label(t("Remove from queue")).icon_name("user-trash-symbolic").build())));
     let m2 = m.clone();
     rm.connect_clicked(move |_| confirm_remove(&m2, &q, &d));
     b.append(&rm);

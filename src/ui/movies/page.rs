@@ -205,7 +205,7 @@ fn build(ctx: &Ctx, d: Data) -> gtk::Widget {
     if !ratings.is_empty() {
         facts.append(&w::text(&ratings.join("  "), &["caption", "heading"]));
     }
-    let chips = gtk::Box::new(gtk::Orientation::Horizontal, 6);
+    let chips = adw::WrapBox::builder().child_spacing(6).line_spacing(4).build();
     chips.append(&super::badge_chip(super::badge(&m, false)));
     if !m.monitored {
         chips.append(&w::chip(t("Unmonitored"), ""));

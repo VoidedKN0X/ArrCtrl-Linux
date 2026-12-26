@@ -79,7 +79,7 @@ fn form(win: &Window, existing: Server, editing: bool) {
     fields.add(&name);
     fields.add(&address);
     fields.set_footer(Some(&format!("{} · {}", t("IP address, local name or domain, with a path if it runs behind a reverse proxy"), f("http://192.168.0.10:{a0}", &[("a0", &kind.default_port())]))));
-    let http_warn = gtk::Label::builder().wrap(true).xalign(0.0).css_classes(["group-footer"]).visible(false).build();
+    let http_warn = gtk::Label::builder().wrap(true).wrap_mode(gtk::pango::WrapMode::WordChar).xalign(0.0).css_classes(["group-footer"]).visible(false).build();
     fields.root.append(&http_warn);
     body.append(&fields.root);
 
@@ -328,6 +328,7 @@ fn form(win: &Window, existing: Server, editing: bool) {
             }
             match servers::save(d.clone()) {
                 Ok(()) => {
+                    crate::notify::withdraw_refused(&d.id);
                     crate::ui::status::check(&d);
                     win.pop();
                 }
@@ -403,6 +404,7 @@ fn form(win: &Window, existing: Server, editing: bool) {
             widgets::confirm(&win, &f("Remove {a0}?", &[("a0", &existing.display_name())]), Some(t("Its address and key are deleted from this phone. Nothing changes on the server.")), t("Remove"), true, move || {
                 match servers::remove(&id) {
                     Ok(()) => {
+                        crate::notify::withdraw_refused(&id);
                         // Posters and fanart from that server shouldn't stay on the phone.
                         crate::ui::images::clear_cache();
                         win2.pop();

@@ -136,7 +136,7 @@ fn indexer_sheet(win: &Window, api: &Api, i: &Indexer) {
             r.add_css_class(if ok { "accent-text" } else { "error-text" });
             r.set_visible(true);
             btn.set_sensitive(true);
-            btn.set_child(Some(&adw::ButtonContent::builder().label(t("Test indexer")).icon_name("emblem-system-symbolic").build()));
+            btn.set_child(Some(&crate::ui::widgets::wraps(adw::ButtonContent::builder().label(t("Test indexer")).icon_name("emblem-system-symbolic").build())));
         });
     });
     b.append(&btn);

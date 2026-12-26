@@ -97,7 +97,7 @@ fn row(t: &Torrent, show_server: bool) -> gtk::Box {
     b.append(&l);
     b.append(&gtk::Label::builder().label(speeds_line(t)).xalign(0.0).ellipsize(gtk::pango::EllipsizeMode::End).css_classes(["mono", "caption", "dim-label"]).build());
     if !t.category.is_empty() || !t.tags.is_empty() || show_server {
-        let chips = gtk::Box::new(gtk::Orientation::Horizontal, 6);
+        let chips = adw::WrapBox::builder().child_spacing(6).line_spacing(4).build();
         if show_server {
             chips.append(&w::chip(&t.server.display_name(), ""));
         }
@@ -387,7 +387,7 @@ fn fill_recent(rb: &gtk::Box, e: &gtk::Entry, sid: &str) {
     for p in recent {
         let row = gtk::Box::new(gtk::Orientation::Horizontal, 6);
         let pick = gtk::Button::builder().css_classes(["flat"]).hexpand(true).build();
-        pick.set_child(Some(&adw::ButtonContent::builder().label(&p).icon_name("document-open-recent-symbolic").halign(gtk::Align::Start).build()));
+        pick.set_child(Some(&crate::ui::widgets::wraps(adw::ButtonContent::builder().label(&p).icon_name("document-open-recent-symbolic").halign(gtk::Align::Start).build())));
         let (e2, p2) = (e.clone(), p.clone());
         pick.connect_clicked(move |_| e2.set_text(&p2));
         let (rb2, e3, sid2) = (rb.clone(), e.clone(), sid.to_string());

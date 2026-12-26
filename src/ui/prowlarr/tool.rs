@@ -90,7 +90,8 @@ pub fn tabs(names: Vec<String>, build: impl Fn(usize) -> gtk::Widget + 'static) 
 
 /// A row of number tiles: (label, value, highlight in red).
 pub fn stat_tiles(items: &[(String, String, bool)]) -> gtk::Widget {
-    let b = gtk::Box::builder().orientation(gtk::Orientation::Horizontal).spacing(8).homogeneous(true).margin_start(20).margin_end(20).margin_top(6).margin_bottom(6).build();
+    // (Next to each other when there is room, otherwise in two columns.)
+    let b = gtk::FlowBox::builder().selection_mode(gtk::SelectionMode::None).min_children_per_line(2).max_children_per_line(items.len().max(2) as u32).column_spacing(8).row_spacing(6).homogeneous(true).margin_start(20).margin_end(20).margin_top(6).margin_bottom(6).build();
     for (label, value, hi) in items {
         let c = gtk::Box::new(gtk::Orientation::Vertical, 2);
         let v = gtk::Label::builder().label(value).xalign(0.0).css_classes(["stat-value"]).ellipsize(gtk::pango::EllipsizeMode::End).build();
@@ -98,15 +99,15 @@ pub fn stat_tiles(items: &[(String, String, bool)]) -> gtk::Widget {
             v.add_css_class("error-text");
         }
         c.append(&v);
-        c.append(&gtk::Label::builder().label(label.as_str()).xalign(0.0).wrap(true).lines(2).ellipsize(gtk::pango::EllipsizeMode::End).css_classes(["stat-label"]).build());
-        b.append(&c);
+        c.append(&gtk::Label::builder().label(label.as_str()).xalign(0.0).wrap(true).wrap_mode(gtk::pango::WrapMode::WordChar).lines(2).ellipsize(gtk::pango::EllipsizeMode::End).css_classes(["stat-label"]).build());
+        b.append(&gtk::FlowBoxChild::builder().focusable(false).css_classes(["plain"]).child(&c).build());
     }
     b.upcast()
 }
 
 /// A wrapping row of chips.
-pub fn chip_flow(chips: Vec<gtk::Label>) -> gtk::FlowBox {
-    let fb = gtk::FlowBox::builder().selection_mode(gtk::SelectionMode::None).column_spacing(6).row_spacing(4).max_children_per_line(12).homogeneous(false).build();
+pub fn chip_flow(chips: Vec<gtk::Label>) -> adw::WrapBox {
+    let fb = adw::WrapBox::builder().child_spacing(6).line_spacing(4).build();
     for c in chips {
         fb.append(&c);
     }
@@ -138,7 +139,7 @@ pub fn entry(title: &str, chips: Vec<gtk::Label>, lines: Vec<(String, &str)>, on
 }
 
 /// The chips box inside an [entry] row (to add "Sent" later).
-pub fn entry_chips(row: &gtk::ListBoxRow) -> Option<gtk::FlowBox> {
+pub fn entry_chips(row: &gtk::ListBoxRow) -> Option<adw::WrapBox> {
     row.child()?.first_child()?.next_sibling()?.downcast().ok()
 }
 

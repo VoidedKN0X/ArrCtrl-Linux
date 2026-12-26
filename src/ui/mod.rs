@@ -47,7 +47,7 @@ pub mod you;
 use window::Window;
 
 /// Opens what a notification, a link or ARRCTRL_PAGE points at: "activity", "calendar", "health",
-/// "movie/<server>/<id>", "series/<server>/<id>", "artist/<server>/<id>", "link/movie/<tmdb>",
+/// "server/<server>" (its settings), "movie/<server>/<id>", "series/<server>/<id>", "artist/<server>/<id>", "link/movie/<tmdb>",
 /// "link/series/<tvdb>/<tmdb>", "add-torrent", or a screen name for testing.
 pub fn open_target(win: &Window, target: &str) {
     if crate::data::lock::enabled() && !crate::data::lock::is_open() {
@@ -66,6 +66,11 @@ pub fn open_target(win: &Window, target: &str) {
     match parts[0] {
         "activity" | "calendar" | "movies" | "series" | "more" if parts.len() == 1 => win.select_tab(parts[0]),
         "health" => health::open(win),
+        "server" => {
+            if let Some(s) = parts.get(1) {
+                server_edit::open_edit(win, s);
+            }
+        }
         "movie" => {
             if let (Some(s), Some(m)) = (parts.get(1), id(2)) {
                 movies::open_movie(win, s, m);

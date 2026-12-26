@@ -30,6 +30,15 @@ fn cache_file(url: &str) -> std::path::PathBuf {
     cache_dir().join(hex::encode(sha2::Sha256::digest(url.as_bytes())))
 }
 
+/// Whole or not at all: a picture that was cut off (a full phone, or the app ended) would be shown like that for days.
+fn keep(file: &std::path::Path, bytes: &[u8]) {
+    static NUMBER: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
+    let beside = file.with_extension(format!("part{}", NUMBER.fetch_add(1, std::sync::atomic::Ordering::Relaxed)));
+    if std::fs::write(&beside, bytes).and_then(|()| std::fs::rename(&beside, file)).is_err() {
+        let _ = std::fs::remove_file(&beside);
+    }
+}
+
 fn remember(url: &str, tex: &gdk::Texture) {
     let known = MEMORY.with(|m| m.borrow_mut().insert(url.to_string(), tex.clone()).is_some());
     ORDER.with(|o| {
@@ -78,7 +87,7 @@ pub fn load(pic: &gtk::Picture, server: &Server, path: &str) {
                 let _turn = GATE.acquire().await.ok()?;
                 let b = api.get_bytes(&u2).await.ok()?;
                 let _ = std::fs::create_dir_all(cache_dir());
-                let _ = std::fs::write(&file, &b);
+                keep(&file, &b);
                 Some(b)
             })
             .await;

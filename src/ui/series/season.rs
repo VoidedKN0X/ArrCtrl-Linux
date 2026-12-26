@@ -274,7 +274,7 @@ fn episode_sheet(win: &Window, server: &Server, series: Option<Series>, e: Episo
     col.set_margin_bottom(20);
     col.append(&w::text(&e.code(), &["heading", "accent-text"]));
     col.append(&w::text(e.title.as_deref().unwrap_or(t("TBA")), &["title-2"]));
-    let chips = gtk::Box::new(gtk::Orientation::Horizontal, 6);
+    let chips = adw::WrapBox::builder().child_spacing(6).line_spacing(4).build();
     chips.append(&w::chip(if e.monitored { t("Monitored") } else { t("Unmonitored") }, ""));
     if downloading {
         chips.append(&w::chip(t("Downloading"), "accent"));

@@ -295,6 +295,16 @@ fn blocked() -> bool {
     lock::enabled() && !lock::is_open() && servers::any_sealed()
 }
 
+/// The key of a notification about a refused sign-in: this and the server.
+const REFUSED: &str = "refused:";
+
+/// That server's sign-in was saved anew, the server is gone, or the window is open and says it itself.
+pub fn withdraw_refused(id: &str) {
+    if let Some(app) = APP.with(|a| a.borrow().clone()) {
+        ntfyctrl::withdraw(&app, &format!("{}:{REFUSED}{id}", Event::Offline.name()));
+    }
+}
+
 /// One check of every server; returns the alerts the settings ask for. Runs on Tokio.
 async fn check(p: prefs::Prefs) -> Vec<Alert> {
     set_state(|s| s.last_check = fmt::now());
@@ -304,6 +314,7 @@ async fn check(p: prefs::Prefs) -> Vec<Alert> {
     let all = servers::current();
     let ids: Vec<String> = all.iter().map(|s| s.id.clone()).collect();
     let list: Vec<Server> = all.into_iter().filter(|s| !p.notify_muted.contains(&s.id)).collect();
+    let refused_before: Vec<bool> = list.iter().map(|s| Api::new(s).known_refused().is_err()).collect();
     let healths = health::check_health(list.iter().filter(|s| s.kind != ServiceType::Qbittorrent).cloned().collect(), p.disk_warn_percent).await;
     let mut seen = {
         let _g = SEEN_LOCK.lock();
@@ -311,6 +322,7 @@ async fn check(p: prefs::Prefs) -> Vec<Alert> {
         m.retain(|k, _| ids.contains(k));
         m
     };
+    let refused = |s: &Server| Api::new(s).known_refused().is_err();
     let jobs = list.iter().map(|s| {
         let h = healths.iter().find(|h| h.server.id == s.id).cloned();
         check_server(s.clone(), h, seen.get(&s.id).cloned(), p.disk_warn_percent)
@@ -326,6 +338,19 @@ async fn check(p: prefs::Prefs) -> Vec<Alert> {
         save_seen(&seen);
     }
     out.retain(|a| p.notify_events.iter().any(|e| e == a.event.name()));
+    // (Said once, whatever is on: that server isn't asked any more until ArrCtrl is opened.)
+    for (s, before) in list.iter().zip(refused_before) {
+        if !before && refused(s) {
+            out.retain(|a| a.event != Event::Offline || a.key != s.id);
+            out.push(Alert {
+                event: Event::Offline,
+                key: format!("{REFUSED}{}", s.id),
+                title: f("Can't sign in to {a0}", &[("a0", &s.display_name())]),
+                text: t("The server refused the saved key or password, so it isn't checked any more. Open ArrCtrl to try again.").into(),
+                open: format!("server/{}", s.id),
+            });
+        }
+    }
     out
 }
 
@@ -333,7 +358,9 @@ async fn check(p: prefs::Prefs) -> Vec<Alert> {
 fn post(app: &adw::Application, alerts: &[Alert]) {
     let mut by_kind: Vec<(Event, Vec<&Alert>)> = vec![];
     for a in alerts {
-        match by_kind.iter_mut().find(|(e, _)| *e == a.event) {
+        // (Each refused server has its own.)
+        let own = |a: &Alert| a.key.starts_with(REFUSED);
+        match by_kind.iter_mut().find(|(e, l)| *e == a.event && !own(a) && !own(l[0])) {
             Some((_, l)) => l.push(a),
             None => by_kind.push((a.event, vec![a])),
         }

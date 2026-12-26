@@ -182,12 +182,26 @@ async fn login(api: &Api) -> Result<()> {
     if !s.uses_login() {
         return Ok(());
     }
+    // (Several calls that found no session: one signs in.)
+    let before = api.taken_at();
+    let _ahead = api.alone().await;
+    api.known_refused()?;
+    if api.taken_at() != before {
+        return Ok(());
+    }
     api.forget_session();
     // (Signing in changes nothing on the server: without an answer it is simply not reached.)
-    let body = api.post_form("/auth/login", &[("username", &s.username), ("password", &s.password)]).await.map_err(crate::api::only_asked)?;
+    let body = api.post_form("/auth/login", &[("username", &s.username), ("password", &s.password)]).await.map_err(crate::api::only_asked);
+    // (The 401 of a proxy is no status here: see checked().)
+    if matches!(&body, Err(e) if is_status(e, 401)) {
+        api.told(false);
+    }
+    let body = body?;
     if body.trim().to_lowercase().starts_with("fails") {
+        api.told(false);
         return Err(ApiError { status: 401, message: "Login failed".into(), body }.into());
     }
+    api.told(true);
     Ok(())
 }
 

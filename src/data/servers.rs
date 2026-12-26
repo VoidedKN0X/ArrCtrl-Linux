@@ -475,6 +475,12 @@ pub fn all() -> Vec<Server> {
     l
 }
 
+/// The key (or for a sign-in with a name the password) of `id` as it stands encrypted in the file; None when there is none.
+pub fn stored_login(id: &str, password: bool) -> Option<String> {
+    let s = read_raw().into_iter().find(|s| s.id == id)?;
+    Some(if password { s.password_enc } else { s.api_key_enc }).filter(|e| !e.is_empty())
+}
+
 pub fn by_id(id: &str) -> Option<Server> {
     all().into_iter().find(|s| s.id == id)
 }
@@ -542,6 +548,7 @@ fn edit_as(transform: impl FnOnce(Vec<Server>) -> Vec<Server>, seal: bool) -> an
 
 /// Adds `server`, or replaces the one with the same id.
 pub fn save(server: Server) -> anyhow::Result<()> {
+    crate::refused::forget(&server.id);
     edit(|mut list| {
         match list.iter().position(|s| s.id == server.id) {
             Some(i) => list[i] = server,
@@ -558,6 +565,7 @@ pub fn remove(id: &str) -> anyhow::Result<()> {
         return Err(std::io::Error::from(std::io::ErrorKind::PermissionDenied).into());
     }
     edit(|list| list.into_iter().filter(|s| s.id != id).collect())?;
+    crate::refused::forget(&id);
     crate::data::recent_paths::prune_one(&id);
     Ok(())
 }

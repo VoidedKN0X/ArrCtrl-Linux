@@ -158,5 +158,7 @@ progressbar.ctrl-progress.series-unmonitored progress { background: var(--ctrl-s
 .ctrl-blur-source { background-color: var(--window-bg-color); }
 /* Messages above the floating tab bar. */
 toastoverlay.above-bar > toast { margin-bottom: 76px; }
+/* A message of many lines keeps its words inside: as round as on one line, not a circle at its ends. */
+toastoverlay > toast { border-radius: 26px; }
 /* The parts of Activity: the names whole at large text in every language. */
 .linked.tight > button { padding-left: 8px; padding-right: 8px; }

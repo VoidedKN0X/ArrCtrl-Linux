@@ -101,7 +101,7 @@ impl Group {
         title_l.set_visible(title.is_some());
         let list = gtk::ListBox::builder().selection_mode(gtk::SelectionMode::None).css_classes(["boxed-list"]).build();
         list.add_css_class("group-body");
-        let footer = gtk::Label::builder().wrap(true).xalign(0.0).css_classes(["group-footer"]).visible(false).build();
+        let footer = gtk::Label::builder().wrap(true).wrap_mode(gtk::pango::WrapMode::WordChar).xalign(0.0).css_classes(["group-footer"]).visible(false).build();
         root.append(&title_l);
         root.append(&list);
         root.append(&footer);
@@ -252,7 +252,7 @@ pub fn choose<T: Clone + PartialEq + 'static>(win: &Window, title: &str, body: O
     body_box.set_margin_end(12);
     body_box.set_margin_bottom(18);
     if let Some(b) = body {
-        body_box.append(&gtk::Label::builder().label(b).wrap(true).xalign(0.0).css_classes(["dim-label"]).build());
+        body_box.append(&gtk::Label::builder().label(b).wrap(true).wrap_mode(gtk::pango::WrapMode::WordChar).xalign(0.0).css_classes(["dim-label"]).build());
     }
     body_box.append(&list);
     let sc = gtk::ScrolledWindow::builder().hscrollbar_policy(gtk::PolicyType::Never).propagate_natural_height(true).max_content_height(560).child(&body_box).build();
@@ -341,7 +341,11 @@ pub fn empty(icon: &str, title: &str, body: Option<&str>) -> adw::StatusPage {
 pub fn empty_with_button(icon: &str, title: &str, body: Option<&str>, button: &str, on: impl Fn() + 'static) -> adw::StatusPage {
     let s = empty(icon, title, body);
     let b = gtk::Button::builder().label(button).halign(gtk::Align::Center).css_classes(["pill", "suggested-action"]).build();
-    b.connect_clicked(move |_| on());
+    b.connect_clicked(move |_| {
+        // Somebody asked for it: a sign-in that was refused goes out once more.
+        crate::refused::start_anew();
+        on();
+    });
     s.set_child(Some(&b));
     s
 }
@@ -462,11 +466,31 @@ pub fn text(s: &str, css: &[&str]) -> gtk::Label {
     l
 }
 
+/// Long words on a button go on a second line when it would be wider than the screen (large text).
+pub fn wraps(content: adw::ButtonContent) -> adw::ButtonContent {
+    fn go(w: &gtk::Widget) {
+        if let Some(l) = w.downcast_ref::<gtk::Label>() {
+            l.set_wrap(true);
+            l.set_wrap_mode(gtk::pango::WrapMode::WordChar);
+            // (Otherwise a tall button asks for two lines although one would fit.)
+            l.set_natural_wrap_mode(gtk::NaturalWrapMode::None);
+            l.set_justify(gtk::Justification::Center);
+        }
+        let mut c = w.first_child();
+        while let Some(x) = c {
+            go(&x);
+            c = x.next_sibling();
+        }
+    }
+    go(content.upcast_ref());
+    content
+}
+
 /// The main call to action (CtrlPrimaryButton): the strong accent tone, 56px tall.
 pub fn cta(label: &str, icon: Option<&str>, on: impl Fn(&gtk::Button) + 'static) -> gtk::Button {
     let b = gtk::Button::builder().css_classes(["cta"]).build();
     match icon {
-        Some(i) => b.set_child(Some(&adw::ButtonContent::builder().label(label).icon_name(i).build())),
+        Some(i) => b.set_child(Some(&wraps(adw::ButtonContent::builder().label(label).icon_name(i).build()))),
         // (An AdwButtonContent without an icon shows GTK's "missing picture".)
         None => b.set_child(Some(&gtk::Label::builder().label(label).ellipsize(gtk::pango::EllipsizeMode::End).build())),
     }
@@ -477,6 +501,9 @@ pub fn cta(label: &str, icon: Option<&str>, on: impl Fn(&gtk::Button) + 'static)
 /// A header button with an icon and a tooltip.
 pub fn icon_button(icon: &str, tooltip: &str, on: impl Fn(&gtk::Button) + 'static) -> gtk::Button {
     let b = gtk::Button::builder().icon_name(icon).tooltip_text(tooltip).css_classes(["flat"]).build();
+    if icon == "view-refresh-symbolic" {
+        b.connect_clicked(|_| crate::refused::start_anew());
+    }
     b.connect_clicked(on);
     b
 }
@@ -508,6 +535,11 @@ pub fn chips<T: Clone + PartialEq + 'static>(items: Vec<(T, String)>, selected: 
         b.append(&tb);
     }
     gtk::ScrolledWindow::builder().vscrollbar_policy(gtk::PolicyType::Never).hscrollbar_policy(gtk::PolicyType::External).child(&b).build()
+}
+
+/// A row that scrolls sideways when it is wider than the screen (large text, long words).
+pub fn sideways(row: &gtk::Box) -> gtk::ScrolledWindow {
+    gtk::ScrolledWindow::builder().vscrollbar_policy(gtk::PolicyType::Never).hscrollbar_policy(gtk::PolicyType::External).child(row).build()
 }
 
 /// Server chips: shown only with more than one server of a kind.

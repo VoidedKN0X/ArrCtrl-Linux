@@ -165,7 +165,7 @@ fn day_header(day: i64, today: i64) -> String {
         0 => t("Today").into(),
         1 => t("Tomorrow").into(),
         -1 => t("Yesterday").into(),
-        _ => local_midnight(day).format("%A, %e %b %Y").map(|s| capitalise(&s.replace("  ", " "))).unwrap_or_default(),
+        _ => capitalise(&crate::i18n::format_date(&local_midnight(day), "%A, %e %b %Y")),
     }
 }
 
@@ -652,14 +652,14 @@ fn show(ui: &Rc<Ui>) {
 }
 
 fn day_title(text: &str, today: bool) -> gtk::Label {
-    let l = gtk::Label::builder().label(text).xalign(0.0).css_classes(["heading"]).margin_start(18).margin_end(18).margin_top(14).margin_bottom(4).build();
+    let l = gtk::Label::builder().label(text).wrap(true).wrap_mode(gtk::pango::WrapMode::WordChar).xalign(0.0).css_classes(["heading"]).margin_start(18).margin_end(18).margin_top(14).margin_bottom(4).build();
     l.add_css_class(if today { "accent-text" } else { "dim-label" });
     l
 }
 
 fn agenda_view(ui: &Rc<Ui>, st: &State, shown: &[&Entry], col: &gtk::Box, td: i64, multi: bool) {
     let from = range(st).0;
-    let earlier = gtk::Button::builder().label(if from < td { t("Show a week earlier") } else { t("Show last week") }).halign(gtk::Align::Center).margin_top(4).css_classes(["pill"]).build();
+    let earlier = gtk::Button::builder().child(&gtk::Label::builder().label(if from < td { t("Show a week earlier") } else { t("Show last week") }).wrap(true).wrap_mode(gtk::pango::WrapMode::WordChar).justify(gtk::Justification::Center).build()).halign(gtk::Align::Center).margin_top(4).css_classes(["pill"]).build();
     let u = ui.clone();
     earlier.connect_clicked(move |_| {
         u.st.borrow_mut().agenda_start -= 7;
@@ -688,7 +688,7 @@ fn agenda_view(ui: &Rc<Ui>, st: &State, shown: &[&Entry], col: &gtk::Box, td: i6
     if st.loading {
         col.append(&w::loading());
     } else {
-        let more = gtk::Button::builder().child(&gtk::Label::builder().label(t("Show the next four weeks")).wrap(true).justify(gtk::Justification::Center).build()).halign(gtk::Align::Center).margin_top(16).css_classes(["pill"]).build();
+        let more = gtk::Button::builder().child(&gtk::Label::builder().label(t("Show the next four weeks")).wrap(true).wrap_mode(gtk::pango::WrapMode::WordChar).justify(gtk::Justification::Center).build()).halign(gtk::Align::Center).margin_top(16).css_classes(["pill"]).build();
         let u = ui.clone();
         more.connect_clicked(move |_| {
             u.st.borrow_mut().agenda_days += AGENDA_STEP;
@@ -780,7 +780,7 @@ fn month_view(ui: &Rc<Ui>, st: &State, shown: &[&Entry], col: &gtk::Box, td: i64
         }
         load_now(&u);
     }));
-    let name = local_midnight(days(y, m, 1)).format("%OB %Y").map(|s| capitalise(&s)).unwrap_or_default();
+    let name = capitalise(&crate::i18n::format_date(&local_midnight(days(y, m, 1)), "%OB %Y"));
     nav.append(&gtk::Label::builder().label(name).hexpand(true).css_classes(["title-4"]).build());
     if st.loading {
         let sp = adw::Spinner::new();
@@ -799,7 +799,7 @@ fn month_view(ui: &Rc<Ui>, st: &State, shown: &[&Entry], col: &gtk::Box, td: i64
     let grid = gtk::Grid::builder().column_homogeneous(true).row_spacing(2).column_spacing(2).margin_start(12).margin_end(12).build();
     for i in 0..7 {
         // 1970-01-05 was a Monday.
-        let wd = local_midnight(4 + (fw + i) % 7).format("%a").map(|s| s.chars().next().map(|c| c.to_uppercase().to_string()).unwrap_or_default()).unwrap_or_default();
+        let wd = crate::i18n::format_date(&local_midnight(4 + (fw + i) % 7), "%a").chars().next().map(|c| c.to_uppercase().to_string()).unwrap_or_default();
         grid.attach(&gtk::Label::builder().label(wd).css_classes(["caption", "dim-label"]).build(), i as i32, 0, 1, 1);
     }
     let mut by_day: BTreeMap<i64, Vec<&Entry>> = BTreeMap::new();

@@ -106,7 +106,7 @@ pub fn local(ts: i64) -> Option<glib::DateTime> {
 }
 
 fn fmt_local(ts: i64, pattern: &str) -> String {
-    local(ts).and_then(|d| d.format(pattern).ok()).map(|s| s.trim().to_string()).unwrap_or_default()
+    local(ts).map(|d| crate::i18n::format_date(&d, pattern).trim().to_string()).unwrap_or_default()
 }
 
 /// "12 May 2025"

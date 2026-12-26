@@ -79,7 +79,7 @@ fn load(win: &Window, server: Server, query: String, stack: gtk::Stack, st: Rc<S
     let spin = gtk::Box::new(gtk::Orientation::Vertical, 12);
     spin.set_valign(gtk::Align::Center);
     spin.append(&w::loading());
-    spin.append(&gtk::Label::builder().label(t("Asking your indexers. This can take a minute.")).wrap(true).justify(gtk::Justification::Center).css_classes(["dim-label"]).build());
+    spin.append(&gtk::Label::builder().label(t("Asking your indexers. This can take a minute.")).wrap(true).wrap_mode(gtk::pango::WrapMode::WordChar).justify(gtk::Justification::Center).css_classes(["dim-label"]).build());
     if let Some(old) = stack.child_by_name("loading") {
         stack.remove(&old);
         // Never shown again: its handlers go with it (release.rs).
@@ -151,11 +151,8 @@ fn row(win: &Window, server: &Server, st: &Rc<State>, r: &Release) -> gtk::ListB
     b.set_margin_bottom(10);
     let title = w::text(&r.title, if r.rejected { &["dim-label"] } else { &[] });
     b.append(&title);
-    let chips = gtk::FlowBox::builder().selection_mode(gtk::SelectionMode::None).column_spacing(6).row_spacing(4).max_children_per_line(20).build();
-    let add = |l: gtk::Label| {
-        let c = gtk::FlowBoxChild::builder().child(&l).can_focus(false).build();
-        chips.append(&c);
-    };
+    let chips = adw::WrapBox::builder().child_spacing(6).line_spacing(4).build();
+    let add = |l: gtk::Label| chips.append(&l);
     if let Some(q) = &r.quality {
         add(w::chip(q, "accent"));
     }

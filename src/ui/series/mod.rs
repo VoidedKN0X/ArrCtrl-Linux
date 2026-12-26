@@ -489,7 +489,7 @@ fn factory(state: &Rc<State>, grid: bool) -> gtk::SignalListItemFactory {
             pr.append(&bar);
             pr.append(&gtk::Label::builder().label(&counts).css_classes(["caption", "mono"]).build());
             col.append(&pr);
-            let chips = gtk::Box::new(gtk::Orientation::Horizontal, 6);
+            let chips = adw::WrapBox::builder().child_spacing(6).line_spacing(4).build();
             if downloading {
                 chips.append(&w::chip(t("Downloading"), "accent"));
             }

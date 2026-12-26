@@ -163,7 +163,7 @@ fn build(win: &Window, server: &Server, d: &Data, reload: Rc<dyn Fn()>) -> gtk::
     if let Some(r) = s.rating {
         info.append(&w::text(&f("TVDB {a0}", &[("a0", &fmt::decimal(&format!("{r:.1}")))]), &["caption"]));
     }
-    let chips = gtk::Box::new(gtk::Orientation::Horizontal, 6);
+    let chips = adw::WrapBox::builder().child_spacing(6).line_spacing(4).build();
     chips.append(&w::chip(if s.ended { t("Ended") } else { t("Continuing") }, ""));
     if !s.monitored {
         chips.append(&w::chip(t("Unmonitored"), ""));

@@ -98,13 +98,13 @@ fn build(win: &Window, page: &adw::NavigationPage, api: &Api, d: Data, show_all:
     top.append(&square(&server, &lidarr::poster(a.id, true), 110));
     let info = gtk::Box::new(gtk::Orientation::Vertical, 4);
     info.set_valign(gtk::Align::End);
-    info.append(&gtk::Label::builder().label(&a.name).xalign(0.0).wrap(true).lines(3).ellipsize(gtk::pango::EllipsizeMode::End).css_classes(["title-2"]).build());
+    info.append(&gtk::Label::builder().label(&a.name).xalign(0.0).wrap(true).wrap_mode(gtk::pango::WrapMode::WordChar).lines(3).ellipsize(gtk::pango::EllipsizeMode::End).css_classes(["title-2"]).build());
     let genres = a.genres.iter().take(2).cloned().collect::<Vec<_>>().join(", ");
     let meta = [a.artist_type.clone(), a.disambiguation.clone(), Some(genres).filter(|g| !g.is_empty())].into_iter().flatten().collect::<Vec<_>>().join(" · ");
     if !meta.is_empty() {
         info.append(&w::text(&meta, &["dim-label", "caption"]));
     }
-    let chips = gtk::Box::new(gtk::Orientation::Horizontal, 6);
+    let chips = adw::WrapBox::builder().child_spacing(6).line_spacing(4).build();
     chips.append(&w::chip(if a.status == "ended" { t("Ended") } else { t("Continuing") }, ""));
     if !a.monitored {
         chips.append(&w::chip(t("Unmonitored"), ""));
@@ -148,7 +148,7 @@ fn build(win: &Window, page: &adw::NavigationPage, api: &Api, d: Data, show_all:
             },
         );
     }));
-    col.append(&actions);
+    col.append(&w::sideways(&actions));
     if let Some(o) = &a.overview {
         let l = w::text(o, &[]);
         l.set_lines(8);
@@ -261,7 +261,7 @@ fn album_row(win: &Window, api: &Api, al: &Album, reload: &Rc<dyn Fn()>) -> gtk:
     col.set_valign(gtk::Align::Center);
     col.append(&gtk::Label::builder().label(&al.title).xalign(0.0).ellipsize(gtk::pango::EllipsizeMode::End).build());
     let meta = [al.year().map(|y| y.to_string()), al.album_type.clone(), (al.track_count > 0).then(|| format!("{}/{}", al.track_file_count, al.track_count))].into_iter().flatten().collect::<Vec<_>>().join(" · ");
-    col.append(&gtk::Label::builder().label(meta).xalign(0.0).css_classes(["mono", "dim-label", "caption"]).build());
+    col.append(&gtk::Label::builder().label(meta).ellipsize(gtk::pango::EllipsizeMode::End).xalign(0.0).css_classes(["mono", "dim-label", "caption"]).build());
     if al.monitored && al.track_count > 0 {
         col.append(&w::progress(al.progress(), if al.complete() { "" } else { "accent" }));
     }
@@ -280,7 +280,7 @@ fn album_sheet(win: &Window, api: &Api, al: &Album, reload: &Rc<dyn Fn()>) {
     top.set_margin_end(18);
     top.append(&square(api.server(), &lidarr::cover(al.id), 96));
     let info = gtk::Box::new(gtk::Orientation::Vertical, 4);
-    info.append(&gtk::Label::builder().label(&al.title).xalign(0.0).wrap(true).css_classes(["title-3"]).build());
+    info.append(&gtk::Label::builder().label(&al.title).xalign(0.0).wrap(true).wrap_mode(gtk::pango::WrapMode::WordChar).css_classes(["title-3"]).build());
     if let Some(x) = &al.disambiguation {
         info.append(&w::text(x, &["dim-label", "caption"]));
     }

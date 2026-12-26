@@ -140,7 +140,7 @@ fn artist_row(a: &Artist, downloading: bool) -> gtk::Box {
     }
     col.append(&gtk::Label::builder().label(meta.join(" · ")).xalign(0.0).ellipsize(gtk::pango::EllipsizeMode::End).css_classes(["mono", "dim-label", "caption"]).build());
     col.append(&w::progress(a.progress(), if a.monitored && !a.complete() { "accent" } else { "" }));
-    let chips = gtk::Box::new(gtk::Orientation::Horizontal, 6);
+    let chips = adw::WrapBox::builder().child_spacing(6).line_spacing(4).build();
     if downloading {
         chips.append(&w::chip(t("Downloading"), "accent"));
     }

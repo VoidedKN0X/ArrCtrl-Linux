@@ -1,4 +1,6 @@
 {
+"Can't sign in to {a0}": "Kan niet aanmelden bij {a0}",
+"The server refused the saved key or password, so it isn't checked any more. Open ArrCtrl to try again.": "De server heeft de bewaarde sleutel of het wachtwoord geweigerd en wordt daarom niet meer gecontroleerd. Open ArrCtrl om het opnieuw te proberen.",
 "ArrCtrl {a0} · VKNXWorks": "ArrCtrl {a0} · VKNXWorks",
 "Background checks run while ArrCtrl is open or in the background (it starts at login while notifications are on). With ntfy, your servers wake ArrCtrl the moment something happens; ArrCtrl then checks and notifies you. The README explains how to point each service at the address below.": "Controles op de achtergrond lopen terwijl ArrCtrl open is of op de achtergrond draait (het start bij het aanmelden zolang meldingen aan staan). Met ntfy wekken je servers ArrCtrl zodra er iets gebeurt; ArrCtrl controleert dan en verwittigt je. De README legt uit hoe je elke dienst naar het adres hieronder laat wijzen.",
 "Choose a picture of the QR code": "Kies een foto van de QR-code",

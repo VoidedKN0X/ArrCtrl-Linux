@@ -48,7 +48,7 @@ impl RingHero {
         num.set_halign(gtk::Align::Center);
         num.append(&value);
         num.append(&unit);
-        let label = gtk::Label::builder().css_classes(["ring-label"]).wrap(true).justify(gtk::Justification::Center).lines(2).max_width_chars(14).build();
+        let label = gtk::Label::builder().css_classes(["ring-label"]).wrap(true).wrap_mode(gtk::pango::WrapMode::WordChar).justify(gtk::Justification::Center).lines(2).max_width_chars(14).build();
         let inner = gtk::Box::new(gtk::Orientation::Vertical, 0);
         inner.set_halign(gtk::Align::Center);
         inner.set_valign(gtk::Align::Center);
@@ -76,7 +76,7 @@ impl RingHero {
         });
         o.set_child(Some(&glow));
         o.add_overlay(&inner);
-        let line = gtk::Label::builder().css_classes(["ring-line"]).wrap(true).justify(gtk::Justification::Center).margin_top(14).build();
+        let line = gtk::Label::builder().css_classes(["ring-line"]).wrap(true).wrap_mode(gtk::pango::WrapMode::WordChar).justify(gtk::Justification::Center).margin_top(14).build();
         let sub = gtk::Label::builder().css_classes(["ring-sub"]).wrap(true).justify(gtk::Justification::Center).build();
         let root = gtk::Box::new(gtk::Orientation::Vertical, 0);
         root.add_css_class("ring-hero");

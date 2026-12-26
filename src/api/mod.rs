@@ -26,7 +26,7 @@ pub mod system;
 
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicU64, Ordering};
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, Mutex, OnceLock};
 use std::time::Duration;
 
 use anyhow::Result;
@@ -161,6 +161,38 @@ pub fn same_server(base: &url::Url, url: &url::Url) -> bool {
 
 // ---------------------------------------------------------------- clients
 
+/// What the server said to this key or password last ([Api::turn]).
+#[derive(Default, Clone, Copy)]
+struct Said {
+    taken: Option<std::time::Instant>,
+    /// How often it refused.
+    refused: u32,
+    /// How often the one that went ahead got no answer to its sign-in.
+    unknown: u32,
+}
+
+/// A 401 of a proxy in front of the server, which asks for a sign-in of its own: it says nothing about the saved one.
+fn by_proxy(h: &reqwest::header::HeaderMap) -> bool {
+    h.get("www-authenticate").and_then(|v| v.to_str().ok()).is_some_and(|v| !v.to_ascii_lowercase().starts_with("bearer"))
+}
+
+/// One request goes ahead while this lives.
+pub struct Ahead<'a> {
+    of: &'a Built,
+    /// When the server had taken the sign-in before this one.
+    before: Option<std::time::Instant>,
+    _alone: tokio::sync::MutexGuard<'a, ()>,
+}
+
+impl Drop for Ahead<'_> {
+    fn drop(&mut self) {
+        let mut said = self.of.said.lock().unwrap_or_else(|e| e.into_inner());
+        if said.taken == self.before {
+            said.unknown += 1;
+        }
+    }
+}
+
 struct Built {
     server: Server,
     /// Not saved yet: what is typed goes out, also when that is no login.
@@ -170,6 +202,11 @@ struct Built {
     changes: reqwest::Client,
     slow_changes: reqwest::Client,
     cookies: Arc<Mutex<HashMap<String, String>>>,
+    /// The saved key or password as it stands in the file (refused.rs), read once.
+    stored: OnceLock<Option<String>>,
+    said: Mutex<Said>,
+    /// Held by the request that goes ahead.
+    ahead: tokio::sync::Mutex<()>,
 }
 
 static CLIENTS: Mutex<Option<HashMap<String, Arc<Built>>>> = Mutex::new(None);
@@ -230,6 +267,9 @@ fn built(server: &Server, draft: bool) -> Arc<Built> {
             changes: build_client(server, 30, true),
             slow_changes: build_client(server, 120, true),
             cookies: Arc::new(Mutex::new(HashMap::new())),
+            stored: OnceLock::new(),
+            said: Mutex::default(),
+            ahead: tokio::sync::Mutex::const_new(()),
         })
     };
     if draft {
@@ -372,11 +412,75 @@ impl Api {
         }
     }
 
+    /// The saved key or password as it stands in the file, for refused.rs; None for a sign-in that isn't saved yet.
+    fn stored(&self) -> Option<&str> {
+        let s = &self.b.server;
+        self.b.stored.get_or_init(|| if self.b.draft || s.id.is_empty() { None } else { crate::data::servers::stored_login(&s.id, s.uses_login()) }).as_deref()
+    }
+
+    /// The server refused exactly this sign-in before: it isn't sent again by itself.
+    pub fn known_refused(&self) -> Result<()> {
+        match self.stored() {
+            Some(e) if crate::refused::is(&self.b.server.id, e) => Err(ApiError { status: 401, message: "Refused before".into(), body: String::new() }.into()),
+            _ => Ok(()),
+        }
+    }
+
+    /// Before a sign-in is sent. When the server didn't take it lately, one goes ahead (while [Ahead] lives) and the others
+    /// wait for its answer: a wrong one that goes out several times at once may block the address.
+    pub async fn turn(&self) -> Result<Option<Ahead<'_>>> {
+        let said = || *self.b.said.lock().unwrap_or_else(|e| e.into_inner());
+        self.known_refused()?;
+        let before = said();
+        if self.b.draft || before.taken.is_some_and(|t| t.elapsed().as_secs() < 600) {
+            return Ok(None);
+        }
+        let ahead = self.b.ahead.lock().await;
+        self.known_refused()?;
+        let now = said();
+        if now.refused != before.refused {
+            return Err(ApiError { status: 401, message: "Refused before".into(), body: String::new() }.into());
+        }
+        // (Not reached, or an answer that says nothing about the sign-in: nobody waits for that one by one.)
+        Ok(if now.taken != before.taken || now.unknown != before.unknown { None } else { Some(Ahead { of: &self.b, before: now.taken, _alone: ahead }) })
+    }
+
+    /// The same for signing in with a password: when it was taken last, and one at a time.
+    pub fn taken_at(&self) -> Option<std::time::Instant> {
+        self.b.said.lock().unwrap_or_else(|e| e.into_inner()).taken
+    }
+
+    pub async fn alone(&self) -> tokio::sync::MutexGuard<'_, ()> {
+        self.b.ahead.lock().await
+    }
+
+    /// What the server said to the key or the password.
+    pub fn told(&self, taken: bool) {
+        let before = {
+            let mut said = self.b.said.lock().unwrap_or_else(|e| e.into_inner());
+            said.refused += u32::from(!taken);
+            std::mem::replace(&mut said.taken, taken.then(std::time::Instant::now))
+        };
+        let Some(e) = self.stored() else { return };
+        if before.is_some() && taken {
+            return;
+        }
+        if taken { crate::refused::forget(&self.b.server.id) } else { crate::refused::remember(&self.b.server.id, e) }
+    }
+
     async fn checked(&self, method: reqwest::Method, path: &str, body: Body, slow: bool) -> Result<String> {
         let changes = method != reqwest::Method::GET && method != reqwest::Method::HEAD;
         let failed = |e: anyhow::Error| if changes { of_change(e) } else { e };
-        let r = self.raw(method, path, body, slow).await.map_err(failed)?;
+        let me = &self.live().map_err(failed)?;
+        let by_key = !me.b.server.uses_login();
+        if by_key {
+            me.known_refused()?;
+        }
+        // (A change may take long: nobody waits for it.)
+        let _ahead = if by_key && !changes && !slow { me.turn().await? } else { None };
+        let r = me.raw(method, path, body, slow).await.map_err(failed)?;
         let status = r.status();
+        let proxy = by_proxy(r.headers());
         let html = r.headers().get("content-type").and_then(|v| v.to_str().ok()).is_some_and(|v| v.to_ascii_lowercase().contains("html"));
         // (An answer that breaks off is no empty one.)
         let text = match r.text().await {
@@ -384,6 +488,14 @@ impl Api {
             Err(_) if !status.is_success() => String::new(),
             Err(e) => return Err(failed(e.into())),
         };
+        let page = text.trim_start().starts_with('<');
+        if by_key && status.is_success() && !page {
+            me.told(true);
+        } else if status.as_u16() == 401 && (proxy || page) {
+            return Err(if changes { WebPage.into() } else { UnexpectedAnswer.into() });
+        } else if by_key && status.as_u16() == 401 {
+            me.told(false);
+        }
         if !status.is_success() {
             let message = status.canonical_reason().map(|s| s.to_string()).unwrap_or_else(|| format!("HTTP {}", status.as_u16()));
             return Err(ApiError { status: status.as_u16(), message, body: text }.into());
@@ -503,6 +615,46 @@ mod parse_tests {
 }
 
 #[cfg(test)]
+mod turn_tests {
+    use super::*;
+
+    #[tokio::test]
+    async fn a_wrong_key_goes_out_once() {
+        for (status, sent) in [(401, 1), (200, 3)] {
+            let (base, seen) = sent_on::server(status, "", "{}");
+            let api = Api::new(&Server { url: base, api_key: "example".into(), ..Server::new(ServiceType::Radarr) });
+            let one = || api.checked(reqwest::Method::GET, "/old", Body::None, false);
+            let all = tokio::join!(one(), one(), one());
+            assert_eq!([all.0, all.1, all.2].iter().filter(|r| r.is_ok()).count(), if status == 200 { 3 } else { 0 });
+            assert_eq!(seen.lock().unwrap().len(), sent);
+        }
+    }
+
+    /// Taken long ago, and now a server that says nothing: the waiting ones don't go one by one.
+    #[tokio::test]
+    async fn waiting_isnt_one_by_one() {
+        let l = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let url = format!("http://{}", l.local_addr().unwrap());
+        tokio::spawn(async move {
+            use tokio::io::AsyncReadExt;
+            while let Ok((mut c, _)) = l.accept().await {
+                tokio::spawn(async move {
+                    let _ = c.read(&mut [0u8; 4096]).await;
+                    tokio::time::sleep(Duration::from_millis(600)).await;
+                });
+            }
+        });
+        let api = Api::new(&Server { url, api_key: "example".into(), ..Server::new(ServiceType::Radarr) });
+        api.b.said.lock().unwrap().taken = Some(std::time::Instant::now().checked_sub(Duration::from_secs(700)).unwrap());
+        let start = std::time::Instant::now();
+        let one = || api.checked(reqwest::Method::GET, "/old", Body::None, false);
+        let all = tokio::join!(one(), one(), one());
+        assert!(all.0.is_err() && all.1.is_err() && all.2.is_err());
+        assert!(start.elapsed().as_millis() < 1600, "{:?}", start.elapsed());
+    }
+}
+
+#[cfg(test)]
 mod redirect_tests {
     use super::*;
 
@@ -596,6 +748,25 @@ mod no_answer_tests {
             let (api, _) = server(answer);
             assert!(api.post_form("/torrents/delete", &[]).await.unwrap_err().downcast_ref::<WebPage>().is_some());
             assert!(api.delete("/movie/1").await.unwrap_err().downcast_ref::<WebPage>().is_some());
+        }
+    }
+
+    /// A proxy's own 401 is no word of the server about the saved sign-in.
+    #[tokio::test]
+    async fn a_proxys_no_is_not_the_servers() {
+        for (answer, proxy) in [
+            ("HTTP/1.1 401 Unauthorized\r\nWWW-Authenticate: Basic realm=\"x\"\r\nContent-Length: 0\r\nConnection: close\r\n\r\n", true),
+            ("HTTP/1.1 401 Unauthorized\r\nContent-Length: 13\r\nConnection: close\r\n\r\n<html></html>", true),
+            ("HTTP/1.1 401 Unauthorized\r\nContent-Length: 0\r\nConnection: close\r\n\r\n", false),
+        ] {
+            let (api, _) = server(answer);
+            let url = api.server().url.clone();
+            let wrong = |r: test::TestResult| matches!(r, test::TestResult::WrongService(None));
+            assert_eq!(wrong(test::classify(&api.get("/movie").await.unwrap_err())), proxy, "{answer}");
+            assert_eq!(wrong(test::run(Server { api_key: "example".into(), ..api.server().clone() }, true).await), proxy, "{answer}");
+            let s = Server { url, username: "me".into(), password: "x".into(), ..Server::new(ServiceType::Qbittorrent) };
+            assert_eq!(wrong(test::classify(&qbit::sign_in(&Api::draft(&s)).await.unwrap_err())), proxy, "{answer}");
+            assert_eq!(wrong(test::run(s, true).await), proxy, "{answer}");
         }
     }
 

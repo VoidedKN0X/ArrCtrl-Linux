@@ -120,9 +120,18 @@ fn auth_failure(code: u16) -> Option<TestResult> {
 }
 
 async fn get(api: &Api, path: &str) -> anyhow::Result<(u16, String)> {
+    let by_key = !api.server().uses_login();
+    let _ahead = if by_key { api.turn().await? } else { None };
     let r = api.raw(reqwest::Method::GET, path, crate::api::Body::None, false).await?;
-    let code = r.status().as_u16();
-    Ok((code, r.text().await.unwrap_or_default()))
+    let (code, proxy) = (r.status().as_u16(), super::by_proxy(r.headers()));
+    let text = r.text().await.unwrap_or_default();
+    if code == 401 && (proxy || text.trim_start().starts_with('<')) {
+        return Err(super::UnexpectedAnswer.into());
+    }
+    if by_key && code == 401 {
+        api.told(false);
+    }
+    Ok((code, text))
 }
 
 fn obj(text: &str) -> Option<Value> {
@@ -201,12 +210,15 @@ async fn cleanuparr(api: &Api) -> anyhow::Result<TestResult> {
 /// a failed sign-in with 200 "Fails.", newer ones with 401; 403 means this address is banned.
 async fn qbittorrent(api: &Api, s: &Server) -> anyhow::Result<TestResult> {
     if s.uses_login() {
+        let _one = api.alone().await;
+        api.known_refused()?;
         let r = api
             .raw(reqwest::Method::POST, "/auth/login", crate::api::Body::Form(vec![("username".into(), s.username.clone()), ("password".into(), s.password.clone())]), false)
             .await?;
-        let code = r.status().as_u16();
+        let (code, proxy) = (r.status().as_u16(), super::by_proxy(r.headers()));
         let body = r.text().await.unwrap_or_default().trim().to_string();
         let early = match code {
+            401 if proxy || body.starts_with('<') => Some(TestResult::WrongService(None)),
             403 => Some(TestResult::Banned),
             401 => Some(TestResult::BadLogin),
             404 => Some(TestResult::WrongService(None)),
@@ -216,6 +228,9 @@ async fn qbittorrent(api: &Api, s: &Server) -> anyhow::Result<TestResult> {
             _ => Some(TestResult::WrongService(None)),
         };
         if let Some(r) = early {
+            if r == TestResult::BadLogin {
+                api.told(false);
+            }
             return Ok(r);
         }
     }
@@ -245,6 +260,9 @@ pub async fn run(server: Server, draft: bool) -> TestResult {
         Ok(a) => a,
         Err(e) => return classify(&e),
     };
+    if let Err(e) = api.known_refused() {
+        return classify(&e);
+    }
     let server = api.server().clone();
     let r = match server.kind {
         ServiceType::Radarr | ServiceType::Sonarr | ServiceType::Lidarr | ServiceType::Prowlarr => arr(&api, &server).await,
@@ -254,7 +272,12 @@ pub async fn run(server: Server, draft: bool) -> TestResult {
         ServiceType::Cleanuparr => cleanuparr(&api).await,
     };
     match r {
-        Ok(r) => r,
+        Ok(r) => {
+            if r.is_ok() {
+                api.told(true);
+            }
+            r
+        }
         Err(e) => classify(&e),
     }
 }

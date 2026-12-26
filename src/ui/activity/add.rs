@@ -91,7 +91,10 @@ pub(super) fn open(win: &Window, link: Option<String>, file: Option<PathBuf>) {
     link_box.append(&view);
     link_box.append(&w::text(t("Several links at once work too, one per line"), &["caption", "dim-label"]));
     let pick = gtk::Button::builder().halign(gtk::Align::Start).margin_top(4).build();
-    pick.set_child(Some(&adw::ButtonContent::builder().label(t("Choose a .torrent file")).icon_name("document-open-symbolic").build()));
+    let pick_row = gtk::Box::new(gtk::Orientation::Horizontal, 6);
+    pick_row.append(&gtk::Image::from_icon_name("document-open-symbolic"));
+    pick_row.append(&gtk::Label::builder().label(t("Choose a .torrent file")).wrap(true).wrap_mode(gtk::pango::WrapMode::WordChar).build());
+    pick.set_child(Some(&pick_row));
     link_box.append(&pick);
     col.append(&link_box);
 

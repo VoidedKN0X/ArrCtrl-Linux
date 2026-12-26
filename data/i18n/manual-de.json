@@ -1,4 +1,6 @@
 {
+"Can't sign in to {a0}": "Anmeldung bei {a0} nicht möglich",
+"The server refused the saved key or password, so it isn't checked any more. Open ArrCtrl to try again.": "Der Server hat den gespeicherten Schlüssel oder das Passwort abgelehnt und wird deshalb nicht mehr geprüft. Öffne ArrCtrl, um es noch einmal zu versuchen.",
 "ArrCtrl {a0} · VKNXWorks": "ArrCtrl {a0} · VKNXWorks",
 "Background checks run while ArrCtrl is open or in the background (it starts at login while notifications are on). With ntfy, your servers wake ArrCtrl the moment something happens; ArrCtrl then checks and notifies you. The README explains how to point each service at the address below.": "Hintergrundprüfungen laufen, während ArrCtrl geöffnet ist oder im Hintergrund läuft (es startet bei der Anmeldung, solange Benachrichtigungen an sind). Mit ntfy wecken deine Server ArrCtrl, sobald etwas passiert; ArrCtrl prüft dann und benachrichtigt dich. Die README erklärt, wie du jeden Dienst auf die Adresse unten einstellst.",
 "Choose a picture of the QR code": "Ein Bild des QR-Codes wählen",

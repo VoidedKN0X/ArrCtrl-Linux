@@ -80,7 +80,7 @@ pub fn open(win: &Window, server_id: &str) {
                         b.set_margin_end(14);
                         b.set_margin_top(10);
                         b.set_margin_bottom(10);
-                        b.append(&gtk::Label::builder().label(&a.name).xalign(0.0).wrap(true).css_classes(["heading"]).build());
+                        b.append(&gtk::Label::builder().label(&a.name).xalign(0.0).wrap(true).wrap_mode(gtk::pango::WrapMode::WordChar).css_classes(["heading"]).build());
                         let g = a.genres.iter().take(3).cloned().collect::<Vec<_>>().join(", ");
                         let meta = [a.artist_type.clone(), a.disambiguation.clone(), Some(g).filter(|x| !x.is_empty())].into_iter().flatten().collect::<Vec<_>>().join(" · ");
                         if !meta.is_empty() {
