@@ -30,6 +30,12 @@ pub fn humanize(err: &anyhow::Error) -> String {
     if let Some(m) = err.downcast_ref::<Message>() {
         return m.0.clone();
     }
+    if err.downcast_ref::<crate::api::NoAnswer>().is_some() {
+        return t("Not known if this was done: no answer. Check on the server first.").into();
+    }
+    if err.downcast_ref::<crate::api::WebPage>().is_some() {
+        return t("This probably wasn't done: a web page came back instead of the server's answer. Is a proxy asking you to sign in?").into();
+    }
     if err.downcast_ref::<crate::api::UnexpectedAnswer>().is_some() {
         // Not knowing which service it was meant to be: no "isn't Radarr" here.
         return t("The server answered with something ArrCtrl can't read. Check the address and port.").into();

@@ -183,11 +183,17 @@ async fn login(api: &Api) -> Result<()> {
         return Ok(());
     }
     api.forget_session();
-    let body = api.post_form("/auth/login", &[("username", &s.username), ("password", &s.password)]).await?;
+    // (Signing in changes nothing on the server: without an answer it is simply not reached.)
+    let body = api.post_form("/auth/login", &[("username", &s.username), ("password", &s.password)]).await.map_err(crate::api::only_asked)?;
     if body.trim().to_lowercase().starts_with("fails") {
         return Err(ApiError { status: 401, message: "Login failed".into(), body }.into());
     }
     Ok(())
+}
+
+#[cfg(test)]
+pub async fn sign_in(api: &Api) -> Result<()> {
+    login(api).await
 }
 
 /// Runs the call; on 403 (session expired or never started) signs in once and tries again.

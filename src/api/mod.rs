@@ -65,6 +65,50 @@ impl std::fmt::Display for UnexpectedAnswer {
 }
 impl std::error::Error for UnexpectedAnswer {}
 
+/// A change went out and no answer came: the server may have carried it out, or not.
+#[derive(Debug)]
+pub struct NoAnswer(reqwest::Error);
+impl std::fmt::Display for NoAnswer {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("no answer to a change")
+    }
+}
+impl std::error::Error for NoAnswer {
+    fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
+        Some(&self.0)
+    }
+}
+
+/// A change was answered with a web page, such as the sign-in page of a proxy in front of the server: the
+/// server itself most likely never got it. None of these servers answers a change with a page.
+#[derive(Debug)]
+pub struct WebPage;
+impl std::fmt::Display for WebPage {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("a web page instead of an answer")
+    }
+}
+impl std::error::Error for WebPage {}
+
+/// What a failed change means: only a connection that couldn't be made, or a redirect that was stopped, says
+/// that it wasn't carried out.
+fn of_change(e: anyhow::Error) -> anyhow::Error {
+    match e.downcast::<reqwest::Error>() {
+        Ok(e) if e.is_connect() || e.is_redirect() || e.is_builder() => e.into(),
+        Ok(e) => NoAnswer(e).into(),
+        Err(e) => e,
+    }
+}
+
+/// The failure of a POST that changes nothing: no [NoAnswer], no [WebPage].
+pub fn only_asked(e: anyhow::Error) -> anyhow::Error {
+    let e = match e.downcast::<NoAnswer>() {
+        Ok(NoAnswer(e)) => return e.into(),
+        Err(e) => e,
+    };
+    if e.downcast_ref::<WebPage>().is_some() { UnexpectedAnswer.into() } else { e }
+}
+
 /// A request was redirected to another address; it was stopped before anything was sent there.
 #[derive(Debug)]
 pub struct RedirectBlocked;
@@ -329,12 +373,23 @@ impl Api {
     }
 
     async fn checked(&self, method: reqwest::Method, path: &str, body: Body, slow: bool) -> Result<String> {
-        let r = self.raw(method, path, body, slow).await?;
+        let changes = method != reqwest::Method::GET && method != reqwest::Method::HEAD;
+        let failed = |e: anyhow::Error| if changes { of_change(e) } else { e };
+        let r = self.raw(method, path, body, slow).await.map_err(failed)?;
         let status = r.status();
-        let text = r.text().await.unwrap_or_default();
+        let html = r.headers().get("content-type").and_then(|v| v.to_str().ok()).is_some_and(|v| v.to_ascii_lowercase().contains("html"));
+        // (An answer that breaks off is no empty one.)
+        let text = match r.text().await {
+            Ok(x) => x,
+            Err(_) if !status.is_success() => String::new(),
+            Err(e) => return Err(failed(e.into())),
+        };
         if !status.is_success() {
             let message = status.canonical_reason().map(|s| s.to_string()).unwrap_or_else(|| format!("HTTP {}", status.as_u16()));
             return Err(ApiError { status: status.as_u16(), message, body: text }.into());
+        }
+        if changes && (html || text.trim_start().starts_with('<')) {
+            return Err(WebPage.into());
         }
         Ok(text)
     }
@@ -483,6 +538,73 @@ mod redirect_tests {
             assert!(send(&base, Method::POST).await.is_err());
             assert!(seen.lock().unwrap().len() == 1 && there.lock().unwrap().is_empty());
         }
+    }
+}
+
+#[cfg(test)]
+mod no_answer_tests {
+    use super::*;
+    use reqwest::Method;
+
+    /// A server on this computer that gives `answer` to everything and closes; and how many requests it got.
+    fn server(answer: &'static str) -> (Api, Arc<AtomicU64>) {
+        use std::io::{Read, Write};
+        let l = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let (at, n) = (l.local_addr().unwrap(), Arc::new(AtomicU64::new(0)));
+        let n2 = n.clone();
+        std::thread::spawn(move || {
+            for mut c in l.incoming().flatten() {
+                let (mut all, mut b) = (Vec::<u8>::new(), [0u8; 4096]);
+                while !all.windows(4).any(|w| w == b"\r\n\r\n") {
+                    match c.read(&mut b) {
+                        Ok(k @ 1..) => all.extend(&b[..k]),
+                        _ => break,
+                    }
+                }
+                n2.fetch_add(1, Ordering::SeqCst);
+                let _ = c.write_all(answer.as_bytes());
+            }
+        });
+        (Api::draft(&Server { url: format!("http://{at}"), ..Server::new(ServiceType::Radarr) }), n)
+    }
+
+    #[tokio::test]
+    async fn a_change_without_an_answer_is_unknown_and_goes_out_once() {
+        for answer in ["", "HTTP/1.1 200 OK\r\nContent-Length: 90\r\n\r\n[{\"id\""] {
+            let (api, n) = server(answer);
+            for m in [Method::POST, Method::DELETE] {
+                let e = api.checked(m, "/command", Body::Empty, false).await.unwrap_err();
+                assert!(e.downcast_ref::<NoAnswer>().is_some(), "{answer}: {e:?}");
+                assert!(crate::ui::util::humanize(&e).starts_with("Not known if this was done"));
+            }
+            assert_eq!(n.load(Ordering::SeqCst), 2);
+            // What is only read: an error, and never an empty list.
+            let e = api.get("/movie").await.unwrap_err();
+            assert!(e.downcast_ref::<NoAnswer>().is_none() && crate::ui::util::humanize(&e).starts_with("Can't reach"), "{e:?}");
+        }
+        // Refused with an error: not done. Nobody there: it never went out.
+        let (api, _) = server("HTTP/1.1 500 no\r\nContent-Length: 0\r\nConnection: close\r\n\r\n");
+        assert!(api.delete("/movie/1").await.unwrap_err().downcast_ref::<ApiError>().is_some());
+        let closed = std::net::TcpListener::bind("127.0.0.1:0").unwrap().local_addr().unwrap();
+        let gone = Api::draft(&Server { url: format!("http://{closed}"), ..Server::new(ServiceType::Radarr) });
+        assert!(gone.delete("/movie/1").await.unwrap_err().downcast_ref::<NoAnswer>().is_none());
+    }
+
+    #[tokio::test]
+    async fn a_web_page_is_no_answer_to_a_change() {
+        for answer in ["HTTP/1.1 200 OK\r\nContent-Type: text/html\r\nContent-Length: 7\r\nConnection: close\r\n\r\nSign in", "HTTP/1.1 200 OK\r\nContent-Length: 8\r\nConnection: close\r\n\r\n <html/>"] {
+            let (api, _) = server(answer);
+            assert!(api.post_form("/torrents/delete", &[]).await.unwrap_err().downcast_ref::<WebPage>().is_some());
+            assert!(api.delete("/movie/1").await.unwrap_err().downcast_ref::<WebPage>().is_some());
+        }
+    }
+
+    #[tokio::test]
+    async fn signing_in_changes_nothing() {
+        let (api, _) = server("");
+        let s = Server { url: api.server().url.clone(), username: "me".into(), password: "x".into(), ..Server::new(ServiceType::Qbittorrent) };
+        let e = qbit::sign_in(&Api::draft(&s)).await.unwrap_err();
+        assert!(crate::ui::util::humanize(&e).starts_with("Can't reach"), "{e:?}");
     }
 }
 

@@ -50,6 +50,17 @@ use window::Window;
 /// "movie/<server>/<id>", "series/<server>/<id>", "artist/<server>/<id>", "link/movie/<tmdb>",
 /// "link/series/<tvdb>/<tmdb>", "add-torrent", or a screen name for testing.
 pub fn open_target(win: &Window, target: &str) {
+    if crate::data::lock::enabled() && !crate::data::lock::is_open() {
+        lock::open_after_unlock(target);
+        return;
+    }
+    // A magnet link or a torrent file: put ready on the "Add torrent" page.
+    if target.starts_with("magnet:") {
+        return activity::open_add_torrent(win, Some(target.to_string()), None);
+    }
+    if let Some(p) = target.strip_prefix("torrent-file:") {
+        return activity::open_add_torrent(win, None, Some(p.into()));
+    }
     let parts: Vec<&str> = target.split('/').collect();
     let id = |i: usize| parts.get(i).and_then(|x| x.parse::<i64>().ok()).filter(|x| *x > 0);
     match parts[0] {

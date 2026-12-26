@@ -50,6 +50,7 @@ mod intact;
 mod notify;
 mod ntfyctrl;
 mod rt;
+mod saved;
 mod theme;
 mod ui;
 
@@ -167,10 +168,10 @@ fn main() -> gtk::glib::ExitCode {
                         ui::open_target(&w, &target);
                     }
                 }
-                "magnet" => ui::activity::open_add_torrent(&w, Some(uri), None),
+                "magnet" => ui::open_target(&w, &uri),
                 _ => {
                     if let Some(p) = f.path() {
-                        ui::activity::open_add_torrent(&w, None, Some(p));
+                        ui::open_target(&w, &format!("torrent-file:{}", p.display()));
                     }
                 }
             }

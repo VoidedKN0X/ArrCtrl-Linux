@@ -24,6 +24,17 @@ pub fn notifications_summary() -> String {
     parts.join(" · ")
 }
 
+thread_local! {
+    /// The fingerprint row that shows now: this page is built anew every time it shows.
+    static FP_ROW: std::cell::RefCell<gtk::glib::WeakRef<adw::SwitchRow>> = std::cell::RefCell::new(gtk::glib::WeakRef::new());
+}
+
+fn sync_fp_row() {
+    if let Some(r) = FP_ROW.with(|r| r.borrow().upgrade()) {
+        r.set_active(lock::biometric_enabled());
+    }
+}
+
 pub fn open(win: &Window) {
     let body = widgets::column();
     let (page, _) = widgets::page(t("Settings"), &widgets::scroll(&body));
@@ -84,7 +95,6 @@ fn fill(win: &Window, body: &gtk::Box) {
         }));
         let fp = widgets::switch_row(t("Unlock with fingerprint"), Some(t("Your fingerprint, checked by fprintd. The PIN is still needed after a restart and every 72 hours.")), Some("auth-fingerprint-symbolic"), lock::biometric_enabled(), |_| {});
         let w = win.clone();
-        let fp2 = fp.clone();
         // Replace the plain handler: turning it on needs a fingerprint match first.
         fp.connect_active_notify(move |r| {
             if r.is_active() == lock::biometric_enabled() {
@@ -94,23 +104,32 @@ fn fill(win: &Window, body: &gtk::Box) {
                 lock::disable_biometric();
                 return;
             }
-            let (w, fp2) = (w.clone(), fp2.clone());
+            let w = w.clone();
             rt::spawn_local(async move {
                 let fingers = crate::ui::lock::fingers().await;
                 if fingers.as_deref().is_none_or(str::is_empty) {
                     w.toast(t("Set up a fingerprint on this phone first"));
-                    fp2.set_active(false);
+                    sync_fp_row();
                     return;
                 }
-                w.toast(t("Confirm your fingerprint"));
-                if crate::ui::lock::verify_fingerprint().await && lock::enable_biometric(&fingers.unwrap_or_default()) {
-                    w.toast(t("Saved"));
-                } else {
-                    w.toast(t("Couldn't set up fingerprint unlock"));
-                    fp2.set_active(false);
-                }
+                // (Left without the PIN: the row is right again when this page shows, below.)
+                let (w2, fingers) = (w.clone(), fingers.unwrap_or_default());
+                crate::ui::lock::pin_request(&w, crate::ui::lock::Request::Fingerprint, move || {
+                    let (w, fingers, at) = (w2.clone(), fingers.clone(), lock::locks());
+                    w.toast(t("Confirm your fingerprint"));
+                    rt::spawn_local(async move {
+                        if crate::ui::lock::verify_fingerprint_since(at).await && lock::enable_biometric(&fingers) {
+                            w.toast(t("Saved"));
+                        } else if lock::locks() == at {
+                            w.toast(t("Couldn't set up fingerprint unlock"));
+                        }
+                        sync_fp_row();
+                    });
+                });
             });
         });
+        fp.connect_map(|r| r.set_active(lock::biometric_enabled()));
+        FP_ROW.with(|r| r.replace(fp.downgrade()));
         g.add(&fp);
         let opts = vec![
             ("IMMEDIATELY".to_string(), t("As soon as you leave the app").to_string()),

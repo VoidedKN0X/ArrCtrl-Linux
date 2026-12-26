@@ -20,15 +20,21 @@ pub const BOTTOM_CLEARANCE: i32 = 90;
 
 // ---------------------------------------------------------------- pages
 
+/// The bar of a pushed screen with only its back button.
+pub fn back_bar() -> adw::HeaderBar {
+    let header = adw::HeaderBar::builder().show_back_button(false).css_classes(["ctrl-backbar"]).build();
+    header.set_title_widget(Some(&gtk::Box::new(gtk::Orientation::Horizontal, 0)));
+    let back = gtk::Button::builder().icon_name("go-previous-symbolic").tooltip_text(t("Back")).css_classes(["square-button"]).valign(gtk::Align::Center).action_name("navigation.pop").build();
+    header.pack_start(&back);
+    header
+}
+
 /// A pushed screen with Android's CtrlDetailTopBar: a 44 square back button, the title on the left
 /// (titleLarge, following the page's title when it changes), actions on the right (pack_end);
 /// `content` below (put it in [scroll] yourself when it should scroll). Returns the page and its
 /// header (for actions).
 pub fn page(title: &str, content: &impl IsA<gtk::Widget>) -> (adw::NavigationPage, adw::HeaderBar) {
-    let header = adw::HeaderBar::builder().show_back_button(false).css_classes(["ctrl-backbar"]).build();
-    header.set_title_widget(Some(&gtk::Box::new(gtk::Orientation::Horizontal, 0)));
-    let back = gtk::Button::builder().icon_name("go-previous-symbolic").tooltip_text(t("Back")).css_classes(["square-button"]).valign(gtk::Align::Center).action_name("navigation.pop").build();
-    header.pack_start(&back);
+    let header = back_bar();
     let label = gtk::Label::builder().label(title).xalign(0.0).ellipsize(gtk::pango::EllipsizeMode::End).css_classes(["back-title"]).valign(gtk::Align::Center).build();
     header.pack_start(&label);
     let tv = adw::ToolbarView::new();

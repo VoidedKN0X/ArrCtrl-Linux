@@ -132,6 +132,14 @@ impl Window {
 
     /// Builds the main screen (and the lock screen over it when the app lock is on).
     pub fn start(&self) {
+        let me = self.clone();
+        crate::saved::on_failure(move || {
+            let now = me.0.win.is_visible() && !crate::ui::cover::shown(&me.0.win) && (!crate::data::lock::enabled() || crate::data::lock::is_open());
+            if now {
+                me.toast(crate::i18n::t("This couldn't be saved. Is this phone's storage full?"));
+            }
+            now
+        });
         // For testing on a device: ARRCTRL_IMPORT=servers.json adds the servers in it (the import format).
         if let Some(text) = crate::hook!("ARRCTRL_IMPORT").ok().and_then(|f| std::fs::read_to_string(f).ok()) {
             let list: Vec<_> = crate::data::import_format::parse(&text).unwrap_or_default().into_iter().filter_map(|e| match e {
@@ -148,6 +156,7 @@ impl Window {
             crate::ui::lock::lock_screen(self);
         }
         tell_unreadable(self.widget());
+        crate::saved::later();
     }
 }
 

@@ -50,7 +50,7 @@ async fn qbit_get(api: &Api, path: &str) -> anyhow::Result<Value> {
     let s = api.server();
     match api.get(path).await {
         Err(e) if s.uses_login() && e.downcast_ref::<crate::api::ApiError>().is_some_and(|a| a.status == 403) => {
-            let text = api.post_form("/auth/login", &[("username", &s.username), ("password", &s.password)]).await?;
+            let text = api.post_form("/auth/login", &[("username", &s.username), ("password", &s.password)]).await.map_err(crate::api::only_asked)?;
             anyhow::ensure!(!text.trim().to_lowercase().starts_with("fails"), crate::api::ApiError { status: 401, message: "Login failed".into(), body: String::new() });
             api.get(path).await
         }

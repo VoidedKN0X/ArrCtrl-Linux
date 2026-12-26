@@ -138,7 +138,7 @@ fn save_seen(m: &HashMap<String, Seen>) {
     let Ok(plain) = serde_json::to_vec(m) else { return };
     // (Without a key nothing is written, and never unencrypted.)
     if let Some(bytes) = sealed(keys::get(keys::DATA, true), &plain) {
-        let _ = intact::write(&seen_path(), &bytes);
+        crate::saved::tell(intact::write(&seen_path(), &bytes));
     }
 }
 

@@ -15,9 +15,7 @@ fn read() -> HashMap<String, Vec<String>> {
 }
 
 fn write(m: &HashMap<String, Vec<String>>) {
-    if let Ok(j) = serde_json::to_vec_pretty(m) {
-        let _ = crate::intact::write(&path(), &j);
-    }
+    crate::saved::json(m, |b| crate::intact::write(&path(), b));
 }
 
 pub fn get(server_id: &str) -> Vec<String> {
