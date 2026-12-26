@@ -177,6 +177,7 @@ pub fn is_conflict(e: &anyhow::Error) -> bool {
 }
 
 async fn login(api: &Api) -> Result<()> {
+    let api = &api.live()?;
     let s = api.server();
     if !s.uses_login() {
         return Ok(());

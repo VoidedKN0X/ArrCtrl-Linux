@@ -45,7 +45,9 @@ fn size(o: &Value) -> i64 {
 }
 
 /// qBittorrent GET; on 403 (session expired or never started) signs in once and tries again.
-async fn qbit_get(api: &Api, s: &Server, path: &str) -> anyhow::Result<Value> {
+async fn qbit_get(api: &Api, path: &str) -> anyhow::Result<Value> {
+    let api = &api.live()?;
+    let s = api.server();
     match api.get(path).await {
         Err(e) if s.uses_login() && e.downcast_ref::<crate::api::ApiError>().is_some_and(|a| a.status == 403) => {
             let text = api.post_form("/auth/login", &[("username", &s.username), ("password", &s.password)]).await?;
@@ -129,7 +131,7 @@ async fn stats_for(s: Server) -> Option<ServerStats> {
                 }
             }
             ServiceType::Qbittorrent => {
-                let main = qbit_get(&api, &s, "/sync/maindata?rid=0").await?;
+                let main = qbit_get(&api, "/sync/maindata?rid=0").await?;
                 let torrents: Vec<&Value> = main.o("torrents").as_object().map(|m| m.values().collect()).unwrap_or_default();
                 let st = main.o("server_state");
                 ServerStats {

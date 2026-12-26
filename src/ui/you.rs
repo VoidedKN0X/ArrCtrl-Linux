@@ -41,7 +41,9 @@ pub fn open(win: &Window) {
             count.set_label(&p("{n} server", "{n} servers", list.len() as i64, &[]));
             count.set_visible(list.len() > 1);
             group.clear();
-            group.set_footer(Some(if list.is_empty() {
+            group.set_footer(Some(if let Some(why) = no_servers() {
+                why
+            } else if list.is_empty() {
                 t("Add the services you run. Every one is optional, and you can add more than one of each (a second Radarr for 4K, say).")
             } else {
                 t("Tap a server to edit it, test it again or remove it. Every service is optional, and you can add more than one of each.")
@@ -123,4 +125,9 @@ pub fn open(win: &Window) {
     }
     let (page, _) = widgets::page(t("You"), &widgets::scroll(&body));
     win.push(&page);
+}
+
+/// Why there are no servers, when that isn't because none was added.
+pub fn no_servers() -> Option<&'static str> {
+    if servers::all().is_empty() { crate::ui::backup_whole::why_empty(&servers::path(), false) } else { None }
 }

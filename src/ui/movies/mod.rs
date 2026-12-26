@@ -310,7 +310,7 @@ pub fn tab(win: &Window, _header: &adw::HeaderBar) -> gtk::Widget {
     lib.list.connect_activate(move |_, pos| a2(pos));
 
     // No Radarr server yet.
-    let empty = w::empty_with_button("video-x-generic-symbolic", t("No Radarr server yet"), Some(t("Add your Radarr server to see your movie library here.")), &f("Add {a0}", &[("a0", &"Radarr")]), {
+    let empty = w::empty_with_button("video-x-generic-symbolic", t("No Radarr server yet"), Some(crate::ui::you::no_servers().unwrap_or(t("Add your Radarr server to see your movie library here."))), &f("Add {a0}", &[("a0", &"Radarr")]), {
         let win = win.clone();
         move || crate::ui::server_edit::open_new(&win, ServiceType::Radarr, Default::default())
     });
@@ -636,6 +636,7 @@ fn long_press(lib: &Rc<Lib>, widget: &impl IsA<gtk::Widget>, li: &gtk::ListItem)
     let g = gtk::GestureLongPress::new();
     let (lib, li) = (lib.clone(), li.downgrade());
     g.connect_pressed(move |g, _, _| {
+        crate::haptic::haptic(crate::app_id(), crate::haptic::FIRM);
         g.set_state(gtk::EventSequenceState::Claimed);
         if let Some(m) = li.upgrade().and_then(|li| li.item()).and_then(|i| movie_of(&i)) {
             toggle(&lib, m.id);

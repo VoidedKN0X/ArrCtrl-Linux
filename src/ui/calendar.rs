@@ -480,7 +480,7 @@ fn build(ui: &Rc<Ui>) {
         let e = w::empty_with_button(
             "x-office-calendar-symbolic",
             t("Nothing to show yet"),
-            Some(t("Add Radarr, Sonarr or Lidarr to see upcoming movies, episodes and albums here.")),
+            Some(crate::ui::you::no_servers().unwrap_or(t("Add Radarr, Sonarr or Lidarr to see upcoming movies, episodes and albums here."))),
             t("Add a server"),
             move || crate::ui::you::open(&win),
         );

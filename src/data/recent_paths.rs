@@ -6,21 +6,17 @@ use std::collections::HashMap;
 
 const MAX: usize = 8;
 
-fn path() -> std::path::PathBuf {
+pub fn path() -> std::path::PathBuf {
     crate::data::prefs::dir().join("recent_paths.json")
 }
 
 fn read() -> HashMap<String, Vec<String>> {
-    std::fs::read(path()).ok().and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_default()
+    crate::intact::load(&path())
 }
 
 fn write(m: &HashMap<String, Vec<String>>) {
-    let p = path();
-    if let Some(d) = p.parent() {
-        let _ = std::fs::create_dir_all(d);
-    }
     if let Ok(j) = serde_json::to_vec_pretty(m) {
-        let _ = std::fs::write(p, j);
+        let _ = crate::intact::write(&path(), &j);
     }
 }
 

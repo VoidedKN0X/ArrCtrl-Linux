@@ -23,7 +23,7 @@ use crate::api::{Api, health, qbit};
 use crate::data::servers::{self, Server, ServiceType};
 use crate::data::{keys, lock, prefs};
 use crate::i18n::{f, p, t};
-use crate::{fmt, ntfyctrl, rt};
+use crate::{fmt, intact, ntfyctrl, rt};
 
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
 pub enum Event {
@@ -111,36 +111,34 @@ struct Seen {
 const SEALED: &[u8] = b"ARRCTRL-REST1\n";
 static SEEN_LOCK: Mutex<()> = Mutex::new(());
 
-fn seen_path() -> std::path::PathBuf {
+pub fn seen_path() -> std::path::PathBuf {
     glib::user_data_dir().join("arrctrl").join("notify_seen.json")
 }
 
-/// Everything remembered; a file that can't be opened is dropped and every server starts fresh.
-fn load_seen() -> HashMap<String, Seen> {
-    let Ok(bytes) = std::fs::read(seen_path()) else { return HashMap::new() };
-    let plain = if let Some(rest) = bytes.strip_prefix(SEALED) { keys::get(keys::DATA, false).and_then(|k| keys::open(&k, rest)) } else { Some(bytes) };
-    match plain.and_then(|p| serde_json::from_slice(&p).ok()) {
-        Some(m) => m,
+/// Everything remembered. What can't be read is kept aside, and those servers start fresh. None: it can't be
+/// opened now (the keyring doesn't answer), so there is nothing to compare with.
+fn load_seen() -> Option<HashMap<String, Seen>> {
+    let p = seen_path();
+    let Some(bytes) = intact::bytes(&p).ok()? else { return Some(HashMap::new()) };
+    let Some(rest) = bytes.strip_prefix(SEALED) else { return Some(intact::parse(&p, &bytes).0) };
+    match keys::find(keys::DATA, false).ok()?.and_then(|k| keys::open(&k, rest)) {
+        Some(plain) => Some(intact::parse(&p, &plain).0),
         None => {
-            let _ = std::fs::remove_file(seen_path());
-            HashMap::new()
+            intact::damaged(&p);
+            Some(HashMap::new())
         }
     }
 }
 
+fn sealed(key: Option<[u8; 32]>, plain: &[u8]) -> Option<Vec<u8>> {
+    key.map(|k| [SEALED, &keys::seal(&k, plain)].concat())
+}
+
 fn save_seen(m: &HashMap<String, Seen>) {
     let Ok(plain) = serde_json::to_vec(m) else { return };
-    let bytes = match keys::get(keys::DATA, true) {
-        Some(k) => [SEALED, &keys::seal(&k, &plain)].concat(),
-        None => plain,
-    };
-    let p = seen_path();
-    if let Some(d) = p.parent() {
-        let _ = std::fs::create_dir_all(d);
-    }
-    let tmp = p.with_extension("tmp");
-    if std::fs::write(&tmp, bytes).is_ok() {
-        let _ = std::fs::rename(&tmp, &p);
+    // (Without a key nothing is written, and never unencrypted.)
+    if let Some(bytes) = sealed(keys::get(keys::DATA, true), &plain) {
+        let _ = intact::write(&seen_path(), &bytes);
     }
 }
 
@@ -164,15 +162,14 @@ fn state_path() -> std::path::PathBuf {
 }
 
 pub fn state() -> State {
-    std::fs::read(state_path()).ok().and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_default()
+    intact::load(&state_path())
 }
 
 fn set_state(f: impl FnOnce(&mut State)) {
     let mut s = state();
     f(&mut s);
     if let Ok(j) = serde_json::to_vec(&s) {
-        let _ = std::fs::create_dir_all(prefs::dir());
-        let _ = std::fs::write(state_path(), j);
+        let _ = intact::write(&state_path(), &j);
     }
 }
 
@@ -277,6 +274,8 @@ async fn check_server(s: Server, h: Option<health::ServerHealth>, before: Option
                     seen.incomplete = torrents.iter().filter(|x| x.progress < 1.0).map(|x| x.hash.clone()).collect();
                     seen.offline = false;
                 }
+                // (The saved login can't be read: that says nothing about the server.)
+                Err(e) if crate::api::not_asked(&e) => {}
                 Err(e) => {
                     if !seen.offline {
                         // A plain reason, never the raw error (it can contain the server's address).
@@ -308,7 +307,7 @@ async fn check(p: prefs::Prefs) -> Vec<Alert> {
     let healths = health::check_health(list.iter().filter(|s| s.kind != ServiceType::Qbittorrent).cloned().collect(), p.disk_warn_percent).await;
     let mut seen = {
         let _g = SEEN_LOCK.lock();
-        let mut m = load_seen();
+        let Some(mut m) = load_seen() else { return vec![] };
         m.retain(|k, _| ids.contains(k));
         m
     };
@@ -538,7 +537,7 @@ pub fn withdraw_all() {
 fn kick_ongoing() {
     let p = prefs::load();
     let Some(app) = APP.with(|a| a.borrow().clone()) else { return };
-    if !p.notify_enabled || !p.notify_ongoing || blocked() {
+    if !p.notify_enabled || !p.notify_ongoing {
         ntfyctrl::withdraw(&app, "ongoing");
         if let Some(id) = ONGOING.with(|o| o.borrow_mut().take()) {
             id.remove();
@@ -552,7 +551,8 @@ fn kick_ongoing() {
         let app = app.clone();
         let muted = prefs::load().notify_muted;
         rt::spawn_local(async move {
-            match rt::run(ongoing(muted)).await {
+            // (Off the main thread: blocked() may have to wait for the keyring.)
+            match rt::run(async move { if blocked() { None } else { ongoing(muted).await } }).await {
                 Some((title, lines)) => {
                     let mut n = ntfyctrl::Note::new(&title);
                     n.set_body(Some(&lines.iter().take(6).cloned().collect::<Vec<_>>().join("\n")));
@@ -760,5 +760,18 @@ pub fn start(app: &adw::Application) {
     if prefs::load().notify_enabled && !ntfyctrl::in_use() {
         // A first check soon after start (login), so nothing waits for the first interval.
         glib::timeout_add_seconds_local_once(20, || check_now(false));
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn without_a_key_nothing_goes_to_disk() {
+        assert!(sealed(None, b"names").is_none());
+        let b = sealed(Some([7; 32]), b"names").unwrap();
+        assert!(b.starts_with(SEALED) && !b.windows(5).any(|w| w == b"names"));
+        assert_eq!(keys::open(&[7; 32], &b[SEALED.len()..]).as_deref(), Some(&b"names"[..]));
     }
 }

@@ -193,6 +193,10 @@ impl Server {
     pub fn is_encrypted(&self) -> bool {
         self.url.to_lowercase().starts_with("https://")
     }
+    /// No key and no password: there is none, or it couldn't be read.
+    pub fn no_login(&self) -> bool {
+        self.api_key.is_empty() && self.password.is_empty()
+    }
     /// qBittorrent signs in with username and password unless an API key is set.
     pub fn uses_login(&self) -> bool {
         self.kind.auth() == AuthKind::Qbittorrent && self.api_key.trim().is_empty()
@@ -308,12 +312,15 @@ struct Stored {
     cert_sha256: String,
 }
 
-fn path() -> std::path::PathBuf {
+pub fn path() -> std::path::PathBuf {
     prefs::dir().join("servers.json")
 }
 
 fn read_raw() -> Vec<Stored> {
-    std::fs::read(path()).ok().and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_default()
+    let mut list: Vec<Stored> = crate::intact::load(&path());
+    // (Of a damaged row there may be too little left to be a server.)
+    list.retain(|s| !s.id.is_empty() && !s.url.is_empty());
+    list
 }
 
 /// Empty while the secret is sealed and the app is locked.
@@ -337,6 +344,53 @@ fn decode(list: &[Stored]) -> Vec<Server> {
             })
         })
         .collect()
+}
+
+/// A saved login is there, but the keyring didn't give the key to read it. (After an attempt to read it.)
+pub fn unread(id: &str) -> bool {
+    keys::credentials_missing() && has_login(id)
+}
+
+/// A server's saved login, as it reads now.
+#[derive(Clone)]
+pub enum Login {
+    /// None is saved.
+    None,
+    /// The keyring hasn't given the key to read it (yet).
+    Unread,
+    /// Sealed, and the app is locked.
+    Locked,
+    /// It can't be read any more: its key is gone from the keyring, or it was sealed with a lost lock.
+    Lost,
+    /// The server with it.
+    Is(Server),
+}
+
+/// Reads the login of the saved server `id` again (any thread; never waits for a keyring that didn't answer).
+pub fn login_of(id: &str) -> Login {
+    #[cfg(test)]
+    if let Some(l) = TEST_LOGINS.lock().unwrap().get(id) {
+        return l.clone();
+    }
+    if !has_login(id) {
+        return Login::None;
+    }
+    if keys::credentials_missing() {
+        return Login::Unread;
+    }
+    match current().into_iter().find(|s| s.id == id) {
+        Some(s) if !s.no_login() => Login::Is(s),
+        _ if lock::enabled() && !lock::is_open() => Login::Locked,
+        _ => Login::Lost,
+    }
+}
+
+/// What [login_of] says in a test.
+#[cfg(test)]
+pub static TEST_LOGINS: std::sync::LazyLock<std::sync::Mutex<std::collections::HashMap<String, Login>>> = std::sync::LazyLock::new(Default::default);
+
+fn has_login(id: &str) -> bool {
+    read_raw().iter().any(|s| s.id == id && !(s.api_key_enc.is_empty() && s.password_enc.is_empty()))
 }
 
 fn has_sealed(list: &[Stored]) -> bool {
@@ -368,6 +422,27 @@ fn encode(list: &[Server], seal: bool) -> anyhow::Result<Vec<Stored>> {
             })
         })
         .collect()
+}
+
+/// What couldn't be read in [raw] stays as it was in [stored]: a key or password that [open] can't open and
+/// wasn't given again, and a server of a kind this version doesn't know.
+fn keep_unreadable(raw: &[Stored], mut stored: Vec<Stored>, open: impl Fn(&str) -> String) -> Vec<Stored> {
+    for old in raw {
+        let unread = |old: &str, new: &str| new.is_empty() && !old.is_empty() && open(old).is_empty();
+        match stored.iter_mut().find(|s| s.id == old.id) {
+            Some(s) => {
+                if unread(&old.api_key_enc, &s.api_key_enc) {
+                    s.api_key_enc = old.api_key_enc.clone();
+                }
+                if unread(&old.password_enc, &s.password_enc) {
+                    s.password_enc = old.password_enc.clone();
+                }
+            }
+            None if ServiceType::of(&old.kind).is_none() && !old.kind.is_empty() => stored.push(old.clone()),
+            None => {}
+        }
+    }
+    stored
 }
 
 thread_local! {
@@ -453,19 +528,13 @@ fn edit_as(transform: impl FnOnce(Vec<Server>) -> Vec<Server>, seal: bool) -> an
     if keys::find(keys::CREDENTIALS, false).is_err() {
         anyhow::bail!("{}", t("Couldn't open the keyring to keep your API keys safe."));
     }
-    if !lock::is_open() && has_sealed(&raw) {
+    // (What a lost lock had sealed can't be opened any more: it stays as it is, and new logins can be saved.)
+    if lock::enabled() && !lock::is_open() && has_sealed(&raw) {
         return Err(Locked.into());
     }
     let next = transform(decode(&raw));
-    let stored = encode(&next, seal)?;
-    let p = path();
-    if let Some(d) = p.parent() {
-        std::fs::create_dir_all(d)?;
-    }
-    let tmp = p.with_extension("json.tmp");
-    std::fs::write(&tmp, serde_json::to_vec_pretty(&stored)?)?;
-    let _ = std::fs::set_permissions(&tmp, <std::fs::Permissions as std::os::unix::fs::PermissionsExt>::from_mode(0o600));
-    std::fs::rename(&tmp, &p)?;
+    let stored = keep_unreadable(&raw, encode(&next, seal)?, open_secret);
+    crate::intact::write(&path(), &serde_json::to_vec_pretty(&stored)?)?;
     crate::api::forget_clients();
     reload();
     Ok(())
@@ -484,8 +553,13 @@ pub fn save(server: Server) -> anyhow::Result<()> {
 
 pub fn remove(id: &str) -> anyhow::Result<()> {
     let id = id.to_string();
+    // (The last one takes what was kept of a damaged list along.)
+    if !read_raw().iter().any(|s| s.id != id) && !super::kept_copies::delete(&path()) {
+        return Err(std::io::Error::from(std::io::ErrorKind::PermissionDenied).into());
+    }
+    edit(|list| list.into_iter().filter(|s| s.id != id).collect())?;
     crate::data::recent_paths::prune_one(&id);
-    edit(|list| list.into_iter().filter(|s| s.id != id).collect())
+    Ok(())
 }
 
 /// Adds imported servers; one with the same service and address updates the saved one (keeping its
@@ -518,6 +592,21 @@ pub fn unseal_all() -> anyhow::Result<()> {
 
 #[cfg(test)]
 mod tests {
+    use super::{keep_unreadable, Stored};
+
+    #[test]
+    fn saving_keeps_what_cannot_be_read() {
+        let row = |id: &str, kind: &str, key: &str| Stored { id: id.into(), kind: kind.into(), api_key_enc: key.into(), ..Default::default() };
+        let raw = [row("a", "radarr", "broken"), row("b", "sonarr", "good"), row("c", "newkind", ""), row("d", "lidarr", "good")];
+        let open = |e: &str| if e == "good" { "key".to_string() } else { String::new() };
+        // "a" still can't be read, the key of "b" was taken out, "d" was removed.
+        let now = keep_unreadable(&raw, vec![row("a", "radarr", ""), row("b", "sonarr", "")], open);
+        let now: Vec<_> = now.iter().map(|s| (s.id.as_str(), s.api_key_enc.as_str())).collect();
+        assert_eq!(now, [("a", "broken"), ("b", ""), ("c", "")]);
+        // A new key takes the place of one that can't be read.
+        assert_eq!(keep_unreadable(&raw[..1], vec![row("a", "radarr", "new")], open)[0].api_key_enc, "new");
+    }
+
     use super::urls::{is_local_host, normalise};
 
     #[test]

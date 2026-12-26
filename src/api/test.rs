@@ -26,6 +26,8 @@ pub enum TestResult {
     Unreachable(String),
     HttpError(u16),
     Redirect,
+    /// Nothing was sent: the saved login can't be read now. In words.
+    NotAsked(String),
 }
 
 impl TestResult {
@@ -36,6 +38,9 @@ impl TestResult {
 
 /// What a failure means, in the connection test's terms.
 pub fn classify(e: &anyhow::Error) -> TestResult {
+    if super::not_asked(e) {
+        return TestResult::NotAsked(e.to_string());
+    }
     if let Some(a) = e.downcast_ref::<ApiError>() {
         return if a.status == 401 || a.status == 403 { TestResult::BadKey } else { TestResult::HttpError(a.status) };
     }
@@ -46,7 +51,7 @@ pub fn classify(e: &anyhow::Error) -> TestResult {
     let mut src: Option<&(dyn std::error::Error + 'static)> = Some(e.as_ref());
     let mut all = String::new();
     while let Some(s) = src {
-        if s.downcast_ref::<RedirectBlocked>().is_some() {
+        if s.downcast_ref::<RedirectBlocked>().is_some() || s.downcast_ref::<super::sent_on::SentOn>().is_some() {
             return TestResult::Redirect;
         }
         all.push_str(&s.to_string());
@@ -106,6 +111,7 @@ pub fn result_text(r: &TestResult, kind: ServiceType) -> String {
         TestResult::Unreachable(_) => t("Can't reach the server").into(),
         TestResult::HttpError(code) => f("The server answered with an error (HTTP {a0})", &[("a0", code)]),
         TestResult::Redirect => t("The server redirected to another address, so nothing was sent there.").into(),
+        TestResult::NotAsked(why) => why.clone(),
     }
 }
 
@@ -234,7 +240,12 @@ async fn qbittorrent(api: &Api, s: &Server) -> anyhow::Result<TestResult> {
 
 /// Runs the test on Tokio. `draft` for a server that isn't saved yet (a fresh session).
 pub async fn run(server: Server, draft: bool) -> TestResult {
-    let api = if draft { Api::draft(&server) } else { Api::new(&server) };
+    // (With the saved login as it reads now.)
+    let api = match if draft { Api::draft(&server) } else { Api::new(&server) }.live() {
+        Ok(a) => a,
+        Err(e) => return classify(&e),
+    };
+    let server = api.server().clone();
     let r = match server.kind {
         ServiceType::Radarr | ServiceType::Sonarr | ServiceType::Lidarr | ServiceType::Prowlarr => arr(&api, &server).await,
         ServiceType::Bazarr => bazarr(&api).await,

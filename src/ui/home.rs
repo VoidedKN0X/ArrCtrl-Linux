@@ -45,7 +45,7 @@ fn tab_bar(stack: &adw::ViewStack, tabs: &[(&'static str, &'static str, &'static
         let (st, n) = (stack.clone(), *name);
         b.connect_clicked(move |_| {
             if st.visible_child_name().as_deref() != Some(n) {
-                crate::ui::util::haptic("button-pressed");
+                crate::ui::util::haptic(crate::haptic::TOUCH);
             } else if let Some(page) = st.visible_child() {
                 // The tab you are on: back to the top of its list.
                 to_top(&page);
@@ -148,11 +148,14 @@ pub fn page(win: &Window) -> adw::NavigationPage {
         stack.set_visible_child_name(&t);
     }
     if let Ok(p) = crate::hook!("ARRCTRL_PAGE") {
-        let w = win.clone();
-        // "movie/3", "series/1", "artist/1": on the first server of that kind (test builds).
-        #[cfg(feature = "testhooks")]
-        let p = soak_target(&p);
-        gtk::glib::idle_add_local_once(move || crate::ui::open_target(&w, &p));
+        // (Several, with commas: one every 5 s.)
+        for (i, p) in p.split(',').enumerate() {
+            let (w, p) = (win.clone(), p.to_string());
+            // "movie/3", "series/1", "artist/1": on the first server of that kind (test builds).
+            #[cfg(feature = "testhooks")]
+            let p = soak_target(&p);
+            gtk::glib::timeout_add_local_once(std::time::Duration::from_millis(600 + 5000 * i as u64), move || crate::ui::open_target(&w, &p));
+        }
     }
     // ARRCTRL_TEST_SOAK=<secs> (testhooks builds): every few seconds the next tab or screen, for long runs.
     #[cfg(feature = "testhooks")]
@@ -206,6 +209,7 @@ fn soak_target(p: &str) -> String {
         Some("movie") => ServiceType::Radarr,
         Some("series") => ServiceType::Sonarr,
         Some("artist") => ServiceType::Lidarr,
+        Some("torrent") => ServiceType::Qbittorrent,
         _ => return p.to_string(),
     };
     let id = crate::data::servers::all().into_iter().find(|s| s.kind == kind).map(|s| s.id).unwrap_or_default();

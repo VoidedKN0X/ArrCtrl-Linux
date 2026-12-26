@@ -453,6 +453,7 @@ fn row(win: &Window, server: &Server, it: &Item, selected: bool, st: &Rc<RefCell
     let lp = gtk::GestureLongPress::new();
     let t1 = toggle.clone();
     lp.connect_pressed(move |g, _, _| {
+        crate::haptic::haptic(crate::app_id(), crate::haptic::FIRM);
         g.set_state(gtk::EventSequenceState::Claimed);
         t1();
     });

@@ -28,6 +28,7 @@ struct State {
     selected: RefCell<HashSet<String>>,
     body: gtk::Box,
     button: gtk::Button,
+    failed: std::cell::Cell<bool>,
 }
 
 fn mapped(f: &ImportFile, sonarr: bool) -> bool {
@@ -311,6 +312,7 @@ pub(super) fn open(win: &Window, server_id: &str, download_id: &str, title: &str
         selected: RefCell::default(),
         body,
         button: button.clone(),
+        failed: Default::default(),
     });
     let s2 = st.clone();
     button.connect_clicked(move |_| {
@@ -323,6 +325,19 @@ pub(super) fn open(win: &Window, server_id: &str, download_id: &str, title: &str
     });
     st.render();
     win.push(&page);
+    load(&st);
+    // (The saved login couldn't be read before, and now it can.)
+    let weak = Rc::downgrade(&st);
+    servers::watch(&page, move || {
+        if let Some(st) = weak.upgrade().filter(|s| s.failed.get()) {
+            st.render();
+            load(&st);
+        }
+    });
+}
+
+fn load(st: &Rc<State>) {
+    st.failed.set(false);
     let (api, id, s2) = (st.api.clone(), st.download_id.clone(), st.clone());
     rt::spawn_local(async move {
         match rt::run(async move { arr::import_files(&api, &id).await }).await {
@@ -333,6 +348,7 @@ pub(super) fn open(win: &Window, server_id: &str, download_id: &str, title: &str
                 s2.render();
             }
             Err(e) => {
+                s2.failed.set(true);
                 while let Some(c) = s2.body.first_child() {
                     s2.body.remove(&c);
                     crate::ui::release::removed(&c);

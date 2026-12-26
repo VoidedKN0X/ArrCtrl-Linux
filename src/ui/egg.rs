@@ -36,7 +36,7 @@ impl Rand {
 
 pub fn pirate() {
     let Some(win) = Window::current() else { return };
-    crate::ui::util::haptic("button-pressed");
+    crate::ui::util::haptic(crate::haptic::FIRM);
     let pal = crate::theme::palette();
     // The accent, the second hue, a warm yellow, white and a soft red, as on Android.
     let colors = [pal.primary, pal.tertiary, Rgb(1.0, 0.835, 0.31), Rgb(1.0, 1.0, 1.0), Rgb(1.0, 0.54, 0.5)];

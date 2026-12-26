@@ -5,6 +5,7 @@
 //! Credentials only go to the server's own address: a redirect that leaves the server (another host,
 //! another port, or from https down to plain http) is refused before anything is sent there.
 
+pub mod sent_on;
 pub mod dial;
 pub mod json;
 pub mod test;
@@ -74,6 +75,31 @@ impl std::fmt::Display for RedirectBlocked {
 }
 impl std::error::Error for RedirectBlocked {}
 
+/// The saved login couldn't be read: the keyring doesn't answer. Nothing was sent.
+#[derive(Debug)]
+pub struct NoKey;
+impl std::fmt::Display for NoKey {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(crate::i18n::t("This phone's keyring doesn't answer, so the saved sign-in can't be read now. Try again in a moment."))
+    }
+}
+impl std::error::Error for NoKey {}
+
+/// The saved login can't be read any more. Nothing was sent.
+#[derive(Debug)]
+pub struct LostLogin;
+impl std::fmt::Display for LostLogin {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(crate::i18n::t("The saved sign-in for this server can't be read any more. Enter it again."))
+    }
+}
+impl std::error::Error for LostLogin {}
+
+/// `e` means that nothing was sent, as the saved login can't be read (now): it says nothing about the server.
+pub fn not_asked(e: &anyhow::Error) -> bool {
+    e.downcast_ref::<NoKey>().is_some() || e.downcast_ref::<LostLogin>().is_some() || e.downcast_ref::<crate::data::servers::Locked>().is_some()
+}
+
 /// True when `url` is the server at `base`: same host and port, or an http → https upgrade on the
 /// same host. Never https → http.
 pub fn same_server(base: &url::Url, url: &url::Url) -> bool {
@@ -93,8 +119,12 @@ pub fn same_server(base: &url::Url, url: &url::Url) -> bool {
 
 struct Built {
     server: Server,
+    /// Not saved yet: what is typed goes out, also when that is no login.
+    draft: bool,
     normal: reqwest::Client,
     slow: reqwest::Client,
+    changes: reqwest::Client,
+    slow_changes: reqwest::Client,
     cookies: Arc<Mutex<HashMap<String, String>>>,
 }
 
@@ -120,7 +150,8 @@ pub fn forget_clients() {
     }
 }
 
-fn build_client(server: &Server, read_timeout: u64) -> reqwest::Client {
+/// `changes`: for everything that isn't a GET ([sent_on]).
+fn build_client(server: &Server, read_timeout: u64, changes: bool) -> reqwest::Client {
     let base = server.parsed_url();
     let pin = server.cert_sha256.clone();
     let policy = reqwest::redirect::Policy::custom(move |attempt| {
@@ -128,7 +159,10 @@ fn build_client(server: &Server, read_timeout: u64) -> reqwest::Client {
             return attempt.error(RedirectBlocked);
         }
         match &base {
-            Some(b) if same_server(b, attempt.url()) => attempt.follow(),
+            Some(b) if same_server(b, attempt.url()) => match sent_on::refuse(&attempt).filter(|_| changes) {
+                Some(e) => attempt.error(e),
+                None => attempt.follow(),
+            },
             _ => attempt.error(RedirectBlocked),
         }
     });
@@ -146,15 +180,19 @@ fn built(server: &Server, draft: bool) -> Arc<Built> {
     let make = || {
         Arc::new(Built {
             server: server.clone(),
-            normal: build_client(server, 30),
-            slow: build_client(server, 120),
+            draft,
+            normal: build_client(server, 30, false),
+            slow: build_client(server, 120, false),
+            changes: build_client(server, 30, true),
+            slow_changes: build_client(server, 120, true),
             cookies: Arc::new(Mutex::new(HashMap::new())),
         })
     };
     if draft {
         return make();
     }
-    let key = format!("{}|{}", server.id, server.url);
+    // (One without the login beside one with it, or each would end the other's session: [Api::live].)
+    let key = format!("{}|{}|{}", server.id, server.url, server.no_login());
     let mut guard = CLIENTS.lock().expect("clients");
     let map = guard.get_or_insert_with(HashMap::new);
     if let Some(b) = map.get(&key) {
@@ -198,6 +236,24 @@ impl Api {
         &self.b.server
     }
 
+    /// This one with the saved login as it reads now. One made while that couldn't be read (the keyring didn't answer,
+    /// or the app was locked) has none, and may be kept for as long as a page is open. An error when it still can't
+    /// be read: a request without it would only be refused, and count as a failed sign-in.
+    pub fn live(&self) -> Result<Api> {
+        use crate::data::servers::{Locked, Login, login_of};
+        let s = &self.b.server;
+        if !s.no_login() || s.id.is_empty() {
+            return Ok(self.clone());
+        }
+        match login_of(&s.id) {
+            Login::Unread => Err(NoKey.into()),
+            Login::Locked => Err(Locked.into()),
+            Login::Lost => Err(LostLogin.into()),
+            Login::Is(now) if !self.b.draft => Ok(Api::new(&now)),
+            Login::Is(_) | Login::None => Ok(self.clone()),
+        }
+    }
+
     /// The absolute URL of an API path ("/system/status"), or `path` itself when it's already a URL.
     pub fn url(&self, path: &str) -> String {
         if path.starts_with("http://") || path.starts_with("https://") { path.to_string() } else { self.b.server.api(path) }
@@ -206,21 +262,27 @@ impl Api {
     /// Sends a request and returns the raw response (any status). Adds the server's credentials and
     /// session cookies; keeps qBittorrent's cookies from the answer.
     pub async fn raw(&self, method: reqwest::Method, path: &str, body: Body, slow: bool) -> Result<reqwest::Response> {
-        let s = &self.b.server;
-        let url = self.url(path);
+        let me = &self.live()?;
+        let s = &me.b.server;
+        let url = me.url(path);
         let parsed = url::Url::parse(&url)?;
         if let Some(base) = s.parsed_url() {
             if !same_server(&base, &parsed) {
                 return Err(RedirectBlocked.into());
             }
         }
-        let client = if slow { &self.b.slow } else { &self.b.normal };
+        let client = match (method == reqwest::Method::GET, slow) {
+            (true, false) => &me.b.normal,
+            (true, true) => &me.b.slow,
+            (false, false) => &me.b.changes,
+            (false, true) => &me.b.slow_changes,
+        };
         let mut req = client.request(method.clone(), parsed).header("Accept", "application/json");
         if !s.api_key.trim().is_empty() {
             req = req.header(s.kind.auth_header(), s.kind.auth_value(s.api_key.trim()));
         }
         if s.kind.auth() == AuthKind::Qbittorrent {
-            let cookie = self.b.cookies.lock().map(|c| c.iter().map(|(k, v)| format!("{k}={v}")).collect::<Vec<_>>().join("; ")).unwrap_or_default();
+            let cookie = me.b.cookies.lock().map(|c| c.iter().map(|(k, v)| format!("{k}={v}")).collect::<Vec<_>>().join("; ")).unwrap_or_default();
             if !cookie.is_empty() {
                 req = req.header("Cookie", cookie);
             }
@@ -246,7 +308,7 @@ impl Api {
         }
         let r = r?;
         if s.kind == ServiceType::Qbittorrent {
-            if let Ok(mut jar) = self.b.cookies.lock() {
+            if let Ok(mut jar) = me.b.cookies.lock() {
                 for v in r.headers().get_all("set-cookie") {
                     if let Ok(v) = v.to_str() {
                         if let Some((k, rest)) = v.split(';').next().unwrap_or("").split_once('=') {
@@ -382,5 +444,122 @@ mod parse_tests {
         for bad in ["{not json", "[{\"title\": \"x", "<html><body>Sign in</body></html>"] {
             assert!(Api::parse(bad).unwrap_err().downcast_ref::<UnexpectedAnswer>().is_some(), "{bad}");
         }
+    }
+}
+
+#[cfg(test)]
+mod redirect_tests {
+    use super::*;
+
+    async fn send(base: &str, m: reqwest::Method) -> std::result::Result<(), String> {
+        let s = Server { url: base.to_string(), ..Server::new(ServiceType::Radarr) };
+        Api::draft(&s).checked(m, "/old", Body::None, false).await.map(|_| ()).map_err(|e| crate::ui::util::humanize(&e))
+    }
+
+    #[tokio::test]
+    async fn a_change_that_would_go_on_as_a_get_isnt_done() {
+        use reqwest::Method;
+        for status in [301, 302, 303] {
+            for m in [Method::DELETE, Method::POST, Method::PUT, Method::PATCH] {
+                let (base, seen) = sent_on::server(status, "/new", "{}");
+                let e = send(&base, m.clone()).await.unwrap_err();
+                assert!(e.contains("(127.0.0.1), so it wasn't carried out"), "{status} {m}: {e}");
+                // Sent once, and nothing went on.
+                let seen = seen.lock().unwrap();
+                assert!(seen.len() == 1 && seen[0].ends_with("/old"), "{seen:?}");
+            }
+        }
+        // With 307 and 308 the change itself goes on, and what is only read may always go on.
+        for (status, m) in [(307, Method::DELETE), (308, Method::POST), (302, Method::GET)] {
+            let (base, seen) = sent_on::server(status, "/new", "{}");
+            send(&base, m.clone()).await.unwrap();
+            let seen = seen.lock().unwrap();
+            assert!(seen.len() == 2 && seen[1] == format!("{m} /new"), "{seen:?}");
+        }
+        // To another server never, whatever the status.
+        for status in [301, 302, 303, 307, 308] {
+            let (other, there) = sent_on::server(200, "", "{}");
+            let (base, seen) = sent_on::server(status, &format!("{other}/new"), "{}");
+            assert!(send(&base, Method::POST).await.is_err());
+            assert!(seen.lock().unwrap().len() == 1 && there.lock().unwrap().is_empty());
+        }
+    }
+}
+
+#[cfg(test)]
+mod login_tests {
+    use super::*;
+    use crate::data::servers::{Login, TEST_LOGINS};
+
+    /// A server on this computer that says yes, and the requests it got, whole and in lower case.
+    fn server() -> (String, Arc<Mutex<Vec<String>>>) {
+        use std::io::{Read, Write};
+        let l = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let (at, seen) = (l.local_addr().unwrap(), Arc::new(Mutex::new(vec![])));
+        let log = seen.clone();
+        std::thread::spawn(move || {
+            for mut c in l.incoming().flatten() {
+                let (mut all, mut b) = (String::new(), [0u8; 4096]);
+                let _ = c.set_read_timeout(Some(Duration::from_millis(200)));
+                while let Ok(n @ 1..) = c.read(&mut b) {
+                    all.push_str(&String::from_utf8_lossy(&b[..n]).to_lowercase());
+                }
+                // qBittorrent: nothing without a session.
+                let head = if all.starts_with("get") && !all.contains("cookie: sid=1") && !all.contains("x-api-key") { "403 Forbidden" } else { "200 OK\r\nSet-Cookie: SID=1" };
+                log.lock().unwrap().push(all);
+                let _ = write!(c, "HTTP/1.1 {head}\r\nContent-Length: 2\r\nConnection: close\r\n\r\n[]");
+            }
+        });
+        (format!("http://{at}"), seen)
+    }
+
+    fn say(id: &str, l: Login) {
+        TEST_LOGINS.lock().unwrap().insert(id.into(), l);
+    }
+
+    #[tokio::test]
+    async fn one_made_without_the_login_never_asks_without_it() {
+        let (url, seen) = server();
+        let empty = Server { url, ..Server::new(ServiceType::Radarr) };
+        let api = Api::new(&empty);
+        for (l, why) in [(Login::Unread, "keyring"), (Login::Locked, "locked"), (Login::Lost, "any more")] {
+            say(&empty.id, l);
+            let e = api.get("/movie").await.unwrap_err();
+            assert!(not_asked(&e) && e.to_string().contains(why), "{e}");
+        }
+        assert!(seen.lock().unwrap().is_empty());
+        // The key arrives: the same one asks with the login.
+        say(&empty.id, Login::Is(Server { api_key: "k1".into(), ..empty.clone() }));
+        api.get("/movie").await.unwrap();
+        assert!(seen.lock().unwrap().len() == 1 && seen.lock().unwrap()[0].contains("x-api-key: k1"));
+        // A server that never had one is asked as it is, and so is a draft whose field was emptied.
+        say(&empty.id, Login::None);
+        let _ = api.get("/movie").await;
+        say(&empty.id, Login::Is(Server { api_key: "k1".into(), ..empty.clone() }));
+        let _ = Api::draft(&empty).get("/movie").await;
+        assert!(seen.lock().unwrap().len() == 3 && !seen.lock().unwrap()[2].contains("x-api-key"));
+        // But not a draft of a login that can't be read.
+        say(&empty.id, Login::Unread);
+        assert!(not_asked(&Api::draft(&empty).get("/movie").await.unwrap_err()));
+        assert_eq!(seen.lock().unwrap().len(), 3);
+    }
+
+    #[tokio::test]
+    async fn qbittorrent_signs_in_with_the_password_that_came_later() {
+        let (url, seen) = server();
+        let empty = Server { url, username: "me".into(), ..Server::new(ServiceType::Qbittorrent) };
+        let api = Api::new(&empty);
+        say(&empty.id, Login::Unread);
+        assert!(not_asked(&qbit::categories(&api).await.unwrap_err()));
+        assert_eq!(test::run(empty.clone(), false).await, test::TestResult::NotAsked(NoKey.to_string()));
+        assert!(seen.lock().unwrap().is_empty());
+        say(&empty.id, Login::Is(Server { password: "p1".into(), ..empty.clone() }));
+        let _ = qbit::categories(&api).await;
+        let _ = qbit::categories(&api).await;
+        let seen = seen.lock().unwrap();
+        let posts: Vec<_> = seen.iter().filter(|r| r.starts_with("post")).collect();
+        // One sign-in, with the password, and its session is kept.
+        assert!(posts.len() == 1 && posts[0].contains("username=me&password=p1"), "{posts:?}");
+        assert!(seen.last().unwrap().contains("cookie: sid=1"));
     }
 }

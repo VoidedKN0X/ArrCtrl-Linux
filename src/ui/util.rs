@@ -11,11 +11,21 @@ pub fn humanize(err: &anyhow::Error) -> String {
     if err.downcast_ref::<Locked>().is_some() {
         return t("ArrCtrl is locked. Unlock it and try again.").into();
     }
+    // (Of the app's own files; one of the network comes inside another error.)
+    if err.downcast_ref::<std::io::Error>().is_some() {
+        return t("This couldn't be saved. Is this phone's storage full?").into();
+    }
+    if crate::api::not_asked(err) {
+        return err.to_string();
+    }
     if let Some(a) = err.downcast_ref::<ApiError>() {
         if a.status == 401 || a.status == 403 {
             return t("The API key was refused").into();
         }
         return result_text(&TestResult::HttpError(a.status), ServiceType::Radarr);
+    }
+    if let Some(said) = err.chain().find_map(crate::api::sent_on::message) {
+        return said;
     }
     if let Some(m) = err.downcast_ref::<Message>() {
         return m.0.clone();
@@ -49,28 +59,8 @@ pub fn fail<T>(text: impl Into<String>) -> anyhow::Result<T> {
     Err(Message(text.into()).into())
 }
 
-thread_local! {
-    static FEEDBACK: std::cell::RefCell<Option<gtk::gio::DBusProxy>> = const { std::cell::RefCell::new(None) };
-}
-
 /// A short vibration through feedbackd, as Android's haptic feedback ("button-pressed" for a tick
 /// or a switch turned on, "button-released" for one turned off). Does nothing without feedbackd.
 pub fn haptic(event: &'static str) {
-    use gtk::prelude::*;
-    use gtk::{gio, glib};
-    let send = move |p: &gio::DBusProxy| {
-        let hints = glib::VariantDict::new(None).end();
-        p.call("TriggerFeedback", Some(&(crate::app_id(), event, hints, -1i32).to_variant()), gio::DBusCallFlags::NONE, 1000, gio::Cancellable::NONE, |_| {});
-    };
-    match FEEDBACK.with(|f| f.borrow().clone()) {
-        Some(p) => send(&p),
-        None => {
-            gio::DBusProxy::for_bus(gio::BusType::Session, gio::DBusProxyFlags::DO_NOT_LOAD_PROPERTIES | gio::DBusProxyFlags::DO_NOT_CONNECT_SIGNALS, None, "org.sigxcpu.Feedback", "/org/sigxcpu/Feedback", "org.sigxcpu.Feedback", gio::Cancellable::NONE, move |r| {
-                if let Ok(p) = r {
-                    send(&p);
-                    FEEDBACK.with(|f| f.replace(Some(p)));
-                }
-            });
-        }
-    }
+    crate::haptic::haptic(crate::app_id(), event);
 }

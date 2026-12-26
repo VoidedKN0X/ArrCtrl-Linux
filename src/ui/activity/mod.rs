@@ -518,7 +518,7 @@ fn build(win: &Window, header: &adw::HeaderBar, holder: &gtk::Box) -> Option<Rc<
         let e = w::empty_with_button(
             "folder-download-symbolic",
             t("No downloads to show"),
-            Some(t("Add Radarr, Sonarr, Lidarr or qBittorrent to see your queue and torrents here.")),
+            Some(crate::ui::you::no_servers().unwrap_or(t("Add Radarr, Sonarr, Lidarr or qBittorrent to see your queue and torrents here."))),
             t("Add a server"),
             move || crate::ui::you::open(&wn),
         );
@@ -715,6 +715,7 @@ pub(crate) fn on_long_press(widget: &impl IsA<gtk::Widget>, f: impl Fn() + 'stat
     let lp = gtk::GestureLongPress::new();
     let f2 = f.clone();
     lp.connect_pressed(move |g, _, _| {
+        crate::haptic::haptic(crate::app_id(), crate::haptic::FIRM);
         g.set_state(gtk::EventSequenceState::Claimed);
         f2();
     });

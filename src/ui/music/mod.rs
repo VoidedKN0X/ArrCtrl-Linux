@@ -292,7 +292,7 @@ pub fn open_music(win: &Window) {
                 body.append(&w::empty_with_button(
                     "folder-music-symbolic",
                     t("No Lidarr server yet"),
-                    Some(t("Add your Lidarr server to see your artists and albums here.")),
+                    Some(crate::ui::you::no_servers().unwrap_or(t("Add your Lidarr server to see your artists and albums here."))),
                     &f("Add {a0}", &[("a0", &"Lidarr")]),
                     move || crate::ui::server_edit::open_new(&win2, ServiceType::Lidarr, Default::default()),
                 ));

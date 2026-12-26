@@ -398,6 +398,7 @@ fn factory(state: &Rc<State>, grid: bool) -> gtk::SignalListItemFactory {
         let long = gtk::GestureLongPress::new();
         let (st, r2) = (st.clone(), root.clone());
         long.connect_pressed(move |_, _, _| {
+            crate::haptic::haptic(crate::app_id(), crate::haptic::FIRM);
             if let (Some(st), Ok(id)) = (st.upgrade(), r2.widget_name().parse::<i64>()) {
                 st.toggle(id);
             }
@@ -787,7 +788,7 @@ pub fn tab(win: &Window, header: &adw::HeaderBar) -> gtk::Widget {
                 let e = w::empty_with_button(
                     "tv-symbolic",
                     t("No Sonarr server yet"),
-                    Some(t("Add your Sonarr server to see your series here.")),
+                    Some(crate::ui::you::no_servers().unwrap_or(t("Add your Sonarr server to see your series here."))),
                     &f("Add {a0}", &[("a0", &"Sonarr")]),
                     move || crate::ui::server_edit::open_new(&w2, ServiceType::Sonarr, Default::default()),
                 );

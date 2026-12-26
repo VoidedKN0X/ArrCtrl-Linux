@@ -14,6 +14,7 @@ use base64::Engine;
 use rand::RngCore;
 use serde::{Deserialize, Serialize};
 
+use crate::ui::backup_whole;
 use crate::data::{prefs, servers::{self, ServiceType, urls}};
 use crate::i18n::{f, p, t};
 use crate::rt;
@@ -144,8 +145,9 @@ fn export() -> String {
                 name: s.name.clone(),
                 url: s.url.clone(),
                 username: s.username.clone(),
-                had_key: !s.api_key.is_empty(),
-                had_password: !s.password.is_empty(),
+                // (There, but the keyring doesn't give it now: it still counts.)
+                had_key: !s.api_key.is_empty() || (!s.uses_login() && servers::unread(&s.id)),
+                had_password: !s.password.is_empty() || (s.uses_login() && servers::unread(&s.id)),
                 had_certificate: !s.cert_sha256.is_empty(),
             })
             .collect(),
@@ -278,6 +280,16 @@ fn password_dialog(win: &Window, title: &str, body: &str, confirm: &str, repeat:
     d.present(Some(win.widget()));
 }
 
+/// What the file is made of, each with what is said when some of it couldn't be read.
+fn made_of() -> [(std::path::PathBuf, &'static str); 2] {
+    [(crate::data::prefs::path(), t("Settings: some are back to what they were at the start. Check them.")), (crate::data::servers::path(), t("Servers: some may be missing. Add them again."))]
+}
+
+/// False, with the reason shown, while something of it can't be opened.
+fn can(win: &Window, title: &str) -> bool {
+    backup_whole::can(win.widget(), title, &made_of(), false)
+}
+
 /// The Backup group in Settings, and the list of servers from a restored backup.
 pub fn group(win: &Window) -> gtk::Box {
     let root = gtk::Box::new(gtk::Orientation::Vertical, 0);
@@ -314,6 +326,9 @@ pub fn group(win: &Window) -> gtk::Box {
     }
     let w = win.clone();
     g.add(&widgets::nav_row(t("Back up configuration"), Some(t("Save an encrypted file, for example in Downloads or a cloud folder")), Some("document-save-symbolic"), move || {
+        if !can(&w, t("No file was written")) {
+            return;
+        }
         let w2 = w.clone();
         password_dialog(&w, t("Choose a backup password"), &f("The backup is encrypted with this password. At least {a0} characters. It isn't stored anywhere: without it the backup can't be opened, not by you either.", &[("a0", &MIN_PASSWORD)]), t("Choose where to save"), true, move |password, _| {
             let date = gtk::glib::DateTime::now_local().ok().and_then(|d| d.format("%Y-%m-%d").ok()).map(|s| s.to_string()).unwrap_or_default();
@@ -324,10 +339,16 @@ pub fn group(win: &Window) -> gtk::Box {
                 let Ok(file) = r else { return };
                 let Some(path) = file.path() else { return };
                 let plain = export();
+                if !can(&w3, t("No file was written")) {
+                    return;
+                }
                 let (w4, password) = (w3.clone(), password.clone());
                 rt::spawn_local(async move {
                     // Stretching the password takes a moment: off the main thread.
-                    let ok = rt::run(async move { tokio::task::spawn_blocking(move || std::fs::write(&path, seal(plain.as_bytes(), &password)).is_ok()).await.unwrap_or(false) }).await;
+                    let ok = rt::run(async move { tokio::task::spawn_blocking(move || crate::data::save_as::write(&path, seal(plain.as_bytes(), &password).as_bytes()).is_ok()).await.unwrap_or(false) }).await;
+                    if ok && backup_whole::said_missing(w4.widget(), &made_of()) {
+                        return;
+                    }
                     w4.toast(if ok { t("Backup saved") } else { t("Couldn't save the backup") });
                 });
             });
@@ -335,6 +356,9 @@ pub fn group(win: &Window) -> gtk::Box {
     }));
     let (w, fo) = (win.clone(), fill_offers.clone());
     g.add(&widgets::nav_row(t("Restore from a backup"), Some(t("Open a backup file made before, on this or another phone")), Some("document-open-symbolic"), move || {
+        if !can(&w, t("Nothing was restored")) {
+            return;
+        }
         let fd = gtk::FileDialog::builder().title(t("Restore from a backup")).build();
         crate::ui::lock::expect_return();
         let (w2, fo) = (w.clone(), fo.clone());

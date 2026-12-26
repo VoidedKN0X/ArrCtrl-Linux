@@ -239,11 +239,16 @@ fn form(win: &Window, existing: Server, editing: bool) {
     }
     do_refresh();
 
+    // The saved password still can't be read, and none was typed: nothing is asked or saved without it.
+    let waiting = Rc::new(std::cell::Cell::new(false));
     // The server as typed, or None (with the reason shown) when something required is missing.
     let draft: Rc<dyn Fn(bool) -> Option<Server>> = {
         let (st, name, address, api_key, username, password, win) = (st.clone(), name.clone(), address.clone(), api_key.clone(), username.clone(), password.clone(), win.clone());
         let id = existing.id.clone();
+        // The page was opened while the keyring didn't answer: its empty password isn't the saved one.
+        let (unread, waiting) = (editing && servers::unread(&id), waiting.clone());
         Rc::new(move |show_errors: bool| {
+            waiting.set(false);
             let s = st.borrow();
             let Some(u) = urls::normalise(&address.text()) else {
                 if show_errors {
@@ -272,7 +277,17 @@ fn form(win: &Window, existing: Server, editing: bool) {
                 url: u.clone(),
                 api_key: if s.uses_key { key } else { String::new() },
                 username: if s.uses_key { String::new() } else { user },
-                password: if s.uses_key { String::new() } else { password.text().to_string() },
+                password: match password.text().to_string() {
+                    _ if s.uses_key => String::new(),
+                    p if p.is_empty() && unread => match servers::login_of(&id) {
+                        servers::Login::Is(o) => o.password,
+                        l => {
+                            waiting.set(matches!(l, servers::Login::Unread | servers::Login::Locked));
+                            p
+                        }
+                    },
+                    p => p,
+                },
                 cert_sha256: if u.to_lowercase().starts_with("https://") && origin_key(&u) == s.cert_for { s.cert.clone() } else { String::new() },
             })
         })
@@ -280,9 +295,13 @@ fn form(win: &Window, existing: Server, editing: bool) {
 
     type Then = Option<Box<dyn FnOnce(TestResult)>>;
     let run_test: Rc<dyn Fn(Then)> = {
-        let (st, r, draft, cert_err) = (st.clone(), do_refresh.clone(), draft.clone(), cert_err.clone());
+        let (st, r, draft, cert_err, waiting) = (st.clone(), do_refresh.clone(), draft.clone(), cert_err.clone(), waiting.clone());
         Rc::new(move |then: Then| {
             let Some(d) = draft(true) else { return };
+            if waiting.get() {
+                st.borrow_mut().result = Some(TestResult::NotAsked(crate::api::NoKey.to_string()));
+                return r();
+            }
             cert_err.set_visible(false);
             st.borrow_mut().testing = true;
             st.borrow_mut().result = None;
@@ -304,6 +323,9 @@ fn form(win: &Window, existing: Server, editing: bool) {
         let (draft, win) = (draft.clone(), win.clone());
         Rc::new(move || {
             let Some(d) = draft(true) else { return };
+            if waiting.get() {
+                return win.toast(&crate::api::NoKey.to_string());
+            }
             match servers::save(d.clone()) {
                 Ok(()) => {
                     crate::ui::status::check(&d);
