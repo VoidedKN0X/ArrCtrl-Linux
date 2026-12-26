@@ -4,6 +4,10 @@ What changed in each release of ArrCtrl for Linux, newest first. Every release o
 
 This file follows the release list in the app's AppStream metadata (`data/com.vknxworks.ArrCtrl.metainfo.xml`), which is what GNOME Software shows.
 
+## v1.0.21 (2026-12-26)
+
+With the app lock on, or while the phone's keyring doesn't answer, ArrCtrl no longer asks your servers without the login, which qBittorrent could count as failed sign-ins; it says why instead, and goes on by itself when the keyring answers. A login that can't be read any more is named as such. A damaged settings or server file is kept aside and reported, and the app lock stays on when its file is damaged. Nothing is saved unencrypted without the keyring. A change that the server sends on to another address is no longer taken for done. Saving a backup no longer cuts an older file short when the phone is full. The PIN keys stay in place when the text above them changes. **New:** short vibrations in the same places as on Android; they follow the phone's feedback setting. Checked on a Fairphone 6 with a test server. Not tried: real servers, the live updates of Radarr, Sonarr and Lidarr, push notifications, scanning a QR code and the fingerprint; the vibrations were seen as requests to the phone, not felt.
+
 ## v1.0.20 (2026-12-24)
 
 If your phone's keyring doesn't answer, ArrCtrl says so and no longer calls your PIN wrong, also when you turn off the app lock. After wrong PINs, a wait that is over no longer starts again when you open ArrCtrl again. Buttons such as Add torrent no longer show a broken picture, and Source code and Report a bug now open this app's own page.
