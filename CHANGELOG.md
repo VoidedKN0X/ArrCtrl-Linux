@@ -4,6 +4,10 @@ What changed in each release of ArrCtrl for Linux, newest first. Every release o
 
 This file follows the release list in the app's AppStream metadata (`data/com.vknxworks.ArrCtrl.metainfo.xml`), which is what GNOME Software shows.
 
+## v1.0.24 (2026-12-27)
+
+Leaving Settings while ArrCtrl asked for your finger could still turn fingerprint unlock on. The question now ends when you leave the page. (Seen on a Fairphone 6 with a stand-in fingerprint reader; not tried with a real finger.)
+
 ## v1.0.23 (2026-12-27)
 
 When the app lock comes on while your PIN is being checked or while "Turn off app lock" is still at work, the lock now stays on and the PIN is asked again; before, the lock could go off anyway (found by reading the code). Unlocking with your fingerprint: the app asks for your finger on every lock while it is in front, stops asking when you leave it, and tries once more when another program has the reader. Before, the reader could stay busy after you left, so that nothing else could use it. A setting you change now counts everywhere in the app at once. A picture that was only half saved, for example because the phone's storage was full, is no longer shown like that for days. A key or password that a server refused is no longer sent again by itself, also not by the checks in the background; "Retry", a refresh or opening the app sends it once more. You get one notification about it when notifications are on. On a torrent's page, a button that you press while the page refreshes still works. When the app locks while you are changing your PIN and a finger opens it again, the current PIN is asked first once more; before, a new PIN could be set without it. The delete key of the PIN page has a name for screen readers. Short messages at the bottom are no longer broken inside a word, and long ones stay inside their frame. Dates are in your phone's language. With very large text, pages are no longer wider than the screen: long words, buttons and rows go on a second line. Checked with a stand-in server on a Fairphone 6 and on a PC with the phone's system; the fingerprint only with a stand-in reader, not with a real finger.
