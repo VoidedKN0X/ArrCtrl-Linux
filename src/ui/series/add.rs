@@ -142,7 +142,7 @@ struct Choices {
 
 /// The add sheet (AddSeriesSheet).
 fn add_sheet(win: &Window, server: &Server, s: LookupSeries) {
-    let dialog = adw::Dialog::builder().title(t("Add series")).content_width(460).build();
+    let dialog = adw::Dialog::builder().title(t("Add series")).build();
     let col = gtk::Box::new(gtk::Orientation::Vertical, 8);
     col.set_margin_bottom(16);
     let head = w::text(&title_year(&s.title, s.year), &["title-2"]);
@@ -156,6 +156,9 @@ fn add_sheet(win: &Window, server: &Server, s: LookupSeries) {
     tv.add_top_bar(&adw::HeaderBar::new());
     tv.set_content(Some(&gtk::ScrolledWindow::builder().child(&col).propagate_natural_height(true).max_content_height(680).hscrollbar_policy(gtk::PolicyType::Never).build()));
     dialog.set_child(Some(&tv));
+    // (Its rows come later, so it follows their height.)
+    crate::ui::sheet::follow(&dialog, 460);
+    crate::ui::says::says(&dialog);
     dialog.present(Some(win.widget()));
 
     let api = Api::new(server);

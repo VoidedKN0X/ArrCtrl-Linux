@@ -91,7 +91,7 @@ pub fn load(pic: &gtk::Picture, server: &Server, path: &str) {
                 Some(b)
             })
             .await;
-            let Some(bytes) = bytes else { return };
+            let Some(bytes) = bytes.filter(|b| crate::picsize::opens(b, crate::picsize::SENT)) else { return };
             let Ok(tex) = gdk::Texture::from_bytes(&glib::Bytes::from_owned(bytes)) else { return };
             remember(&url, &tex);
             if let Some(p) = weak.upgrade() {

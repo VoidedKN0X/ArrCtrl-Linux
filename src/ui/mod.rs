@@ -129,5 +129,6 @@ pub fn open_target(win: &Window, target: &str) {
     }
 }
 pub mod release;
+pub mod says;
 #[cfg(feature = "testhooks")]
 pub mod soak;

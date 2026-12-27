@@ -14,6 +14,7 @@
 "IRC": "IRC",
 "Less than {a0}% free": "Minder dan {a0}% vrij",
 "No QR code found in that picture": "Geen QR-code gevonden in die foto",
+"Can't read that picture": "Die foto kan niet gelezen worden",
 "Notifications are on, so background checks can still sign in while ArrCtrl is locked: your API keys and passwords are then only encrypted with the keyring, as without the app lock. Turn off notifications to keep them sealed with your PIN too. ArrCtrl has no analytics or tracking.": "Meldingen staan aan, dus controles op de achtergrond kunnen nog aanmelden terwijl ArrCtrl vergrendeld is: je API-sleutels en wachtwoorden zijn dan alleen versleuteld met de sleutelbos, zoals zonder app-vergrendeling. Zet meldingen uit om ze ook met je pincode te verzegelen. ArrCtrl heeft geen analytics of tracking.",
 "OK": "OK",
 "RT {a0}%": "RT {a0}%",

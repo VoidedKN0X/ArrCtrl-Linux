@@ -317,5 +317,6 @@ fn album_sheet(win: &Window, api: &Api, al: &Album, reload: &Rc<dyn Fn()>) {
     tv.add_top_bar(&adw::HeaderBar::new());
     tv.set_content(Some(&gtk::ScrolledWindow::builder().hscrollbar_policy(gtk::PolicyType::Never).propagate_natural_height(true).child(&body).build()));
     d.set_child(Some(&tv));
+    crate::ui::says::says(&d);
     d.present(Some(win.widget()));
 }

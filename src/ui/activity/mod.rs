@@ -474,6 +474,7 @@ pub(crate) fn sheet(win: &Window, title: &str, body: &impl IsA<gtk::Widget>) -> 
     tv.set_content(Some(&sc));
     d.set_child(Some(&tv));
     crate::ui::sheet::follow(&d, 440);
+    crate::ui::says::says(&d);
     d.present(Some(win.widget()));
     d
 }

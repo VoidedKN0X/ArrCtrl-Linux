@@ -258,6 +258,7 @@ pub fn sheet(win: &Window, title: &str, content: &impl IsA<gtk::Widget>) -> adw:
     tv.set_content(Some(&sc));
     d.set_child(Some(&tv));
     crate::ui::sheet::follow(&d, 420);
+    crate::ui::says::says(&d);
     d.present(Some(win.widget()));
     d
 }

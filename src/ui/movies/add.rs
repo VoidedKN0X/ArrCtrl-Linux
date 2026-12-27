@@ -135,7 +135,7 @@ struct Choice {
 
 /// The add sheet (AddMovieSheet).
 fn add_sheet(win: &Window, server: &Server, m: &LookupMovie) {
-    let d = adw::Dialog::builder().title(t("Add movie")).content_width(440).build();
+    let d = adw::Dialog::builder().title(t("Add movie")).build();
     let body = gtk::Box::new(gtk::Orientation::Vertical, 8);
     body.set_margin_bottom(18);
     let head = w::text(&title_year(&m.title, m.year), &["title-3"]);
@@ -150,6 +150,9 @@ fn add_sheet(win: &Window, server: &Server, m: &LookupMovie) {
     tv.add_top_bar(&adw::HeaderBar::new());
     tv.set_content(Some(&sc));
     d.set_child(Some(&tv));
+    // (Its rows come later, so it follows their height.)
+    crate::ui::sheet::follow(&d, 440);
+    crate::ui::says::says(&d);
     d.present(Some(win.widget()));
 
     let st = Rc::new(Choice {

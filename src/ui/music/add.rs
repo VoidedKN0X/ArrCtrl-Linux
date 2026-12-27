@@ -122,7 +122,7 @@ struct Choices {
 }
 
 fn add_sheet(win: &Window, api: &Api, a: &LookupArtist) {
-    let d = adw::Dialog::builder().title(&a.name).content_width(440).build();
+    let d = adw::Dialog::builder().title(&a.name).build();
     let body = gtk::Box::new(gtk::Orientation::Vertical, 8);
     body.set_margin_bottom(18);
     body.append(&w::loading());
@@ -130,6 +130,9 @@ fn add_sheet(win: &Window, api: &Api, a: &LookupArtist) {
     tv.add_top_bar(&adw::HeaderBar::new());
     tv.set_content(Some(&gtk::ScrolledWindow::builder().hscrollbar_policy(gtk::PolicyType::Never).propagate_natural_height(true).max_content_height(640).child(&body).build()));
     d.set_child(Some(&tv));
+    // (Its rows come later, so it follows their height.)
+    crate::ui::sheet::follow(&d, 440);
+    crate::ui::says::says(&d);
     d.present(Some(win.widget()));
     let (win, api, a, d) = (win.clone(), api.clone(), a.clone(), d.clone());
     let api2 = api.clone();

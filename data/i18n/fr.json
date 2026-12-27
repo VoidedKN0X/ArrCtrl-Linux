@@ -431,6 +431,7 @@
 "No IRC networks set up": "Aucun réseau IRC configuré",
 "No Lidarr server yet": "Pas encore de serveur Lidarr",
 "No QR code found in that picture": "Aucun code QR trouvé sur cette photo",
+"Can't read that picture": "Impossible de lire cette photo",
 "No Radarr server yet": "Pas encore de serveur Radarr",
 "No Radarr, Sonarr or Lidarr server yet": "Pas encore de serveur Radarr, Sonarr ou Lidarr",
 "No Sonarr server yet": "Pas encore de serveur Sonarr",

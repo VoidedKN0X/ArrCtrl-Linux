@@ -379,5 +379,6 @@ fn episode_sheet(win: &Window, server: &Server, series: Option<Series>, e: Episo
     tv.add_top_bar(&adw::HeaderBar::new());
     tv.set_content(Some(&gtk::ScrolledWindow::builder().child(&col).propagate_natural_height(true).max_content_height(640).hscrollbar_policy(gtk::PolicyType::Never).build()));
     dialog.set_child(Some(&tv));
+    crate::ui::says::says(&dialog);
     dialog.present(Some(win.widget()));
 }

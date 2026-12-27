@@ -193,6 +193,7 @@ pub fn scan_qr(win: &Window, done: impl Fn(String) + 'static) {
     tv.add_top_bar(&adw::HeaderBar::new());
     tv.set_content(Some(&col));
     d.set_child(Some(&tv));
+    crate::ui::says::says(&d);
     d.present(Some(win.widget()));
 
     let pipeline: Rc<RefCell<Option<gst::Pipeline>>> = Rc::new(RefCell::new(None));
@@ -279,21 +280,39 @@ pub fn scan_qr(win: &Window, done: impl Fn(String) + 'static) {
         let (done, d3, win3) = (done.clone(), d3.clone(), win2.clone());
         fd.open(Some(win2.widget()), gtk::gio::Cancellable::NONE, move |r| {
             let Ok(file) = r else { return };
-            let Ok(tex) = gdk::Texture::from_file(&file) else { return };
-            let (w, h) = (tex.width() as usize, tex.height() as usize);
-            let mut px = vec![0u8; w * h * 4];
-            tex.download(&mut px, w * 4);
-            // gdk downloads in B8g8r8a8 premultiplied.
-            let luma: Vec<u8> = px.chunks(4).map(|c| ((c[2] as u32 * 3 + c[1] as u32 * 6 + c[0] as u32) / 10) as u8).collect();
-            match decode(w, h, &luma) {
-                Some(c) => {
-                    d3.close();
-                    done(c);
+            glib::spawn_future_local(async move {
+                let read = gtk::gio::spawn_blocking(move || code_in(&file)).await.ok().flatten();
+                // (Closed in the meantime, or the camera saw a code.)
+                if d3.has_css_class("gone") {
+                    return;
                 }
-                None => win3.toast(t("No QR code found in that picture")),
-            }
+                match read {
+                    Some(Some(c)) => {
+                        d3.close();
+                        done(c);
+                    }
+                    Some(None) => win3.toast(t("No QR code found in that picture")),
+                    None => win3.toast(t("Can't read that picture")),
+                }
+            });
         });
     });
+}
+
+/// The QR code in a picture, if it has one; None when the picture can't be read, or is too large to open. Not on the main thread.
+fn code_in(file: &gtk::gio::File) -> Option<Option<String>> {
+    use crate::picsize::{OWN, file_opens, opens};
+    let fits = match file.path() {
+        Some(p) => file_opens(&p, OWN),
+        None => file.load_bytes(gtk::gio::Cancellable::NONE).is_ok_and(|(b, _)| opens(&b, OWN)),
+    };
+    let tex = fits.then(|| gdk::Texture::from_file(file).ok()).flatten()?;
+    let (w, h) = (tex.width() as usize, tex.height() as usize);
+    let mut px = vec![0u8; w * h * 4];
+    tex.download(&mut px, w * 4);
+    // gdk downloads in B8g8r8a8 premultiplied.
+    let luma: Vec<u8> = px.chunks(4).map(|c| ((c[2] as u32 * 3 + c[1] as u32 * 6 + c[0] as u32) / 10) as u8).collect();
+    Some(decode(w, h, &luma))
 }
 
 /// Width, height and row stride of a raw video frame.

@@ -225,12 +225,16 @@ impl Page {
                 w::choose(&me.win, t("Priority"), None, opts, Some(cur), move |p| {
                     let (api, hash, me3) = (me2.api.clone(), me2.hash.clone(), me2.clone());
                     rt::spawn_local(async move {
-                        let r = rt::run(async move {
-                            let _ = qbit::set_file_priority(&api, &hash, &[idx], p).await;
-                            qbit::files(&api, &hash).await
+                        let (set, files) = rt::run(async move {
+                            let set = qbit::set_file_priority(&api, &hash, &[idx], p).await;
+                            (set, qbit::files(&api, &hash).await)
                         })
                         .await;
-                        if let Ok(f) = r {
+                        if let Err(e) = set {
+                            // (Not qbit_error: here a 409 has nothing to do with the queue.)
+                            me3.win.toast(&crate::ui::util::humanize(&e));
+                        }
+                        if let Ok(f) = files {
                             me3.data.borrow_mut().files = Some(f);
                             me3.render();
                         }

@@ -49,6 +49,7 @@ mod i18n;
 mod intact;
 mod notify;
 mod ntfyctrl;
+mod picsize;
 mod refused;
 mod rt;
 mod saved;
