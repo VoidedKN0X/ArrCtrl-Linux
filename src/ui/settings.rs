@@ -104,7 +104,7 @@ fn fill(win: &Window, body: &gtk::Box) {
                 lock::disable_biometric();
                 return;
             }
-            let w = w.clone();
+            let (w, stays) = (w.clone(), crate::ui::lock::page_stays(&w));
             rt::spawn_local(async move {
                 if !crate::data::fprint::available().await {
                     w.toast(t("Set up a fingerprint on this phone first"));
@@ -114,10 +114,10 @@ fn fill(win: &Window, body: &gtk::Box) {
                 // (Left without the PIN: the row is right again when this page shows, below.)
                 let w2 = w.clone();
                 crate::ui::lock::pin_request(&w, crate::ui::lock::Request::Fingerprint, move || {
-                    let (w, at) = (w2.clone(), lock::locks());
+                    let (w, at, stays) = (w2.clone(), lock::locks(), stays.clone());
                     w.toast(t("Confirm your fingerprint"));
                     rt::spawn_local(async move {
-                        if crate::ui::lock::turn_on_finger(&w, at).await {
+                        if crate::ui::lock::turn_on_finger(&w, at, stays).await {
                             w.toast(t("Saved"));
                         } else if lock::locks() == at {
                             w.toast(t("Couldn't set up fingerprint unlock"));

@@ -96,6 +96,9 @@ impl Window {
             }
         });
     }
+    pub fn nav(&self) -> &adw::NavigationView {
+        &self.0.nav
+    }
     pub fn pop(&self) {
         self.0.nav.pop();
     }
