@@ -4,6 +4,10 @@ What changed in each release of ArrCtrl for Linux, newest first. Every release o
 
 This file follows the release list in the app's AppStream metadata (`data/com.vknxworks.ArrCtrl.metainfo.xml`), which is what GNOME Software shows.
 
+## v1.0.25 (2026-12-27)
+
+What you ask for while a sheet is open now says so on that sheet when your server refuses it: adding a movie, series or artist, changing speed limits. The message used to stay hidden behind the sheet. A file's priority that qBittorrent refuses is said with the real reason. A picture of a QR code that can't be read, or has no code in it, says so. The sheets for adding are as high as what is in them. (Seen on a Fairphone 6 with made-up servers. With the on-screen keyboard open it isn't tested on the phone, only in a shortened window on a PC.)
+
 ## v1.0.24 (2026-12-27)
 
 Leaving Settings while ArrCtrl asked for your finger could still turn fingerprint unlock on. The question now ends when you leave the page. (Seen on a Fairphone 6 with a stand-in fingerprint reader; not tried with a real finger.)
