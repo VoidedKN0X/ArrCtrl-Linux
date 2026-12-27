@@ -4,6 +4,10 @@ What changed in each release of ArrCtrl for Linux, newest first. Every release o
 
 This file follows the release list in the app's AppStream metadata (`data/com.vknxworks.ArrCtrl.metainfo.xml`), which is what GNOME Software shows.
 
+## v1.0.26 (2026-12-27)
+
+The lists in Activity stay where you scrolled to when they refresh; after a tap on a filter they could jump back to the top.
+
 ## v1.0.25 (2026-12-27)
 
 What you ask for while a sheet is open now says so on that sheet when your server refuses it: adding a movie, series or artist, changing speed limits. The message used to stay hidden behind the sheet. A file's priority that qBittorrent refuses is said with the real reason. A picture of a QR code that can't be read, or has no code in it, says so. The sheets for adding are as high as what is in them. (Seen on a Fairphone 6 with made-up servers. With the on-screen keyboard open it isn't tested on the phone, only in a shortened window on a PC.)
