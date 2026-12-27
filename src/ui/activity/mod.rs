@@ -427,6 +427,7 @@ impl Model {
             self.render_late.set(true);
             return;
         }
+        w::let_go(&self.body);
         while let Some(c) = self.body.first_child() {
             self.body.remove(&c);
             crate::ui::release::removed(&c);

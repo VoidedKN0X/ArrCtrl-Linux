@@ -15,6 +15,14 @@ use crate::i18n::t;
 use crate::rt;
 use crate::ui::window::Window;
 
+/// Before `b` is emptied to be filled again: the focus of what goes would move to the first button of the page, and the
+/// page would scroll there.
+pub fn let_go(b: &gtk::Box) {
+    if let Some(root) = b.root().filter(|r| r.focus().is_some_and(|w| w.is_ancestor(b))) {
+        root.set_focus(None::<&gtk::Widget>);
+    }
+}
+
 /// Space under a tab's content for the floating tab bar.
 pub const BOTTOM_CLEARANCE: i32 = 90;
 

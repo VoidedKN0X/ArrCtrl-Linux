@@ -106,6 +106,7 @@ impl Page {
 
     fn render(self: &Rc<Self>) {
         for c in [&self.head, &self.body] {
+            w::let_go(c);
             while let Some(x) = c.first_child() {
                 c.remove(&x);
                 crate::ui::release::removed(&x);
