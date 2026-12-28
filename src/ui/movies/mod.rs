@@ -282,8 +282,8 @@ pub fn tab(win: &Window, _header: &adw::HeaderBar) -> gtk::Widget {
     lib_box.append(&filter_chips);
 
     setup_factories(&lib);
-    lib.grid.set_margin_bottom(w::BOTTOM_CLEARANCE);
-    lib.list.set_margin_bottom(w::BOTTOM_CLEARANCE);
+    lib.grid.add_css_class("room-below");
+    lib.list.add_css_class("room-below");
     let grid_sc = gtk::ScrolledWindow::builder().hscrollbar_policy(gtk::PolicyType::Never).vexpand(true).child(&lib.grid).build();
     let list_sc = gtk::ScrolledWindow::builder().hscrollbar_policy(gtk::PolicyType::Never).vexpand(true).child(&lib.list).build();
     lib.content.add_named(&w::loading(), Some("loading"));

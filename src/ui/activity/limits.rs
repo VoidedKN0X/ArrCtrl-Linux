@@ -43,7 +43,7 @@ fn kb(v: i64) -> String {
 }
 
 fn field(b: &gtk::Box, label: &str, v: i64) -> gtk::Entry {
-    b.append(&gtk::Label::builder().label(label).xalign(0.0).css_classes(["caption-heading"]).build());
+    b.append(&gtk::Label::builder().label(label).xalign(0.0).wrap(true).wrap_mode(gtk::pango::WrapMode::WordChar).css_classes(["caption-heading"]).build());
     let e = gtk::Entry::builder().text(kb(v)).placeholder_text(t("Unlimited")).input_purpose(gtk::InputPurpose::Digits).max_length(7).build();
     b.append(&e);
     e

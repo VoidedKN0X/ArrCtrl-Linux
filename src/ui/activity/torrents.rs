@@ -286,7 +286,7 @@ fn queue_position(win: &Window, tr: &Torrent, c: Changed) {
 
 /// A digits-only entry with a label above it.
 fn number_entry(b: &gtk::Box, label: &str, value: &str, placeholder: &str) -> gtk::Entry {
-    b.append(&gtk::Label::builder().label(label).xalign(0.0).css_classes(["caption-heading"]).build());
+    b.append(&gtk::Label::builder().label(label).xalign(0.0).wrap(true).wrap_mode(gtk::pango::WrapMode::WordChar).css_classes(["caption-heading"]).build());
     let e = gtk::Entry::builder().text(value).placeholder_text(placeholder).input_purpose(gtk::InputPurpose::Digits).build();
     b.append(&e);
     e
@@ -304,6 +304,7 @@ fn speed_limit(win: &Window, tr: &Torrent, c: Changed) {
     let up = number_entry(&b, t("Upload limit (KB/s)"), &kb(tr.up_limit), t("Unlimited"));
     d.set_extra_child(Some(&b));
     d.add_responses(&[("cancel", t("Cancel")), ("ok", t("Save"))]);
+    d.connect_map(|d| crate::ui::widgets::whole_buttons(d.upcast_ref()));
     d.set_response_appearance("ok", adw::ResponseAppearance::Suggested);
     d.set_close_response("cancel");
     let (api, h, w2) = (Api::new(&tr.server), vec![tr.hash.clone()], win.clone());
@@ -331,7 +332,7 @@ fn speed_limit(win: &Window, tr: &Torrent, c: Changed) {
 fn set_location(win: &Window, tr: &Torrent, c: Changed) {
     let d = adw::AlertDialog::new(Some(t("Set location")), Some(&tr.name));
     let b = gtk::Box::new(gtk::Orientation::Vertical, 6);
-    b.append(&gtk::Label::builder().label(t("Folder on the qBittorrent machine")).xalign(0.0).css_classes(["caption-heading"]).build());
+    b.append(&gtk::Label::builder().label(t("Folder on the qBittorrent machine")).xalign(0.0).wrap(true).wrap_mode(gtk::pango::WrapMode::WordChar).css_classes(["caption-heading"]).build());
     let e = gtk::Entry::builder().text(tr.save_path.clone().unwrap_or_default()).input_purpose(gtk::InputPurpose::Url).build();
     b.append(&e);
     b.append(&w::text(t("The files are moved there. qBittorrent creates the folder if needed and turns automatic management off for this torrent."), &["caption", "dim-label"]));
@@ -341,6 +342,7 @@ fn set_location(win: &Window, tr: &Torrent, c: Changed) {
     fill_recent(&recent_box, &e, &sid);
     d.set_extra_child(Some(&b));
     d.add_responses(&[("cancel", t("Cancel")), ("ok", t("Move"))]);
+    d.connect_map(|d| crate::ui::widgets::whole_buttons(d.upcast_ref()));
     d.set_response_appearance("ok", adw::ResponseAppearance::Suggested);
     d.set_close_response("cancel");
     let current = tr.save_path.clone().unwrap_or_default();
@@ -383,7 +385,7 @@ fn fill_recent(rb: &gtk::Box, e: &gtk::Entry, sid: &str) {
     if recent.is_empty() {
         return;
     }
-    rb.append(&gtk::Label::builder().label(t("Recent folders")).xalign(0.0).css_classes(["caption-heading"]).margin_top(6).build());
+    rb.append(&gtk::Label::builder().label(t("Recent folders")).xalign(0.0).wrap(true).wrap_mode(gtk::pango::WrapMode::WordChar).css_classes(["caption-heading"]).margin_top(6).build());
     for p in recent {
         let row = gtk::Box::new(gtk::Orientation::Horizontal, 6);
         let pick = gtk::Button::builder().css_classes(["flat"]).hexpand(true).build();
@@ -409,7 +411,7 @@ fn share_limits(win: &Window, tr: &Torrent, c: Changed) {
     let mode = |v: f64| if v <= LIMIT_GLOBAL as f64 { 0 } else if v < 0.0 { 1 } else { 2 };
     let check: Rc<std::cell::RefCell<Option<Rc<dyn Fn()>>>> = Rc::default();
     let field = |label: &str, v: f64, text: String| -> (Rc<std::cell::Cell<usize>>, gtk::Entry) {
-        b.append(&gtk::Label::builder().label(label).xalign(0.0).css_classes(["caption-heading"]).margin_top(4).build());
+        b.append(&gtk::Label::builder().label(label).xalign(0.0).wrap(true).wrap_mode(gtk::pango::WrapMode::WordChar).css_classes(["caption-heading"]).margin_top(4).build());
         let m = Rc::new(std::cell::Cell::new(mode(v)));
         let e = gtk::Entry::builder().text(text).input_purpose(gtk::InputPurpose::Number).visible(m.get() == 2).build();
         let (m2, e2, ch) = (m.clone(), e.clone(), check.clone());
@@ -435,6 +437,7 @@ fn share_limits(win: &Window, tr: &Torrent, c: Changed) {
     b.append(&w::text(t("Global uses qBittorrent's own share limits. What happens when a limit is reached is set in qBittorrent."), &["caption", "dim-label"]));
     d.set_extra_child(Some(&b));
     d.add_responses(&[("cancel", t("Cancel")), ("ok", t("Save"))]);
+    d.connect_map(|d| crate::ui::widgets::whole_buttons(d.upcast_ref()));
     d.set_response_appearance("ok", adw::ResponseAppearance::Suggested);
     d.set_close_response("cancel");
     let values = Rc::new(move || -> Option<(f64, f64, f64)> {

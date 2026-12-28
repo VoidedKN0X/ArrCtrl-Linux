@@ -300,6 +300,7 @@ fn build(win: &Window, server: &Server, d: &Data, reload: Rc<dyn Fn()>) -> gtk::
             // Move the files too, or only change where Sonarr expects them?
             let d = adw::AlertDialog::new(Some(t("Move files?")), Some(&f("Move the series' files to {a0} too, or only change where Sonarr expects them?", &[("a0", &path)])));
             d.add_responses(&[("no", t("Don't move")), ("move", t("Move files"))]);
+            d.connect_map(|d| crate::ui::widgets::whole_buttons(d.upcast_ref()));
             d.set_response_appearance("move", adw::ResponseAppearance::Suggested);
             let (a, api) = (a.clone(), api.clone());
             d.connect_response(None, move |_, r| {
@@ -354,6 +355,7 @@ fn rename(win: &Window, api: &Api, id: i64, reload: Rc<dyn Fn()>) {
         }
         d.set_extra_child(Some(&gtk::ScrolledWindow::builder().child(&b).propagate_natural_height(true).max_content_height(400).hscrollbar_policy(gtk::PolicyType::Never).build()));
         d.add_responses(&[("cancel", t("Cancel")), ("ok", t("Rename"))]);
+        d.connect_map(|d| crate::ui::widgets::whole_buttons(d.upcast_ref()));
         d.set_response_appearance("ok", adw::ResponseAppearance::Suggested);
         d.set_close_response("cancel");
         let ids: Vec<i64> = items.iter().map(|r| r.episode_file_id).collect();

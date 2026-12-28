@@ -193,6 +193,7 @@ fn confirm_remove(m: &Rc<Model>, q: &QueueItem, sheet: &adw::Dialog) {
     }
     d.set_extra_child(Some(&col));
     d.add_responses(&[("cancel", t("Cancel")), ("ok", t("Remove"))]);
+    d.connect_map(|d| crate::ui::widgets::whole_buttons(d.upcast_ref()));
     d.set_response_appearance("ok", adw::ResponseAppearance::Destructive);
     d.set_close_response("cancel");
     let (m2, q2, sh) = (m.clone(), q.clone(), sheet.clone());

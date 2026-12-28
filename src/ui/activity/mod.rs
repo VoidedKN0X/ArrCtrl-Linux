@@ -401,10 +401,6 @@ impl Model {
                 _ => 0,
             };
             b.set_label(&if count > 0 { f("{a0} {a1}", &[("a0", &base), ("a1", &count)]) } else { base.to_string() });
-            // Long names (Dutch "Geschiedenis") shorten with "…" instead of widening the screen.
-            if let Some(l) = b.child().and_downcast::<gtk::Label>() {
-                l.set_ellipsize(gtk::pango::EllipsizeMode::End);
-            }
             if b.is_active() != (*s == seg) {
                 b.set_active(*s == seg);
             }
@@ -506,6 +502,54 @@ pub(crate) fn qbit_error(e: &anyhow::Error) -> String {
         return t("qBittorrent didn't accept this as a torrent.").into();
     }
     crate::ui::util::humanize(e)
+}
+
+/// Not while the page is being shown or measured.
+fn later(put: &Rc<impl Fn(&gtk::gdk::Surface) + 'static>, s: &gtk::gdk::Surface) {
+    let (put, s) = (put.clone(), s.clone());
+    glib::idle_add_local_once(move || put(&s));
+}
+
+/// With the phone on its side the ring and the chips scroll with the page: above it they are higher than the screen.
+fn scrolls_when_sideways(page: &gtk::Box, rolling: &gtk::Box, top: Vec<gtk::Widget>) {
+    let Some(title) = page.first_child() else { return };
+    let put = {
+        let (page, rolling) = (page.downgrade(), rolling.downgrade());
+        move |s: &gtk::gdk::Surface| {
+            let (Some(page), Some(rolling)) = (page.upgrade(), rolling.upgrade()) else { return };
+            let to = if s.width() > s.height() { &rolling } else { &page };
+            if s.width() <= 0 || top[0].parent().as_ref() == Some(to.upcast_ref()) {
+                return;
+            }
+            // (An empty list's page scrolls by itself: here it gets its whole height, or a strip of it is all there is to see.)
+            if let Some(v) = rolling.ancestor(gtk::Viewport::static_type()).and_downcast::<gtk::Viewport>() {
+                v.set_vscroll_policy(if to == &rolling { gtk::ScrollablePolicy::Natural } else { gtk::ScrollablePolicy::Minimum });
+            }
+            let mut after = (to == &page).then(|| title.clone());
+            for w in &top {
+                if let Some(b) = w.parent().and_downcast::<gtk::Box>() {
+                    b.remove(w);
+                }
+                to.insert_child_after(w, after.as_ref());
+                after = Some(w.clone());
+            }
+        }
+    };
+    let put = Rc::new(put);
+    let turns: Rc<RefCell<Vec<(gtk::gdk::Surface, glib::SignalHandlerId)>>> = Rc::default();
+    let t2 = turns.clone();
+    page.connect_map(move |p| {
+        let Some(s) = p.native().and_then(|n| n.surface()) else { return };
+        later(&put, &s);
+        let (p1, p2) = (put.clone(), put.clone());
+        let ids = [s.connect_width_notify(move |s| later(&p1, s)), s.connect_height_notify(move |s| later(&p2, s))];
+        t2.borrow_mut().extend(ids.map(|i| (s.clone(), i)));
+    });
+    page.connect_unmap(move |_| {
+        for (s, id) in turns.take() {
+            s.disconnect(id);
+        }
+    });
 }
 
 fn build(win: &Window, header: &adw::HeaderBar, holder: &gtk::Box) -> Option<Rc<Model>> {
@@ -616,6 +660,7 @@ fn build(win: &Window, header: &adw::HeaderBar, holder: &gtk::Box) -> Option<Rc<
     click.connect_released(move |_, _, _, _| open_limits());
     hero.add_controller(click);
     page.append(&hero);
+    let mut top: Vec<gtk::Widget> = vec![hero.clone().upcast()];
     if segs.len() > 1 {
         // Each part as wide as its name needs, the rest shared out: equal widths cut "File d'attente" and
         // "Warteschlange" short although the row had room.
@@ -642,9 +687,15 @@ fn build(win: &Window, header: &adw::HeaderBar, holder: &gtk::Box) -> Option<Rc<
             list.push((s, b));
         }
         m.segs.replace(list);
+        // (Not shortened in large text: the row scrolls sideways then, as on a torrent's page.)
+        let row = w::sideways(&row);
         page.append(&row);
+        top.push(row.upcast());
     }
-    page.append(&w::scroll(&body));
+    let rolling = gtk::Box::new(gtk::Orientation::Vertical, 0);
+    rolling.append(&body);
+    page.append(&w::scroll(&rolling));
+    scrolls_when_sideways(&page, &rolling, top);
     let weak = Rc::downgrade(&m);
     holder.connect_map(move |_| {
         if let Some(m) = weak.upgrade() {

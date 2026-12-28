@@ -89,6 +89,7 @@ pub(crate) fn tags_dialog(win: &Window, all: &[Tag], initial: &[i64], on: impl F
         d.set_extra_child(Some(&gtk::ScrolledWindow::builder().hscrollbar_policy(gtk::PolicyType::Never).propagate_natural_height(true).max_content_height(360).child(&b).build()));
     }
     d.add_responses(&[("cancel", t("Cancel")), ("ok", t("Save"))]);
+    d.connect_map(|d| crate::ui::widgets::whole_buttons(d.upcast_ref()));
     d.set_response_appearance("ok", adw::ResponseAppearance::Suggested);
     d.set_close_response("cancel");
     d.connect_response(None, move |_, r| {

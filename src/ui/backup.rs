@@ -248,6 +248,7 @@ fn password_dialog(win: &Window, title: &str, body: &str, confirm: &str, repeat:
     b.append(&err);
     d.set_extra_child(Some(&b));
     d.add_responses(&[("cancel", t("Cancel")), ("ok", confirm)]);
+    d.connect_map(|d| crate::ui::widgets::whole_buttons(d.upcast_ref()));
     d.set_response_appearance("ok", adw::ResponseAppearance::Suggested);
     d.set_default_response(Some("ok"));
     d.set_close_response("cancel");

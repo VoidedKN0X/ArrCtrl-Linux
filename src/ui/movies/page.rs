@@ -327,6 +327,7 @@ fn build(ctx: &Ctx, d: Data) -> gtk::Widget {
             }
             let dlg = adw::AlertDialog::new(Some(t("Move files?")), Some(&f("Move the movie's files to {a0} too, or only change where Radarr expects them?", &[("a0", &path)])));
             dlg.add_responses(&[("cancel", t("Cancel")), ("no", t("Don't move")), ("move", t("Move files"))]);
+            dlg.connect_map(|d| crate::ui::widgets::whole_buttons(d.upcast_ref()));
             dlg.set_response_appearance("move", adw::ResponseAppearance::Suggested);
             dlg.set_close_response("cancel");
             let (c2, api, id) = (c.clone(), api.clone(), m2.id);

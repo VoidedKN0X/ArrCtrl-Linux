@@ -325,6 +325,7 @@ pub fn profile_dialog(win: &Window, api: &Api, radarr_id: Option<i64>, series_id
     content.append(&widgets::loading());
     d.set_extra_child(Some(&content));
     d.add_responses(&[("cancel", t("Cancel")), ("save", t("Save"))]);
+    d.connect_map(|d| crate::ui::widgets::whole_buttons(d.upcast_ref()));
     d.set_response_appearance("save", adw::ResponseAppearance::Suggested);
     d.set_response_enabled("save", false);
     d.set_close_response("cancel");
@@ -430,12 +431,14 @@ fn language_picker(win: &Window, api: &Api, on_pick: Rc<dyn Fn(BazarrLanguage, b
     content.append(&widgets::loading());
     d.set_extra_child(Some(&content));
     d.add_responses(&[("cancel", t("Cancel")), ("search", t("Search"))]);
+    d.connect_map(|d| crate::ui::widgets::whole_buttons(d.upcast_ref()));
     d.set_response_appearance("search", adw::ResponseAppearance::Suggested);
     d.set_response_enabled("search", false);
     d.set_close_response("cancel");
     let picked: Rc<RefCell<Option<BazarrLanguage>>> = Rc::default();
     let hi = gtk::CheckButton::with_label(t("Hearing impaired"));
     let forced = gtk::CheckButton::with_label(t("Forced"));
+    [&hi, &forced].into_iter().for_each(widgets::wrap_check);
     let f2 = forced.clone();
     hi.connect_toggled(move |c| {
         if c.is_active() {

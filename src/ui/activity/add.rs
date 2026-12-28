@@ -84,7 +84,7 @@ pub(super) fn open(win: &Window, link: Option<String>, file: Option<PathBuf>) {
     link_box.set_margin_start(14);
     link_box.set_margin_end(14);
     link_box.set_margin_top(8);
-    link_box.append(&gtk::Label::builder().label(t("Magnet link or URL")).xalign(0.0).css_classes(["caption-heading"]).build());
+    link_box.append(&gtk::Label::builder().label(t("Magnet link or URL")).xalign(0.0).wrap(true).wrap_mode(gtk::pango::WrapMode::WordChar).css_classes(["caption-heading"]).build());
     let view = gtk::TextView::builder().wrap_mode(gtk::WrapMode::WordChar).input_hints(gtk::InputHints::NO_SPELLCHECK).accepts_tab(false).top_margin(10).bottom_margin(10).left_margin(10).right_margin(10).css_classes(["card"]).build();
     view.set_size_request(-1, 110);
     view.buffer().set_text(link.as_deref().unwrap_or(""));

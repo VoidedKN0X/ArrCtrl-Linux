@@ -67,6 +67,7 @@ pub fn tags_picker(win: &Window, all: &[arr::Tag], initial: &[i64], on: impl Fn(
     }
     d.set_extra_child(Some(&gtk::ScrolledWindow::builder().child(&b).propagate_natural_height(true).max_content_height(360).hscrollbar_policy(gtk::PolicyType::Never).build()));
     d.add_responses(&[("cancel", t("Cancel")), ("ok", t("Save"))]);
+    d.connect_map(|d| crate::ui::widgets::whole_buttons(d.upcast_ref()));
     d.set_response_appearance("ok", adw::ResponseAppearance::Suggested);
     d.set_close_response("cancel");
     d.connect_response(None, move |_, r| {
@@ -722,7 +723,7 @@ fn library(win: &Window, header: &adw::HeaderBar) -> gtk::Widget {
     body.add_named(&w::loading(), Some("loading"));
     for (v, name) in [(grid.upcast::<gtk::Widget>(), "grid"), (list.upcast(), "list")] {
         let sc = gtk::ScrolledWindow::builder().child(&v).hscrollbar_policy(gtk::PolicyType::Never).build();
-        v.set_margin_bottom(w::BOTTOM_CLEARANCE);
+        v.add_css_class("room-below");
         body.add_named(&sc, Some(name));
     }
 

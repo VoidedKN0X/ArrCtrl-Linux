@@ -151,6 +151,8 @@ progressbar.ctrl-progress.warning progress { background: var(--ctrl-warning); }
 .series-row.selected-item { background: color-mix(in srgb, var(--accent-bg-color) 14%, transparent); border-radius: 14px; }
 .poster-badge { margin: 6px; padding: 4px; border-radius: 8px; color: white; background: alpha(black, 0.55); -gtk-icon-size: 14px; }
 .poster-check { color: var(--accent-bg-color); }
+/* Room for the bar at the bottom (BOTTOM_CLEARANCE); as padding, so the posters go on behind it instead of ending above an empty strip. */
+.room-below { padding-bottom: 90px; }
 progressbar.ctrl-progress.series-unmonitored progress { background: var(--ctrl-stopped); }
 /* No blur (Reduce transparency, cairo, slow frames): the solid bar tone (blurbar.rs). */
 .ctrl-tabbar.solid { background: var(--ctrl-highest); }

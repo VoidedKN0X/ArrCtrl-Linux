@@ -380,6 +380,7 @@ fn form(win: &Window, existing: Server, editing: bool) {
                         let fpl = gtk::Label::builder().label(tls::pretty(&fp)).wrap(true).wrap_mode(gtk::pango::WrapMode::Char).selectable(true).css_classes(["mono"]).build();
                         d.set_extra_child(Some(&fpl));
                         d.add_responses(&[("cancel", t("Cancel")), ("ok", t("Trust"))]);
+                        d.connect_map(|d| crate::ui::widgets::whole_buttons(d.upcast_ref()));
                         d.set_response_appearance("ok", if changed { adw::ResponseAppearance::Destructive } else { adw::ResponseAppearance::Suggested });
                         d.set_close_response("cancel");
                         let origin = origin_key(&u);
