@@ -4,6 +4,10 @@ What changed in each release of ArrCtrl for Linux, newest first. Every release o
 
 This file follows the release list in the app's AppStream metadata (`data/com.vknxworks.ArrCtrl.metainfo.xml`), which is what GNOME Software shows.
 
+## v1.0.27 (2026-12-28)
+
+With the phone on its side, the whole Activity page now scrolls, so the queue and the torrents are no longer squeezed below the speed ring, and Movies and Series use the screen to its lower edge. In large text, the buttons and choices in questions are whole words, below each other when there is no room. The key your saved sign-ins are encrypted with is now read back from the keyring before it is used. A rare case in which the app wouldn't have opened is gone; it was found by reading the code and never seen in ArrCtrl. Found by testing on a PC, with the phone on its side there only; the speed limits, location and share limits of a torrent, the pages in large text and the update with a change of the PIN were also checked on a Fairphone 6.
+
 ## v1.0.26 (2026-12-27)
 
 The lists in Activity stay where you scrolled to when they refresh; after a tap on a filter they could jump back to the top.

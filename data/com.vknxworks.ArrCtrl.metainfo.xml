@@ -95,6 +95,12 @@
   </screenshots>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="1.0.27" date="2026-12-28">
+      <description>
+        <p>With the phone on its side, the whole Activity page now scrolls, so the queue and the torrents are no longer squeezed below the speed ring, and Movies and Series use the screen to its lower edge. In large text, the buttons and choices in questions are whole words, below each other when there is no room. The key your saved sign-ins are encrypted with is now read back from the keyring before it is used. A rare case in which the app wouldn't have opened is gone; it was found by reading the code and never seen in ArrCtrl. Found by testing on a PC, with the phone on its side there only; the speed limits, location and share limits of a torrent, the pages in large text and the update with a change of the PIN were also checked on a Fairphone 6.</p>
+      </description>
+      <url type="details">https://github.com/VoidedKN0X/ArrCtrl-Linux/releases/tag/v1.0.27</url>
+    </release>
     <release version="1.0.26" date="2026-12-27">
       <description>
         <p>The lists in Activity stay where you scrolled to when they refresh; after a tap on a filter they could jump back to the top.</p>
