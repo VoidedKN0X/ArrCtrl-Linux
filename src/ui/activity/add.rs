@@ -88,6 +88,7 @@ pub(super) fn open(win: &Window, link: Option<String>, file: Option<PathBuf>) {
     let view = gtk::TextView::builder().wrap_mode(gtk::WrapMode::WordChar).input_hints(gtk::InputHints::NO_SPELLCHECK).accepts_tab(false).top_margin(10).bottom_margin(10).left_margin(10).right_margin(10).css_classes(["card"]).build();
     view.set_size_request(-1, 110);
     view.buffer().set_text(link.as_deref().unwrap_or(""));
+    w::follows_cursor(&view);
     link_box.append(&view);
     link_box.append(&w::text(t("Several links at once work too, one per line"), &["caption", "dim-label"]));
     let pick = gtk::Button::builder().halign(gtk::Align::Start).margin_top(4).build();
