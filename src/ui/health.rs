@@ -129,7 +129,8 @@ pub fn open(win: &Window) {
     {
         let (win, body, results, holder) = (win.clone(), body.clone(), results.clone(), render.clone());
         render.replace(Some(Rc::new(move || {
-            let again = holder.borrow().clone().expect("render");
+            // An answer that comes after the screen has closed has nothing to draw.
+            let Some(again) = holder.borrow().clone() else { return };
             build(&win, &body, &results.borrow(), again);
         })));
         // The closure holds itself through render: let go of it when the screen closes (release.rs).

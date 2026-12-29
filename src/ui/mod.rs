@@ -45,6 +45,8 @@ pub mod subtitles;
 pub mod util;
 pub mod wanted;
 pub mod widgets;
+pub mod touchtext;
+pub mod stays;
 pub mod window;
 pub mod you;
 

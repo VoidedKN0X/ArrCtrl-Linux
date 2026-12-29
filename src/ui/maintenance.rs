@@ -239,10 +239,13 @@ fn updates(win: &Window, server: &Server, refresh: &Reload) -> gtk::Widget {
                 l.set_margin_top(10);
                 l.set_margin_bottom(10);
                 l.set_selectable(true);
-                g.add(&l);
+                g.add(&gtk::ListBoxRow::builder().child(&l).activatable(false).build());
                 col.append(&g.root);
             }
-            w::scroll(&col).upcast()
+            let sc = w::scroll(&col);
+            // A tap on a long list of changes doesn't jump to its end.
+            crate::ui::stays::stays(&sc);
+            sc.upcast()
         },
     );
     let l = loader.clone();
@@ -270,6 +273,8 @@ fn log_dialog(win: &Window, e: &ServerLogEntry) {
         b.append(&l);
     }
     let sc = gtk::ScrolledWindow::builder().hscrollbar_policy(gtk::PolicyType::Never).propagate_natural_height(true).max_content_height(420).child(&b).build();
+    // A click in a long text doesn't jump.
+    crate::ui::stays::stays(&sc);
     d.set_extra_child(Some(&sc));
     d.add_response("ok", t("OK"));
     d.present(Some(win.widget()));
