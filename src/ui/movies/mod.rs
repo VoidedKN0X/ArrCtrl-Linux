@@ -276,7 +276,13 @@ pub fn tab(win: &Window, _header: &adw::HeaderBar) -> gtk::Widget {
     });
 
     let head = gtk::Box::new(gtk::Orientation::Vertical, 0);
-    head.append(&lib.title_row);
+    // (With the keyboard open on a phone on its side the search field stands at the top.)
+    // (In a box of its own: the row itself also goes while films are being selected.)
+    let title_room = gtk::Box::new(gtk::Orientation::Vertical, 0);
+    title_room.append(&lib.title_row);
+    crate::ui::room::only_with(win.widget(), &title_room);
+    crate::ui::room::only_with(win.widget(), &lib.chips_box);
+    head.append(&title_room);
     head.append(&lib.select_bar);
     head.append(&lib.chips_box);
     head.append(&reveal);

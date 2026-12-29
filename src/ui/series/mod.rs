@@ -728,7 +728,13 @@ fn library(win: &Window, header: &adw::HeaderBar) -> gtk::Widget {
     }
 
     let head = gtk::Box::new(gtk::Orientation::Vertical, 0);
-    head.append(&title_row);
+    // (With the keyboard open on a phone on its side the search field stands at the top.)
+    // (In a box of its own: the row itself also goes while series are being selected.)
+    let title_room = gtk::Box::new(gtk::Orientation::Vertical, 0);
+    title_room.append(&title_row);
+    crate::ui::room::only_with(win.widget(), &title_room);
+    crate::ui::room::only_with(win.widget(), &chips_slot);
+    head.append(&title_room);
     head.append(&selection_bar);
     head.append(&chips_slot);
     head.append(&search_bar);
