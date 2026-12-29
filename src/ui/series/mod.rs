@@ -396,15 +396,12 @@ fn factory(state: &Rc<State>, grid: bool) -> gtk::SignalListItemFactory {
         let root = gtk::Box::new(if grid { gtk::Orientation::Vertical } else { gtk::Orientation::Horizontal }, if grid { 4 } else { 14 });
         root.add_css_class(if grid { "series-tile" } else { "series-row" });
         // A long press starts (or changes) the selection.
-        let long = gtk::GestureLongPress::new();
-        let (st, r2) = (st.clone(), root.clone());
-        long.connect_pressed(move |_, _, _| {
-            crate::haptic::haptic(crate::app_id(), crate::haptic::FIRM);
-            if let (Some(st), Ok(id)) = (st.upgrade(), r2.widget_name().parse::<i64>()) {
+        let (st, r2) = (st.clone(), root.downgrade());
+        w::on_hold(&root, move || r2.upgrade().and_then(|r| r.widget_name().parse::<i64>().ok()), move |id| {
+            if let Some(st) = st.upgrade() {
                 st.toggle(id);
             }
         });
-        root.add_controller(long);
         li.set_child(Some(&root));
     });
     let st = Rc::downgrade(state);
@@ -579,7 +576,8 @@ fn library(win: &Window, header: &adw::HeaderBar) -> gtk::Widget {
     let selection_bar = gtk::Box::new(gtk::Orientation::Horizontal, 2);
     selection_bar.add_css_class("selection-bar");
     selection_bar.set_visible(false);
-    let selection_count = gtk::Label::builder().hexpand(true).xalign(0.0).css_classes(["heading"]).build();
+    // (In large text the count takes two lines; it made the page wider than the window.)
+    let selection_count = gtk::Label::builder().hexpand(true).xalign(0.0).wrap(true).wrap_mode(gtk::pango::WrapMode::WordChar).css_classes(["heading"]).build();
     let search = gtk::SearchEntry::builder().placeholder_text(t("Search your series")).hexpand(true).build();
     search.set_margin_start(14);
     search.set_margin_end(14);
@@ -718,8 +716,14 @@ fn library(win: &Window, header: &adw::HeaderBar) -> gtk::Widget {
         }
     };
     let a2 = activate.clone();
-    grid.connect_activate(move |_, pos| a2(pos));
-    list.connect_activate(move |_, pos| activate(pos));
+    grid.connect_activate(move |v, pos| {
+        v.scroll_to(pos, gtk::ListScrollFlags::FOCUS, None);
+        a2(pos)
+    });
+    list.connect_activate(move |v, pos| {
+        v.scroll_to(pos, gtk::ListScrollFlags::FOCUS, None);
+        activate(pos)
+    });
     body.add_named(&w::loading(), Some("loading"));
     for (v, name) in [(grid.upcast::<gtk::Widget>(), "grid"), (list.upcast(), "list")] {
         let sc = crate::ui::fold::long_list(&v);

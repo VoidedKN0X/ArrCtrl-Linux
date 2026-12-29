@@ -179,7 +179,7 @@ pub fn tab(win: &Window, _header: &adw::HeaderBar) -> gtk::Widget {
         chips_box: gtk::Box::new(gtk::Orientation::Vertical, 0),
         title_row: gtk::Box::new(gtk::Orientation::Horizontal, 0),
         select_bar: gtk::Box::new(gtk::Orientation::Horizontal, 2),
-        select_count: gtk::Label::builder().hexpand(true).xalign(0.0).css_classes(["heading"]).build(),
+        select_count: gtk::Label::builder().hexpand(true).xalign(0.0).css_classes(["heading"]).wrap(true).wrap_mode(gtk::pango::WrapMode::WordChar).build(),
         content: gtk::Stack::builder().vexpand(true).build(),
         banner: gtk::Box::new(gtk::Orientation::Vertical, 0),
         grid,
@@ -314,8 +314,14 @@ pub fn tab(win: &Window, _header: &adw::HeaderBar) -> gtk::Widget {
         }
     };
     let a2 = on_activate.clone();
-    lib.grid.connect_activate(move |_, pos| on_activate(pos));
-    lib.list.connect_activate(move |_, pos| a2(pos));
+    lib.grid.connect_activate(move |v, pos| {
+        v.scroll_to(pos, gtk::ListScrollFlags::FOCUS, None);
+        on_activate(pos)
+    });
+    lib.list.connect_activate(move |v, pos| {
+        v.scroll_to(pos, gtk::ListScrollFlags::FOCUS, None);
+        a2(pos)
+    });
 
     // No Radarr server yet.
     let empty = w::empty_with_button("video-x-generic-symbolic", t("No Radarr server yet"), Some(crate::ui::you::no_servers().unwrap_or(t("Add your Radarr server to see your movie library here."))), &f("Add {a0}", &[("a0", &"Radarr")]), {
@@ -641,16 +647,8 @@ fn movie_of(item: &glib::Object) -> Option<Movie> {
 
 /// Long press starts (or extends) the selection.
 fn long_press(lib: &Rc<Lib>, widget: &impl IsA<gtk::Widget>, li: &gtk::ListItem) {
-    let g = gtk::GestureLongPress::new();
     let (lib, li) = (lib.clone(), li.downgrade());
-    g.connect_pressed(move |g, _, _| {
-        crate::haptic::haptic(crate::app_id(), crate::haptic::FIRM);
-        g.set_state(gtk::EventSequenceState::Claimed);
-        if let Some(m) = li.upgrade().and_then(|li| li.item()).and_then(|i| movie_of(&i)) {
-            toggle(&lib, m.id);
-        }
-    });
-    widget.add_controller(g);
+    w::on_hold(widget, move || li.upgrade().and_then(|li| li.item()).and_then(|i| movie_of(&i)).map(|m| m.id), move |id| toggle(&lib, id));
 }
 
 /// Replaces the picture in `o` and drops the old overlays.
