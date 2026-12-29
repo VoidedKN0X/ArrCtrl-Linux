@@ -4,6 +4,10 @@ What changed in each release of ArrCtrl for Linux, newest first. Every release o
 
 This file follows the release list in the app's AppStream metadata (`data/com.vknxworks.ArrCtrl.metainfo.xml`), which is what GNOME Software shows.
 
+## v1.0.29 (2026-12-29)
+
+The page with updates and a long log message scroll when your finger starts on the text; before, that marked the text. A tap or click there no longer makes the page jump, and the list of changes no longer darkens when you tap it. With a mouse you can still mark text. Leaving a page while its answer is still on the way no longer risks closing the app. Scrolling by finger was tested on a PC with a simulated touch screen, not yet with a real finger on the phone.
+
 ## v1.0.28 (2026-12-29)
 
 Holding a poster or row that was only half in sight opened the movie or series instead of selecting it, and so did holding between two rows of the list; both select now. With something selected, the Series page was wider than the screen at double text size; it fits now. A long text, such as links in "Add torrent", scrolls along while you type. In a low window (the phone on its side, with the keyboard open) the title, search and filters scroll along with the list, and the search field stands at the top. Tested on a PC with the phone's system and stand-ins for the servers, at normal and double text size; holding, a long text, and the update from 1.0.27 with PIN unlock, a new PIN and a restart were also checked on a Fairphone 6. Real servers were not tried.
