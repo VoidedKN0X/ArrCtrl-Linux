@@ -722,17 +722,19 @@ fn library(win: &Window, header: &adw::HeaderBar) -> gtk::Widget {
     list.connect_activate(move |_, pos| activate(pos));
     body.add_named(&w::loading(), Some("loading"));
     for (v, name) in [(grid.upcast::<gtk::Widget>(), "grid"), (list.upcast(), "list")] {
-        let sc = gtk::ScrolledWindow::builder().child(&v).hscrollbar_policy(gtk::PolicyType::Never).build();
+        let sc = crate::ui::fold::long_list(&v);
         v.add_css_class("room-below");
         body.add_named(&sc, Some(name));
     }
 
-    root.append(&title_row);
-    root.append(&selection_bar);
-    root.append(&chips_slot);
-    root.append(&search_bar);
-    root.append(&filter_chips);
-    root.append(&body);
+    let head = gtk::Box::new(gtk::Orientation::Vertical, 0);
+    head.append(&title_row);
+    head.append(&selection_bar);
+    head.append(&chips_slot);
+    head.append(&search_bar);
+    head.append(&filter_chips);
+    crate::ui::room::only_with(win.widget(), &filter_chips);
+    root.append(&crate::ui::fold::Fold::new(&head, &body));
     state.render();
     // Loads when the tab comes into view again, unless it was loaded a moment ago (Freshness.kt).
     let st = state.clone();

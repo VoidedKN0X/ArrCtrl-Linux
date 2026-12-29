@@ -275,23 +275,25 @@ pub fn tab(win: &Window, _header: &adw::HeaderBar) -> gtk::Widget {
         }
     });
 
-    lib_box.append(&lib.title_row);
-    lib_box.append(&lib.select_bar);
-    lib_box.append(&lib.chips_box);
-    lib_box.append(&reveal);
-    lib_box.append(&filter_chips);
+    let head = gtk::Box::new(gtk::Orientation::Vertical, 0);
+    head.append(&lib.title_row);
+    head.append(&lib.select_bar);
+    head.append(&lib.chips_box);
+    head.append(&reveal);
+    head.append(&filter_chips);
+    crate::ui::room::only_with(win.widget(), &filter_chips);
+    head.append(&lib.banner);
 
     setup_factories(&lib);
     lib.grid.add_css_class("room-below");
     lib.list.add_css_class("room-below");
-    let grid_sc = gtk::ScrolledWindow::builder().hscrollbar_policy(gtk::PolicyType::Never).vexpand(true).child(&lib.grid).build();
-    let list_sc = gtk::ScrolledWindow::builder().hscrollbar_policy(gtk::PolicyType::Never).vexpand(true).child(&lib.list).build();
+    let grid_sc = crate::ui::fold::long_list(&lib.grid);
+    let list_sc = crate::ui::fold::long_list(&lib.list);
     lib.content.add_named(&w::loading(), Some("loading"));
     lib.content.add_named(&grid_sc, Some("grid"));
     lib.content.add_named(&list_sc, Some("list"));
-    lib.content.add_named(&lib.empty_box, Some("empty"));
-    lib_box.append(&lib.banner);
-    lib_box.append(&lib.content);
+    lib.content.add_named(&gtk::ScrolledWindow::builder().hscrollbar_policy(gtk::PolicyType::Never).child(&lib.empty_box).build(), Some("empty"));
+    lib_box.append(&crate::ui::fold::Fold::new(&head, &lib.content));
 
     // Tapping: open the movie, or toggle it while selecting.
     let on_activate = {

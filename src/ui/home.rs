@@ -75,6 +75,7 @@ fn tab_bar(stack: &adw::ViewStack, tabs: &[(&'static str, &'static str, &'static
 
 pub fn page(win: &Window) -> adw::NavigationPage {
     let stack = adw::ViewStack::new();
+    stack.set_vhomogeneous(false);
     let tabs: [(&'static str, &'static str, &'static str); 5] = [
         ("movies", t("Movies"), "video-x-generic-symbolic"),
         ("series", t("Series"), "tv-symbolic"),
@@ -132,6 +133,7 @@ pub fn page(win: &Window) -> adw::NavigationPage {
         });
     }
     overlay.add_overlay(&bar_blur);
+    crate::ui::room::bar(win.widget(), &bar_blur);
     // Tablets and foldables: the tabs move to the header, the floating bar goes.
     let wide = adw::Breakpoint::new(adw::BreakpointCondition::new_length(adw::BreakpointConditionLengthType::MinWidth, 700.0, adw::LengthUnit::Sp));
     wide.add_setter(&bar_blur, "visible", Some(&false.to_value()));

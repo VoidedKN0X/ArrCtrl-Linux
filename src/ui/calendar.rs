@@ -473,7 +473,8 @@ fn build(ui: &Rc<Ui>) {
         root.remove(&c);
         crate::ui::release::removed(&c);
     }
-    root.append(&w::tab_title(t("Calendar")));
+    let title = w::tab_title(t("Calendar"));
+    root.append(&title);
     let media = media_servers();
     if media.is_empty() {
         let win = ui.win.clone();
@@ -489,6 +490,9 @@ fn build(ui: &Rc<Ui>) {
         root.append(&e);
         return;
     }
+    root.remove(&title);
+    let head = gtk::Box::new(gtk::Orientation::Vertical, 0);
+    head.append(&title);
     let has_lidarr = media.iter().any(|s| s.kind == ServiceType::Lidarr);
     let kind = kind_filter(&media);
     // Type chips ("Music" only with a Lidarr server), then Monitored only.
@@ -501,7 +505,7 @@ fn build(ui: &Rc<Ui>) {
     });
     chips.set_hexpand(true);
     row.append(&chips);
-    root.append(&row);
+    head.append(&row);
     let mon = gtk::ToggleButton::builder().label(t("Monitored only")).active(prefs::load().calendar_monitored_only).build();
     let u = ui.clone();
     mon.connect_toggled(move |b| {
@@ -545,7 +549,7 @@ fn build(ui: &Rc<Ui>) {
             });
             b.append(&tb);
         }
-        root.append(&gtk::ScrolledWindow::builder().vscrollbar_policy(gtk::PolicyType::Never).child(&b).build());
+        head.append(&gtk::ScrolledWindow::builder().vscrollbar_policy(gtk::PolicyType::Never).child(&b).build());
     }
     // The legend.
     let legend = gtk::Box::new(gtk::Orientation::Horizontal, 14);
@@ -558,8 +562,12 @@ fn build(ui: &Rc<Ui>) {
         b.append(&gtk::Label::builder().label(l).css_classes(["caption", "dim-label"]).build());
         legend.append(&b);
     }
-    root.append(&gtk::ScrolledWindow::builder().vscrollbar_policy(gtk::PolicyType::Never).child(&legend).build());
-    root.append(&ui.content);
+    head.append(&gtk::ScrolledWindow::builder().vscrollbar_policy(gtk::PolicyType::Never).child(&legend).build());
+    // (The content is taken along from page to page.)
+    if ui.content.parent().is_some() {
+        ui.content.unparent();
+    }
+    root.append(&crate::ui::fold::Fold::new(&head, &ui.content));
     load_now(ui);
 }
 
