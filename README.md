@@ -7,8 +7,7 @@ A native GTK4/libadwaita version of [ArrCtrl](https://github.com/VoidedKN0X/ArrC
 [Prowlarr](https://prowlarr.com/), [Bazarr](https://www.bazarr.media/),
 [qBittorrent](https://www.qbittorrent.org/), [autobrr](https://autobrr.com/) and
 [Cleanuparr](https://github.com/Cleanuparr/Cleanuparr), for Linux phones (postmarketOS/Alpine, Phosh).
-Written in Rust against the services' own APIs, with the Ctrl Tonal look of ArrCtrl 1.19 for
-Android. No Android runtime, no emulation, no web view.
+Written in Rust against the services' own APIs, with the Ctrl Tonal look of ArrCtrl for Android. No Android runtime, no emulation, no web view.
 
 ## Screenshots
 
@@ -62,8 +61,8 @@ downloads. **Backups, updates and logs** of your Radarr, Sonarr, Lidarr and Prow
 **Notifications**: background checks every 15 minutes to 3 hours, plus instant wake-ups through
 your own [ntfy](https://ntfy.sh/) server: grabbed, downloaded, failed and stuck downloads, finished
 torrents, health warnings, low disk space and servers that stop answering, per kind and per server,
-and an optional ongoing "active downloads" notification. With notifications on, ArrCtrl keeps
-running when you close it and starts at login, so checks continue.
+and an optional ongoing "active downloads" notification. With notifications on, ArrCtrl keeps running when you close it and starts at login, so checks continue.
+With [NtfyCtrl](https://github.com/VoidedKN0X/NtfyCtrl-Linux) installed and switched on, ArrCtrl doesn't keep running for this: NtfyCtrl's small service wakes it for each push or check. It then only keeps running while the "active downloads" notification is switched on.
 
 **Servers**: every service is optional and you can add more than one of each; connection test,
 self-signed certificates trusted per server by fingerprint, a red warning for plain HTTP over the
@@ -82,15 +81,18 @@ as the Android app (API keys and passwords are never in it), `arrctrl://movie?tm
 `arrctrl://series?tvdb=…&tmdb=…` links for other apps, **Play in JellyCtrl** and **Open in
 SeerrCtrl** when those apps are installed, tablet layout, and English, Dutch, French and German.
 
-**The Ctrl Tonal look**, as in ArrCtrl 1.19 for Android: every screen built from deep tones of one
+**Short vibrations** when you switch tabs, flip a switch or type your PIN; a firmer one when you hold a
+poster, a row or a torrent and after a wrong PIN. They follow the phone's own feedback setting
+(feedbackd): on silent nothing vibrates. The app has no switch of its own for them.
+
+**The Ctrl Tonal look**, as in ArrCtrl for Android: every screen built from deep tones of one
 colour family (soft light ones in light mode), cards and settings lists as solid rounded blocks one
 tone above the background with icons in small tiles, the download speed inside a glowing ring on
 the Activity tab, square back buttons on every screen under a tab, and the floating pill tab bar
 (see-through in the bar tone over a blur of what scrolls under it; the selected tab on a soft accent pill with its name). Dark and light
 follow Phosh's dark-style setting or your choice (System, Light, Dark, Pure black). **Colour from
 wallpaper** (on by default) takes the tones from the phone's accent colour, otherwise from ArrCtrl's
-own indigo; **Reduce transparency** makes the tab bar solid. Switches tick through feedbackd. The
-system fonts only (the phone's monospace font for labels). And **a hidden easter egg**: hold a tab's
+own indigo; **Reduce transparency** makes the tab bar solid. The system fonts only (the phone's monospace font for labels). And **a hidden easter egg**: hold a tab's
 title for a moment.
 
 ## Install on your phone (postmarketOS / Alpine, aarch64)
