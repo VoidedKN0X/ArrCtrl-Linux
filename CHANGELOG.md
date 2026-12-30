@@ -4,6 +4,20 @@ What changed in each release of ArrCtrl for Linux, newest first. Every release o
 
 This file follows the release list in the app's AppStream metadata (`data/com.vknxworks.ArrCtrl.metainfo.xml`), which is what GNOME Software shows.
 
+## v1.0.31 (2026-12-30)
+
+**Fixed: magnet links from other apps.** A magnet link that you opened with ArrCtrl was put on the "Add torrent" page in a form that couldn't be added: the button stayed grey. It can be added now.
+
+**Fixed: a keyring that answers late.** If your phone's keyring still waits for its password when you type your PIN, the lock page now says "Waiting for the keyring" and ArrCtrl opens by itself as soon as the password is given. Before, it gave up after 15 seconds and you had to type the PIN again.
+
+**"Try again" on a server that couldn't be reached.** The card has a button now that asks this server once more, and the keyring too if you said no to its question. If the sign-in is gone from this phone, the button is "Sign in again" and opens the server's page with its address filled in.
+
+**Very large text:** the name of the open tab is whole. The titles of films, series, artists and albums get a second line, and the queue, the torrents, the calendar and the history go on in the next line.
+
+**The lock page on its side** goes back to its top after a wrong PIN, so "Wrong PIN" is in sight.
+
+Tested on a Fairphone 6: updating over 1.0.30 with an app PIN, a wrong and a right PIN, five starts from the lock page, and large text. The rest was seen in the same system on a PC, with made-up servers; the start was repeated 200 times there. Turning the phone itself and a finger on the screen were not tried.
+
 ## v1.0.30 (2026-12-30)
 
 A damaged picture, a poster or a picture you pick for "Scan QR", could make the app stop responding; now a poster's place stays empty, for a QR picture you get "Can't read that picture", and the app keeps working (seen on a PC with the phone's system, not on a phone). With large text, a long quality name no longer makes the Activity page wider than the screen, and page titles take a second line instead of ending in "…". On its side, the page for your PIN stays at the top, so you see "Wrong PIN" also when you type on a keyboard. When the phone doesn't confirm that it's you after "Forgot PIN?", the app now says that nothing was deleted.
