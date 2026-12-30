@@ -92,10 +92,10 @@ fn row(t: &Torrent, show_server: bool) -> gtk::Box {
             parts.push(e);
         }
     }
-    let l = gtk::Label::builder().label(parts.join(" · ")).xalign(0.0).ellipsize(gtk::pango::EllipsizeMode::End).css_classes(["mono", "caption"]).build();
+    let l = gtk::Label::builder().label(parts.join(" · ")).xalign(0.0).wrap(true).wrap_mode(gtk::pango::WrapMode::WordChar).lines(2).ellipsize(gtk::pango::EllipsizeMode::End).css_classes(["mono", "caption"]).build();
     l.add_css_class(if error { "error-text" } else { "dim-label" });
     b.append(&l);
-    b.append(&gtk::Label::builder().label(speeds_line(t)).xalign(0.0).ellipsize(gtk::pango::EllipsizeMode::End).css_classes(["mono", "caption", "dim-label"]).build());
+    b.append(&gtk::Label::builder().label(speeds_line(t)).xalign(0.0).wrap(true).wrap_mode(gtk::pango::WrapMode::WordChar).lines(2).ellipsize(gtk::pango::EllipsizeMode::End).css_classes(["mono", "caption", "dim-label"]).build());
     if !t.category.is_empty() || !t.tags.is_empty() || show_server {
         let chips = adw::WrapBox::builder().child_spacing(6).line_spacing(4).build();
         if show_server {

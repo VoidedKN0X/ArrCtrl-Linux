@@ -174,7 +174,8 @@ fn main() -> gtk::glib::ExitCode {
                         ui::open_target(&w, &target);
                     }
                 }
-                "magnet" => ui::open_target(&w, &uri),
+                // (GIO makes "magnet:///?…" of "magnet:?…".)
+                "magnet" => ui::open_target(&w, &format!("magnet:?{}", uri.split_once('?').map_or("", |(_, q)| q))),
                 _ => {
                     if let Some(p) = f.path() {
                         ui::open_target(&w, &format!("torrent-file:{}", p.display()));

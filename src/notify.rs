@@ -134,10 +134,10 @@ fn sealed(key: Option<[u8; 32]>, plain: &[u8]) -> Option<Vec<u8>> {
     key.map(|k| [SEALED, &keys::seal(&k, plain)].concat())
 }
 
-fn save_seen(m: &HashMap<String, Seen>) {
+fn save_seen(key: Option<[u8; 32]>, m: &HashMap<String, Seen>) {
     let Ok(plain) = serde_json::to_vec(m) else { return };
     // (Without a key nothing is written, and never unencrypted.)
-    if let Some(bytes) = sealed(keys::get(keys::DATA, true), &plain) {
+    if let Some(bytes) = sealed(key, &plain) {
         crate::saved::tell(intact::write(&seen_path(), &bytes));
     }
 }
@@ -316,6 +316,11 @@ async fn check(p: prefs::Prefs) -> Vec<Alert> {
     let list: Vec<Server> = all.into_iter().filter(|s| !p.notify_muted.contains(&s.id)).collect();
     let refused_before: Vec<bool> = list.iter().map(|s| Api::new(s).known_refused().is_err()).collect();
     let healths = health::check_health(list.iter().filter(|s| s.kind != ServiceType::Qbittorrent).cloned().collect(), p.disk_warn_percent).await;
+    // (The key is asked for before the turn is taken: the window's "forget everything" doesn't wait behind the keyring's
+    // question.)
+    if crate::rt::aside(|| keys::find(keys::DATA, true)).is_err() {
+        return vec![];
+    }
     let mut seen = {
         let _g = SEEN_LOCK.lock();
         let Some(mut m) = load_seen() else { return vec![] };
@@ -333,9 +338,10 @@ async fn check(p: prefs::Prefs) -> Vec<Alert> {
         seen.insert(s.id.clone(), st);
         out.extend(alerts);
     }
+    let key = crate::rt::aside(|| keys::get(keys::DATA, true));
     {
         let _g = SEEN_LOCK.lock();
-        save_seen(&seen);
+        save_seen(key, &seen);
     }
     out.retain(|a| p.notify_events.iter().any(|e| e == a.event.name()));
     // (Said once, whatever is on: that server isn't asked any more until ArrCtrl is opened.)

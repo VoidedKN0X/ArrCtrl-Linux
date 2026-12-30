@@ -28,6 +28,8 @@ pub enum TestResult {
     Redirect,
     /// Nothing was sent: the saved login can't be read now. In words.
     NotAsked(String),
+    /// Nothing was sent: the saved login can't be read any more. Only signing in again helps.
+    LoginGone,
 }
 
 impl TestResult {
@@ -38,6 +40,9 @@ impl TestResult {
 
 /// What a failure means, in the connection test's terms.
 pub fn classify(e: &anyhow::Error) -> TestResult {
+    if e.downcast_ref::<super::LostLogin>().is_some() {
+        return TestResult::LoginGone;
+    }
     if super::not_asked(e) {
         return TestResult::NotAsked(e.to_string());
     }
@@ -112,6 +117,7 @@ pub fn result_text(r: &TestResult, kind: ServiceType) -> String {
         TestResult::HttpError(code) => f("The server answered with an error (HTTP {a0})", &[("a0", code)]),
         TestResult::Redirect => t("The server redirected to another address, so nothing was sent there.").into(),
         TestResult::NotAsked(why) => why.clone(),
+        TestResult::LoginGone => super::LostLogin(String::new()).to_string(),
     }
 }
 

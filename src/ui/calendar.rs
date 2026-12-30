@@ -740,7 +740,7 @@ fn entry_row(win: &Window, e: &Entry, multi: bool) -> gtk::ListBoxRow {
     icon.add_css_class("dim-label");
     icon.set_pixel_size(14);
     title.append(&icon);
-    title.append(&gtk::Label::builder().label(&e.title).xalign(0.0).ellipsize(gtk::pango::EllipsizeMode::End).css_classes(["heading"]).build());
+    title.append(&gtk::Label::builder().label(&e.title).xalign(0.0).wrap(true).wrap_mode(gtk::pango::WrapMode::WordChar).lines(3).ellipsize(gtk::pango::EllipsizeMode::End).css_classes(["heading"]).build());
     col.append(&title);
     let extra = [
         e.subtitle.clone(),
@@ -749,7 +749,7 @@ fn entry_row(win: &Window, e: &Entry, multi: bool) -> gtk::ListBoxRow {
         multi.then(|| e.server.display_name()),
     ];
     if let Some(x) = join(&extra) {
-        col.append(&gtk::Label::builder().label(x).xalign(0.0).ellipsize(gtk::pango::EllipsizeMode::End).css_classes(["caption", "dim-label"]).build());
+        col.append(&gtk::Label::builder().label(x).xalign(0.0).wrap(true).wrap_mode(gtk::pango::WrapMode::WordChar).lines(3).ellipsize(gtk::pango::EllipsizeMode::End).css_classes(["caption", "dim-label"]).build());
     }
     b.append(&col);
     let (win, e) = (win.clone(), e.clone());

@@ -54,13 +54,13 @@ fn row(h: &HistoryItem, show_server: bool) -> gtk::Box {
     r.append(&img);
     let col = gtk::Box::new(gtk::Orientation::Vertical, 2);
     col.set_hexpand(true);
-    col.append(&gtk::Label::builder().label(&h.title).xalign(0.0).ellipsize(gtk::pango::EllipsizeMode::End).css_classes(["heading"]).build());
+    col.append(&gtk::Label::builder().label(&h.title).xalign(0.0).wrap(true).wrap_mode(gtk::pango::WrapMode::WordChar).lines(2).ellipsize(gtk::pango::EllipsizeMode::End).css_classes(["heading"]).build());
     let parts: Vec<String> = [Some(label(h.kind).to_string()), h.detail.clone(), h.date.map(fmt::relative), show_server.then(|| h.server.display_name())].into_iter().flatten().collect();
     let sub = gtk::Label::builder().label(parts.join(" · ")).xalign(0.0).wrap(true).wrap_mode(gtk::pango::WrapMode::WordChar).lines(2).ellipsize(gtk::pango::EllipsizeMode::End).css_classes(["caption"]).build();
     sub.add_css_class(if bad { "error-text" } else { "dim-label" });
     col.append(&sub);
     if let Some(rel) = h.release.as_ref().filter(|r| **r != h.title) {
-        col.append(&gtk::Label::builder().label(rel).xalign(0.0).ellipsize(gtk::pango::EllipsizeMode::End).css_classes(["caption", "dim-label"]).build());
+        col.append(&gtk::Label::builder().label(rel).xalign(0.0).wrap(true).wrap_mode(gtk::pango::WrapMode::WordChar).lines(2).ellipsize(gtk::pango::EllipsizeMode::End).css_classes(["caption", "dim-label"]).build());
     }
     if bad {
         if let Some(reason) = &h.reason {

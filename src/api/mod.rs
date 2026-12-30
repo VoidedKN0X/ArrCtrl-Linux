@@ -129,9 +129,9 @@ impl std::fmt::Display for NoKey {
 }
 impl std::error::Error for NoKey {}
 
-/// The saved login can't be read any more. Nothing was sent.
+/// The saved login of this server (its id) can't be read any more. Nothing was sent.
 #[derive(Debug)]
-pub struct LostLogin;
+pub struct LostLogin(pub String);
 impl std::fmt::Display for LostLogin {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.write_str(crate::i18n::t("The saved sign-in for this server can't be read any more. Enter it again."))
@@ -329,10 +329,10 @@ impl Api {
         if !s.no_login() || s.id.is_empty() {
             return Ok(self.clone());
         }
-        match login_of(&s.id) {
+        match crate::rt::aside(|| login_of(&s.id)) {
             Login::Unread => Err(NoKey.into()),
             Login::Locked => Err(Locked.into()),
-            Login::Lost => Err(LostLogin.into()),
+            Login::Lost => Err(LostLogin(s.id.clone()).into()),
             Login::Is(now) if !self.b.draft => Ok(Api::new(&now)),
             Login::Is(_) | Login::None => Ok(self.clone()),
         }
@@ -819,6 +819,8 @@ mod login_tests {
             say(&empty.id, l);
             let e = api.get("/movie").await.unwrap_err();
             assert!(not_asked(&e) && e.to_string().contains(why), "{e}");
+            // Only a login that is gone asks for signing in again.
+            assert_eq!(test::classify(&e) == test::TestResult::LoginGone, why == "any more");
         }
         assert!(seen.lock().unwrap().is_empty());
         // The key arrives: the same one asks with the login.

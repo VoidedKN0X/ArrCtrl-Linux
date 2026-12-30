@@ -100,6 +100,8 @@ struct Pad {
     confirm: gtk::Button,
     bottom: gtk::Box,
     keys: gtk::Grid,
+    /// A PIN is being checked and the keyring takes its time: the message says so.
+    waits: Cell<bool>,
 }
 
 fn pad(title: &str) -> Rc<Pad> {
@@ -130,7 +132,7 @@ fn pad(title: &str) -> Rc<Pad> {
     let bottom = gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(6).halign(gtk::Align::Center).build();
     root.append(&confirm);
     root.append(&bottom);
-    Rc::new(Pad { root, message, room, dots, pin: Rc::new(RefCell::new(String::new())), confirm, bottom, keys })
+    Rc::new(Pad { root, message, room, dots, pin: Rc::new(RefCell::new(String::new())), confirm, bottom, keys, waits: Cell::new(false) })
 }
 
 impl Pad {
@@ -166,6 +168,17 @@ impl Pad {
     fn set_message(&self, text: &str, error: bool) {
         self.message.set_label(text);
         if error { self.message.add_css_class("error-text") } else { self.message.remove_css_class("error-text") }
+    }
+    /// Back to where the text is: on its side the page is longer than the window, and who had scrolled down to the last digits
+    /// saw neither the dots nor "Wrong PIN". (Once after a try and at a new step, never from the countdown: the page would go
+    /// up every second.)
+    fn to_top(&self) {
+        if let Some(v) = self.root.ancestor(gtk::Viewport::static_type()).and_downcast::<gtk::Viewport>() {
+            v.set_scroll_to_focus(false);
+            if let Some(a) = v.vadjustment() {
+                a.set_value(0.0);
+            }
+        }
     }
     fn shake(&self) {
         let w = self.dots.clone();
@@ -314,7 +327,7 @@ fn lockout_tick(p: &Pad, normal: &Rc<dyn Fn() -> String>) -> bool {
         p.keys.set_sensitive(false);
         true
     } else {
-        if !p.keys.is_sensitive() {
+        if !p.keys.is_sensitive() && !p.waits.get() {
             p.keys.set_sensitive(true);
             p.set_message(&normal(), false);
         }
@@ -448,7 +461,18 @@ pub fn lock_screen(win: &Window) {
             let (p, win, checking) = (p.clone(), win.clone(), checking.clone());
             rt::spawn_local(async move {
                 // Slow on purpose (it makes guessing slow too), so off the main thread.
-                let r = rt::run(async move { tokio::task::spawn_blocking(move || lock::unlock_with_pin(&entered)).await.unwrap_or(lock::PinResult::Wrong) }).await;
+                let mut check = Box::pin(rt::run(async move { tokio::task::spawn_blocking(move || lock::unlock_with_pin(&entered)).await.unwrap_or(lock::PinResult::Wrong) }));
+                let r = match glib::future_with_timeout(std::time::Duration::from_secs(3), &mut check).await {
+                    Ok(r) => r,
+                    // Its password question may be up for two minutes: the pad says what it waits for.
+                    Err(_) => {
+                        p.waits.set(true);
+                        p.set_message(t("Waiting for the keyring"), false);
+                        let r = check.await;
+                        p.waits.set(false);
+                        r
+                    }
+                };
                 checking.set(false);
                 p.keys.set_sensitive(true);
                 p.pin.borrow_mut().clear();
@@ -460,6 +484,7 @@ pub fn lock_screen(win: &Window) {
                     let left = lock::lockout_remaining();
                     p.set_message(&if left > 0 { lockout_text(left) } else { refused(r).into() }, true);
                     p.shake();
+                    p.to_top();
                 }
             });
         })
@@ -550,6 +575,7 @@ async fn owner_agrees(win: &Window, p: &Pad) -> bool {
     }
     if !yes {
         p.set_message(t("Couldn't confirm it's you. Nothing was deleted."), true);
+        p.to_top();
     }
     yes
 }
@@ -685,6 +711,7 @@ pub fn pin_request(win: &Window, req: Request, done: impl Fn() + 'static) {
             p.show_dots(0);
             p.show_confirm(false);
             p.shake();
+            p.to_top();
         })
     };
     let next: Rc<dyn Fn()> = {
@@ -794,6 +821,7 @@ pub fn pin_request(win: &Window, req: Request, done: impl Fn() + 'static) {
                         } else {
                             step.set(1);
                             p.set_message(&message(), false);
+                            p.to_top();
                         }
                     });
                 }
@@ -808,6 +836,7 @@ pub fn pin_request(win: &Window, req: Request, done: impl Fn() + 'static) {
                     p.show_confirm(false);
                     step.set(2);
                     p.set_message(&message(), false);
+                    p.to_top();
                 }
                 _ => {
                     if pin != *first.borrow() {

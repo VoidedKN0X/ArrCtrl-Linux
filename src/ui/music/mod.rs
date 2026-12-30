@@ -134,12 +134,12 @@ fn artist_row(a: &Artist, downloading: bool) -> gtk::Box {
     row.append(&square(&a.server, &lidarr::poster(a.id, false), 54));
     let col = gtk::Box::new(gtk::Orientation::Vertical, 3);
     col.set_hexpand(true);
-    col.append(&gtk::Label::builder().label(&a.name).xalign(0.0).ellipsize(gtk::pango::EllipsizeMode::End).css_classes(["heading"]).build());
+    col.append(&gtk::Label::builder().label(&a.name).xalign(0.0).wrap(true).wrap_mode(gtk::pango::WrapMode::WordChar).lines(2).ellipsize(gtk::pango::EllipsizeMode::End).css_classes(["heading"]).build());
     let mut meta = vec![p("{n} album", "{n} albums", a.album_count, &[]), format!("{}/{}", a.track_file_count, a.track_count)];
     if a.size_on_disk > 0 {
         meta.push(fmt::bytes(a.size_on_disk));
     }
-    col.append(&gtk::Label::builder().label(meta.join(" · ")).xalign(0.0).ellipsize(gtk::pango::EllipsizeMode::End).css_classes(["mono", "dim-label", "caption"]).build());
+    col.append(&gtk::Label::builder().label(meta.join(" · ")).xalign(0.0).wrap(true).wrap_mode(gtk::pango::WrapMode::WordChar).lines(2).ellipsize(gtk::pango::EllipsizeMode::End).css_classes(["mono", "dim-label", "caption"]).build());
     col.append(&w::progress(a.progress(), if a.monitored && !a.complete() { "accent" } else { "" }));
     let chips = adw::WrapBox::builder().child_spacing(6).line_spacing(4).build();
     if downloading {

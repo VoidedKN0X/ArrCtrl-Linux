@@ -33,9 +33,8 @@ fn tab_bar(stack: &adw::ViewStack, tabs: &[(&'static str, &'static str, &'static
     let mut parts: Vec<(&'static str, gtk::Button, gtk::Label)> = vec![];
     for (name, title, icon_name) in tabs {
         let img = gtk::Image::from_icon_name(icon_name);
-        // Long names (Dutch "Activiteit", German "Aktivität") shorten with "…" before the bar gets
-        // wider than the phone.
-        let label = gtk::Label::builder().label(*title).css_classes(["ctrl-tab-label"]).ellipsize(gtk::pango::EllipsizeMode::End).max_width_chars(10).build();
+        // Long names (Dutch "Activiteit", German "Aktivität") get smaller letters before the bar gets wider than the phone.
+        let label = gtk::Label::builder().label(*title).css_classes(["ctrl-tab-label"]).ellipsize(gtk::pango::EllipsizeMode::End).build();
         let inner = gtk::Box::new(gtk::Orientation::Horizontal, 8);
         inner.set_halign(gtk::Align::Center);
         inner.append(&img);
@@ -53,6 +52,7 @@ fn tab_bar(stack: &adw::ViewStack, tabs: &[(&'static str, &'static str, &'static
             st.set_visible_child_name(n);
         });
         bar.append(&b);
+        crate::ui::widgets::tab_fits(&bar, &label);
         parts.push((name, b, label));
     }
     let update = move |st: &adw::ViewStack| {

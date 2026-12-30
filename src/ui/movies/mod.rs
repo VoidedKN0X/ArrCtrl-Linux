@@ -62,8 +62,9 @@ pub fn badge_chip(b: Badge) -> gtk::Label {
     }
 }
 
-/// Inline card for one server that couldn't be reached (ServerErrorCard).
-pub fn server_error_card(server: &Server, result: &TestResult) -> gtk::Widget {
+/// Inline card for one server that couldn't be reached (ServerErrorCard), with a button to ask it again. For a login that
+/// is gone from this phone only signing in again helps: then the button opens the server's page.
+fn server_error_card(server: &Server, result: &TestResult, again: impl Fn() + 'static) -> gtk::Widget {
     let b = gtk::Box::new(gtk::Orientation::Horizontal, 12);
     b.add_css_class("ctrl-card");
     b.set_margin_start(14);
@@ -77,6 +78,26 @@ pub fn server_error_card(server: &Server, result: &TestResult) -> gtk::Widget {
     col.set_hexpand(true);
     col.append(&gtk::Label::builder().label(server.display_name()).xalign(0.0).css_classes(["heading"]).build());
     col.append(&w::text(&result_text(result, server.kind), &["dim-label", "caption"]));
+    let gone = *result == TestResult::LoginGone;
+    let button = gtk::Button::builder().label(if gone { t("Sign in again") } else { t("Try again") }).css_classes(["pill"]).halign(gtk::Align::Start).margin_top(8).build();
+    if let Some(l) = button.child().and_downcast::<gtk::Label>() {
+        l.set_wrap(true);
+        l.set_natural_wrap_mode(gtk::NaturalWrapMode::None);
+    }
+    let id = server.id.clone();
+    button.connect_clicked(move |_| {
+        if gone {
+            if let Some(w) = Window::current() {
+                crate::ui::server_edit::open_edit(&w, &id);
+            }
+            return;
+        }
+        // Somebody asked for it: a sign-in that was refused goes out once more, and the keyring may show its question again.
+        crate::refused::start_anew();
+        crate::data::guard::ask_again();
+        again();
+    });
+    col.append(&button);
     b.append(&col);
     b.append(&w::dot("error"));
     b.upcast()
@@ -616,7 +637,12 @@ fn show_content(lib: &Rc<Lib>) {
         crate::ui::release::removed(&c);
     }
     if let (Some(e), Some(s)) = (lib.error.borrow().as_ref(), lib.server()) {
-        lib.banner.append(&server_error_card(&s, e));
+        let weak = Rc::downgrade(lib);
+        lib.banner.append(&server_error_card(&s, e, move || {
+            if let Some(lib) = weak.upgrade() {
+                load(&lib, false);
+            }
+        }));
     }
     lib.banner.set_visible(lib.banner.first_child().is_some());
     if !lib.loaded.get() {
@@ -652,7 +678,7 @@ fn long_press(lib: &Rc<Lib>, widget: &impl IsA<gtk::Widget>, li: &gtk::ListItem)
 }
 
 /// Replaces the picture in `o` and drops the old overlays.
-fn reset_overlay(o: &gtk::Overlay, pic: &gtk::Picture) {
+fn reset_overlay(o: &gtk::Overlay, pic: &impl IsA<gtk::Widget>) {
     let mut c = o.first_child();
     while let Some(w) = c {
         c = w.next_sibling();
@@ -677,7 +703,7 @@ fn setup_factories(lib: &Rc<Lib>) {
             let o = gtk::Overlay::new();
             o.set_size_request(104, 156);
             b.append(&o);
-            b.append(&gtk::Label::builder().xalign(0.0).ellipsize(gtk::pango::EllipsizeMode::End).css_classes(["heading"]).margin_top(6).build());
+            b.append(&gtk::Label::builder().xalign(0.0).wrap(true).wrap_mode(gtk::pango::WrapMode::WordChar).lines(2).ellipsize(gtk::pango::EllipsizeMode::End).css_classes(["heading"]).margin_top(6).build());
             b.append(&gtk::Label::builder().xalign(0.0).css_classes(["dim-label", "mono", "caption"]).build());
             long_press(&lib, &b, li);
             li.set_child(Some(&b));
@@ -697,7 +723,8 @@ fn setup_factories(lib: &Rc<Lib>) {
             // A fresh picture per bind, so a late image never lands on a recycled tile.
             let pic = crate::ui::images::poster(&m.server, &radarr::poster(m.id, false), 104, "poster");
             pic.set_tooltip_text(Some(&m.title));
-            reset_overlay(&o, &pic);
+            reset_overlay(&o, &crate::ui::images::poster_room(104));
+            o.add_overlay(&pic);
             let chip = badge_chip(badge(&m, lib.downloading.borrow().contains(&m.id)));
             chip.set_halign(gtk::Align::Start);
             chip.set_valign(gtk::Align::End);
@@ -740,8 +767,8 @@ fn setup_factories(lib: &Rc<Lib>) {
             let col = gtk::Box::new(gtk::Orientation::Vertical, 3);
             col.set_valign(gtk::Align::Center);
             col.set_hexpand(true);
-            col.append(&gtk::Label::builder().xalign(0.0).ellipsize(gtk::pango::EllipsizeMode::End).css_classes(["heading"]).build());
-            col.append(&gtk::Label::builder().xalign(0.0).ellipsize(gtk::pango::EllipsizeMode::End).css_classes(["dim-label", "caption"]).build());
+            col.append(&gtk::Label::builder().xalign(0.0).wrap(true).wrap_mode(gtk::pango::WrapMode::WordChar).lines(2).ellipsize(gtk::pango::EllipsizeMode::End).css_classes(["heading"]).build());
+            col.append(&gtk::Label::builder().xalign(0.0).wrap(true).wrap_mode(gtk::pango::WrapMode::WordChar).lines(2).ellipsize(gtk::pango::EllipsizeMode::End).css_classes(["dim-label", "caption"]).build());
             col.append(&gtk::Box::new(gtk::Orientation::Horizontal, 6));
             row.append(&col);
             long_press(&lib, &row, li);

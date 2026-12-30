@@ -182,7 +182,7 @@ fn tile(label: &str, value: &str) -> gtk::Box {
     b.add_css_class("stat-tile");
     b.set_hexpand(true);
     b.append(&gtk::Label::builder().label(value).xalign(0.0).css_classes(["stat-value"]).build());
-    b.append(&gtk::Label::builder().label(label).xalign(0.0).wrap(true).wrap_mode(gtk::pango::WrapMode::WordChar).lines(2).ellipsize(gtk::pango::EllipsizeMode::End).css_classes(["stat-label"]).build());
+    b.append(&gtk::Label::builder().label(label).xalign(0.0).wrap(true).wrap_mode(gtk::pango::WrapMode::WordChar).lines(3).ellipsize(gtk::pango::EllipsizeMode::End).css_classes(["stat-label"]).build());
     b
 }
 

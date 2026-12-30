@@ -431,7 +431,8 @@ fn factory(state: &Rc<State>, grid: bool) -> gtk::SignalListItemFactory {
             let o = gtk::Overlay::new();
             let pic = images::poster(&server, &sonarr::poster(s.id, false), 108, "poster");
             pic.set_hexpand(true);
-            o.set_child(Some(&pic));
+            o.set_child(Some(&images::poster_room(108)));
+            o.add_overlay(&pic);
             if downloading {
                 let c = w::chip(t("Downloading"), "accent");
                 c.set_halign(gtk::Align::Start);
@@ -455,7 +456,7 @@ fn factory(state: &Rc<State>, grid: bool) -> gtk::SignalListItemFactory {
             }
             root.append(&o);
             root.append(&progress_bar(s.progress(), progress_kind(&s)));
-            root.append(&gtk::Label::builder().label(&s.title).xalign(0.0).ellipsize(gtk::pango::EllipsizeMode::End).css_classes(["heading"]).build());
+            root.append(&gtk::Label::builder().label(&s.title).xalign(0.0).wrap(true).wrap_mode(gtk::pango::WrapMode::WordChar).lines(2).ellipsize(gtk::pango::EllipsizeMode::End).css_classes(["heading"]).build());
             root.append(&gtk::Label::builder().label(&counts).xalign(0.0).css_classes(["mono", "dim-label", "caption"]).build());
         } else {
             let o = gtk::Overlay::new();
@@ -468,7 +469,7 @@ fn factory(state: &Rc<State>, grid: bool) -> gtk::SignalListItemFactory {
             let col = gtk::Box::new(gtk::Orientation::Vertical, 3);
             col.set_hexpand(true);
             col.set_valign(gtk::Align::Center);
-            col.append(&gtk::Label::builder().label(&s.title).xalign(0.0).ellipsize(gtk::pango::EllipsizeMode::End).css_classes(["heading"]).build());
+            col.append(&gtk::Label::builder().label(&s.title).xalign(0.0).wrap(true).wrap_mode(gtk::pango::WrapMode::WordChar).lines(2).ellipsize(gtk::pango::EllipsizeMode::End).css_classes(["heading"]).build());
             let meta = [
                 s.year.map(|y| y.to_string()),
                 s.network.clone(),
@@ -480,7 +481,7 @@ fn factory(state: &Rc<State>, grid: bool) -> gtk::SignalListItemFactory {
             .flatten()
             .collect::<Vec<_>>()
             .join(" · ");
-            col.append(&gtk::Label::builder().label(&meta).xalign(0.0).ellipsize(gtk::pango::EllipsizeMode::End).css_classes(["caption", "dim-label"]).build());
+            col.append(&gtk::Label::builder().label(&meta).xalign(0.0).wrap(true).wrap_mode(gtk::pango::WrapMode::WordChar).lines(2).ellipsize(gtk::pango::EllipsizeMode::End).css_classes(["caption", "dim-label"]).build());
             let pr = gtk::Box::new(gtk::Orientation::Horizontal, 8);
             let bar = progress_bar(s.progress(), progress_kind(&s));
             bar.set_hexpand(true);

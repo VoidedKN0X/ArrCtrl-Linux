@@ -112,6 +112,14 @@ pub fn poster(server: &Server, path: &str, width: i32, css: &str) -> gtk::Pictur
     pic
 }
 
+/// The room of a poster in a grid: the picture lies over it and can't make a tile higher than the ones beside it, whose
+/// titles have more lines.
+pub fn poster_room(width: i32) -> gtk::Box {
+    let space = gtk::Box::new(gtk::Orientation::Vertical, 0);
+    space.set_size_request(width, width * 3 / 2);
+    space
+}
+
 /// A poster exactly `width` wide (2:3), whatever the picture's own size: a header box hands a plain
 /// picture its natural width (the image's), which made the series page's poster larger than 110 px.
 pub fn poster_fixed(server: &Server, path: &str, width: i32) -> gtk::Overlay {

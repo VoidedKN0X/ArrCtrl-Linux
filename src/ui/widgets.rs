@@ -37,13 +37,44 @@ pub fn back_bar() -> adw::HeaderBar {
     header
 }
 
+/// Smaller letters when the widest word of `l` is wider than `room`.
+pub fn word_fits(l: &gtk::Label, room: i32) {
+    l.set_attributes(None);
+    l.set_wrap_mode(gtk::pango::WrapMode::Word);
+    let mut scale = 1.0;
+    for _ in 0..3 {
+        let word = l.measure(gtk::Orientation::Horizontal, -1).0;
+        if word <= room || room <= 0 {
+            break;
+        }
+        scale = f64::max(scale * room as f64 / word as f64 * 0.98, 0.65);
+        let small = gtk::pango::AttrList::new();
+        small.insert(gtk::pango::AttrFloat::new_scale(scale));
+        l.set_attributes(Some(&small));
+    }
+    l.set_wrap_mode(gtk::pango::WrapMode::WordChar);
+}
+
+/// The name in the tab bar's pill: smaller letters when the bar, with the icons beside it, would be wider than the window.
+pub fn tab_fits(bar: &gtk::Box, name: &gtk::Label) {
+    let bar = bar.downgrade();
+    crate::ui::fit::when_sized(name, move |l, width| {
+        let Some(bar) = bar.upgrade() else { return };
+        l.set_attributes(None);
+        l.set_ellipsize(gtk::pango::EllipsizeMode::None);
+        let wide = |w: &gtk::Widget| w.measure(gtk::Orientation::Horizontal, -1).0;
+        word_fits(l, width - 16 - (wide(bar.upcast_ref()) - wide(l.upcast_ref())));
+        l.set_ellipsize(gtk::pango::EllipsizeMode::End);
+    });
+}
+
 /// A pushed screen with Android's CtrlDetailTopBar: a 44 square back button, the title on the left
 /// (titleLarge, following the page's title when it changes), actions on the right (pack_end);
 /// `content` below (put it in [scroll] yourself when it should scroll). Returns the page and its
 /// header (for actions).
 pub fn page(title: &str, content: &impl IsA<gtk::Widget>) -> (adw::NavigationPage, adw::HeaderBar) {
     let header = back_bar();
-    let label = gtk::Label::builder().label(title).xalign(0.0).wrap(true).wrap_mode(gtk::pango::WrapMode::WordChar).natural_wrap_mode(gtk::NaturalWrapMode::None).lines(2).ellipsize(gtk::pango::EllipsizeMode::End).css_classes(["back-title"]).valign(gtk::Align::Center).build();
+    let label = gtk::Label::builder().label(title).xalign(0.0).wrap(true).wrap_mode(gtk::pango::WrapMode::WordChar).natural_wrap_mode(gtk::NaturalWrapMode::None).lines(if gtk::Settings::default().is_some_and(|s| s.gtk_xft_dpi() > 98304 * 5 / 4) { 3 } else { 2 }).ellipsize(gtk::pango::EllipsizeMode::End).css_classes(["back-title"]).valign(gtk::Align::Center).build();
     header.pack_start(&super::title_slot::Slot::around(&label));
     let tv = adw::ToolbarView::new();
     tv.add_top_bar(&header);
@@ -80,7 +111,7 @@ pub fn tab_title(text: &str) -> gtk::Label {
 /// Section label (CtrlLabel): the system monospace font, small, in the muted colour. Since Pulse
 /// it keeps the text's own case.
 pub fn label(text: &str) -> gtk::Label {
-    gtk::Label::builder().label(text).xalign(0.0).css_classes(["ctrl-label"]).ellipsize(gtk::pango::EllipsizeMode::End).build()
+    gtk::Label::builder().label(text).xalign(0.0).css_classes(["ctrl-label"]).wrap(true).wrap_mode(gtk::pango::WrapMode::WordChar).lines(3).ellipsize(gtk::pango::EllipsizeMode::End).build()
 }
 
 /// A row's icon in its small rounded tile (GroupRow: 36, corners 12, icon 18, the raised tone).
@@ -386,6 +417,8 @@ pub fn empty_with_button(icon: &str, title: &str, body: Option<&str>, button: &s
     b.connect_clicked(move |_| {
         // Somebody asked for it: a sign-in that was refused goes out once more.
         crate::refused::start_anew();
+        // (Perhaps only the keyring is silent: it may show its password question again.)
+        crate::data::guard::ask_again();
         on();
     });
     s.set_child(Some(&b));
@@ -403,8 +436,17 @@ pub fn loading() -> gtk::Widget {
     s.upcast()
 }
 
-/// "Couldn't load this" with the reason and a Retry button.
+/// "Couldn't load this" with the reason and a Retry button. For a login that is gone from this phone only signing in
+/// again helps: then the button opens the server's page, with its address filled in.
 pub fn error_view(err: &anyhow::Error, retry: impl Fn() + 'static) -> adw::StatusPage {
+    if let Some(crate::api::LostLogin(id)) = err.downcast_ref() {
+        let id = id.clone();
+        return empty_with_button("dialog-warning-symbolic", t("Couldn't load this"), Some(&crate::ui::util::humanize(err)), t("Sign in again"), move || {
+            if let Some(w) = crate::ui::window::Window::current() {
+                crate::ui::server_edit::open_edit(&w, &id);
+            }
+        });
+    }
     empty_with_button("dialog-warning-symbolic", t("Couldn't load this"), Some(&crate::ui::util::humanize(err)), t("Retry"), retry)
 }
 
@@ -551,7 +593,10 @@ pub fn cta(label: &str, icon: Option<&str>, on: impl Fn(&gtk::Button) + 'static)
 pub fn icon_button(icon: &str, tooltip: &str, on: impl Fn(&gtk::Button) + 'static) -> gtk::Button {
     let b = gtk::Button::builder().icon_name(icon).tooltip_text(tooltip).css_classes(["flat"]).build();
     if icon == "view-refresh-symbolic" {
-        b.connect_clicked(|_| crate::refused::start_anew());
+        b.connect_clicked(|_| {
+            crate::refused::start_anew();
+            crate::data::guard::ask_again();
+        });
     }
     b.connect_clicked(on);
     b

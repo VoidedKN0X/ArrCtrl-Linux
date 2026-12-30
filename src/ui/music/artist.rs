@@ -259,9 +259,9 @@ fn album_row(win: &Window, api: &Api, al: &Album, reload: &Rc<dyn Fn()>) -> gtk:
     let col = gtk::Box::new(gtk::Orientation::Vertical, 3);
     col.set_hexpand(true);
     col.set_valign(gtk::Align::Center);
-    col.append(&gtk::Label::builder().label(&al.title).xalign(0.0).ellipsize(gtk::pango::EllipsizeMode::End).build());
+    col.append(&gtk::Label::builder().label(&al.title).xalign(0.0).wrap(true).wrap_mode(gtk::pango::WrapMode::WordChar).lines(2).ellipsize(gtk::pango::EllipsizeMode::End).build());
     let meta = [al.year().map(|y| y.to_string()), al.album_type.clone(), (al.track_count > 0).then(|| format!("{}/{}", al.track_file_count, al.track_count))].into_iter().flatten().collect::<Vec<_>>().join(" · ");
-    col.append(&gtk::Label::builder().label(meta).ellipsize(gtk::pango::EllipsizeMode::End).xalign(0.0).css_classes(["mono", "dim-label", "caption"]).build());
+    col.append(&gtk::Label::builder().label(meta).wrap(true).wrap_mode(gtk::pango::WrapMode::WordChar).lines(2).ellipsize(gtk::pango::EllipsizeMode::End).xalign(0.0).css_classes(["mono", "dim-label", "caption"]).build());
     if al.monitored && al.track_count > 0 {
         col.append(&w::progress(al.progress(), if al.complete() { "" } else { "accent" }));
     }
