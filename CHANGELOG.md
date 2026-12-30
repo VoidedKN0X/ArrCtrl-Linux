@@ -4,6 +4,16 @@ What changed in each release of ArrCtrl for Linux, newest first. Every release o
 
 This file follows the release list in the app's AppStream metadata (`data/com.vknxworks.ArrCtrl.metainfo.xml`), which is what GNOME Software shows.
 
+## v1.0.32 (2026-12-30)
+
+**Fixed: two quick taps on "Try again".** When a server that didn't answer came back, the second tap opened the film that had just appeared under your finger. The list now waits a moment before it takes its place.
+
+**Large text:** a torrent's facts stand under their names instead of in a narrow column, the hints in empty fields and long page titles get smaller instead of being cut off or broken, the descriptions in the settings show their whole text, and names in lists take up to three lines.
+
+**Also:** "Downloaded" and its translations fit on the posters, small covers keep their size beside long names, and the refresh button of Series stands on the right as on the other pages.
+
+Tested on a Fairphone 6: updating over 1.0.31 with an app PIN, a wrong and a right PIN, five starts from the lock page, and large text. The rest was seen in the same system on a PC, with made-up servers; the start was repeated 200 times there. Turning the phone itself and a finger on the screen were not tried.
+
 ## v1.0.31 (2026-12-30)
 
 **Fixed: magnet links from other apps.** A magnet link that you opened with ArrCtrl was put on the "Add torrent" page in a form that couldn't be added: the button stayed grey. It can be added now.

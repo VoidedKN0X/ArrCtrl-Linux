@@ -95,6 +95,12 @@
   </screenshots>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="1.0.32" date="2026-12-30">
+      <description>
+        <p>When a server that didn't answer came back, the second tap opened the film that had just appeared under your finger. The list now waits a moment before it takes its place.</p>
+      </description>
+      <url type="details">https://github.com/VoidedKN0X/ArrCtrl-Linux/releases/tag/v1.0.32</url>
+    </release>
     <release version="1.0.31" date="2026-12-30">
       <description>
         <p>A magnet link that you opened with ArrCtrl was put on the "Add torrent" page in a form that couldn't be added: the button stayed grey. It can be added now.</p>
