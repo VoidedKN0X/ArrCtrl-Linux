@@ -45,6 +45,7 @@ pub mod subtitles;
 pub mod util;
 pub mod wanted;
 pub mod widgets;
+pub mod title_slot;
 pub mod touchtext;
 pub mod stays;
 pub mod window;

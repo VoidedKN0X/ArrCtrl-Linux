@@ -72,7 +72,7 @@ fn row(q: &QueueItem, show_server: bool) -> gtk::Box {
         b.append(&gtk::Label::builder().label(sub.join(" · ")).xalign(0.0).ellipsize(gtk::pango::EllipsizeMode::End).css_classes(["caption", "dim-label"]).build());
     }
     b.append(&w::progress(q.progress(), if q.has_warning() { "error" } else { "accent" }));
-    let line = gtk::Box::new(gtk::Orientation::Horizontal, 8);
+    let line = adw::WrapBox::builder().child_spacing(8).line_spacing(4).build();
     if let Some(ql) = &q.quality {
         line.append(&w::chip(ql, ""));
     }
@@ -80,7 +80,7 @@ fn row(q: &QueueItem, show_server: bool) -> gtk::Box {
     if let Some(e) = fmt::eta(q.eta_seconds) {
         parts.push(f("{a0} left", &[("a0", &e)]));
     }
-    let l = gtk::Label::builder().label(parts.join(" · ")).xalign(0.0).ellipsize(gtk::pango::EllipsizeMode::End).css_classes(["mono", "caption"]).build();
+    let l = gtk::Label::builder().label(parts.join(" · ")).xalign(0.0).wrap(true).wrap_mode(gtk::pango::WrapMode::WordChar).natural_wrap_mode(gtk::NaturalWrapMode::None).css_classes(["mono", "caption"]).build();
     l.add_css_class(if q.has_warning() { "error-text" } else { "dim-label" });
     line.append(&l);
     b.append(&line);

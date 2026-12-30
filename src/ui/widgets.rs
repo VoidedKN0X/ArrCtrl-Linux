@@ -43,8 +43,8 @@ pub fn back_bar() -> adw::HeaderBar {
 /// header (for actions).
 pub fn page(title: &str, content: &impl IsA<gtk::Widget>) -> (adw::NavigationPage, adw::HeaderBar) {
     let header = back_bar();
-    let label = gtk::Label::builder().label(title).xalign(0.0).ellipsize(gtk::pango::EllipsizeMode::End).css_classes(["back-title"]).valign(gtk::Align::Center).build();
-    header.pack_start(&label);
+    let label = gtk::Label::builder().label(title).xalign(0.0).wrap(true).wrap_mode(gtk::pango::WrapMode::WordChar).natural_wrap_mode(gtk::NaturalWrapMode::None).lines(2).ellipsize(gtk::pango::EllipsizeMode::End).css_classes(["back-title"]).valign(gtk::Align::Center).build();
+    header.pack_start(&super::title_slot::Slot::around(&label));
     let tv = adw::ToolbarView::new();
     tv.add_top_bar(&header);
     tv.set_content(Some(content));
@@ -475,6 +475,13 @@ impl<T: Send + 'static> Loader<T> {
 /// A small rounded chip ("Downloaded", "4K"). `kind`: "", "accent", "strong", "error", "warning", "ok".
 pub fn chip(text: &str, kind: &str) -> gtk::Label {
     let l = gtk::Label::builder().label(text).css_classes(["chip"]).valign(gtk::Align::Center).build();
+    // (A long name of a quality or a tag: it made the whole page wider than the screen.)
+    if text.chars().count() > 20 {
+        l.set_wrap(true);
+        l.set_wrap_mode(gtk::pango::WrapMode::WordChar);
+        l.set_natural_wrap_mode(gtk::NaturalWrapMode::None);
+        l.set_xalign(0.0);
+    }
     if !kind.is_empty() {
         l.add_css_class(&format!("chip-{kind}"));
     }

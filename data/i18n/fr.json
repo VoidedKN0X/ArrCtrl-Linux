@@ -178,7 +178,6 @@
 "Couldn't save the PIN. Try again.": "Impossible d'enregistrer le code PIN. Réessayez.",
 "Couldn't save the backup": "Impossible d'enregistrer la sauvegarde",
 "Couldn't set up fingerprint unlock": "Impossible de configurer le déverrouillage par empreinte",
-"Couldn't show the screen lock prompt": "Impossible d'afficher le verrouillage d'écran",
 "Couldn't unlock with your fingerprint. Use your PIN.": "Impossible de déverrouiller avec votre empreinte. Utilisez votre code PIN.",
 "Custom format scores": "Scores des formats personnalisés",
 "Custom formats": "Formats personnalisés",
@@ -992,5 +991,7 @@
 "What you saved before can't be opened right now. Nothing was deleted. Close the app and open it again.": "Ce que vous aviez enregistré ne peut pas être ouvert pour l'instant. Rien n'a été supprimé. Fermez l'appli et rouvrez-la.",
 "They're encrypted, and this phone's keyring doesn't answer. They come back as soon as it does. Nothing was deleted.": "Ils sont chiffrés, et le trousseau de ce téléphone ne répond pas. Ils reviennent dès qu'il répond. Rien n'a été supprimé.",
 "Not known if this was done: no answer. Check on the server first.": "Résultat inconnu : pas de réponse. Vérifiez d'abord sur le serveur.",
-"This probably wasn't done: a web page came back instead of the server's answer. Is a proxy asking you to sign in?": "Cela n'a probablement pas été fait : une page web est arrivée à la place de la réponse du serveur. Un proxy demande-t-il une connexion ?"
+"This probably wasn't done: a web page came back instead of the server's answer. Is a proxy asking you to sign in?": "Cela n'a probablement pas été fait : une page web est arrivée à la place de la réponse du serveur. Un proxy demande-t-il une connexion ?",
+"Confirm with your phone's password": "Confirmez avec le mot de passe de votre téléphone",
+"Couldn't confirm it's you. Nothing was deleted.": "Impossible de confirmer que c'est vous. Rien n'a été supprimé."
 }
