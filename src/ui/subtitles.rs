@@ -477,6 +477,7 @@ fn language_picker(win: &Window, api: &Api, on_pick: Rc<dyn Fn(BazarrLanguage, b
         let enabled: Vec<BazarrLanguage> = all.iter().filter(|l| l.enabled).cloned().collect();
         let show_all = Rc::new(std::cell::Cell::new(enabled.is_empty()));
         let query = gtk::SearchEntry::builder().placeholder_text(t("Find a language")).build();
+        crate::ui::hint::fits(&query);
         let hint = widgets::text(t("Providers may not have subtitles in languages you haven't turned on in Bazarr."), &["dim-label", "caption"]);
         let list = gtk::ListBox::builder().selection_mode(gtk::SelectionMode::None).css_classes(["boxed-list"]).build();
         let sc = gtk::ScrolledWindow::builder().hscrollbar_policy(gtk::PolicyType::Never).min_content_height(220).max_content_height(300).propagate_natural_height(true).child(&list).build();

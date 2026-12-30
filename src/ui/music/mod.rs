@@ -43,12 +43,16 @@ fn filter_label(f: Filter) -> &'static str {
     }
 }
 
-/// A square picture (artist posters and album covers).
-pub(crate) fn square(server: &servers::Server, path: &str, size: i32) -> gtk::Picture {
-    let pic = gtk::Picture::builder().content_fit(gtk::ContentFit::Cover).css_classes(["poster-small"]).overflow(gtk::Overflow::Hidden).valign(gtk::Align::Center).build();
-    pic.set_size_request(size, size);
+/// A square picture (artist posters and album covers), exactly `size` wide: a picture on its own grew with a row that got
+/// higher, and took the room of the name beside it.
+pub(crate) fn square(server: &servers::Server, path: &str, size: i32) -> gtk::Overlay {
+    let pic = gtk::Picture::builder().content_fit(gtk::ContentFit::Cover).css_classes(["poster-small"]).overflow(gtk::Overflow::Hidden).build();
     images::load(&pic, server, path);
-    pic
+    let room = gtk::Box::new(gtk::Orientation::Vertical, 0);
+    room.set_size_request(size, size);
+    let o = gtk::Overlay::builder().child(&room).halign(gtk::Align::Start).valign(gtk::Align::Center).build();
+    o.add_overlay(&pic);
+    o
 }
 
 pub(crate) fn history_label(k: HistoryKind) -> &'static str {
@@ -134,12 +138,12 @@ fn artist_row(a: &Artist, downloading: bool) -> gtk::Box {
     row.append(&square(&a.server, &lidarr::poster(a.id, false), 54));
     let col = gtk::Box::new(gtk::Orientation::Vertical, 3);
     col.set_hexpand(true);
-    col.append(&gtk::Label::builder().label(&a.name).xalign(0.0).wrap(true).wrap_mode(gtk::pango::WrapMode::WordChar).lines(2).ellipsize(gtk::pango::EllipsizeMode::End).css_classes(["heading"]).build());
+    col.append(&gtk::Label::builder().label(&a.name).xalign(0.0).wrap(true).wrap_mode(gtk::pango::WrapMode::WordChar).lines(crate::ui::widgets::name_lines()).ellipsize(gtk::pango::EllipsizeMode::End).css_classes(["heading"]).build());
     let mut meta = vec![p("{n} album", "{n} albums", a.album_count, &[]), format!("{}/{}", a.track_file_count, a.track_count)];
     if a.size_on_disk > 0 {
         meta.push(fmt::bytes(a.size_on_disk));
     }
-    col.append(&gtk::Label::builder().label(meta.join(" · ")).xalign(0.0).wrap(true).wrap_mode(gtk::pango::WrapMode::WordChar).lines(2).ellipsize(gtk::pango::EllipsizeMode::End).css_classes(["mono", "dim-label", "caption"]).build());
+    col.append(&gtk::Label::builder().label(meta.join(" · ")).xalign(0.0).wrap(true).wrap_mode(gtk::pango::WrapMode::WordChar).lines(w::name_lines()).ellipsize(gtk::pango::EllipsizeMode::End).css_classes(["mono", "dim-label", "caption"]).build());
     col.append(&w::progress(a.progress(), if a.monitored && !a.complete() { "accent" } else { "" }));
     let chips = adw::WrapBox::builder().child_spacing(6).line_spacing(4).build();
     if downloading {
@@ -183,6 +187,7 @@ pub fn open_music(win: &Window) {
     let load_hook: Hook = Rc::new(RefCell::new(None));
 
     let search_entry = gtk::SearchEntry::builder().placeholder_text(t("Search artists")).margin_start(14).margin_end(14).margin_top(4).margin_bottom(4).visible(false).build();
+    crate::ui::hint::fits(&search_entry);
     let list_box = gtk::Box::new(gtk::Orientation::Vertical, 0);
     list_box.set_vexpand(true);
 

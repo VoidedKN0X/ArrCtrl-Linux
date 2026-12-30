@@ -240,7 +240,9 @@ fn password_dialog(win: &Window, title: &str, body: &str, confirm: &str, repeat:
     let d = adw::AlertDialog::new(Some(title), Some(body));
     let b = gtk::Box::new(gtk::Orientation::Vertical, 8);
     let p1 = gtk::PasswordEntry::builder().show_peek_icon(true).placeholder_text(t("Password")).activates_default(true).build();
+    crate::ui::hint::fits(&p1);
     let p2 = gtk::PasswordEntry::builder().show_peek_icon(true).placeholder_text(t("Password again")).activates_default(true).visible(repeat).build();
+    crate::ui::hint::fits(&p2);
     let err = widgets::text("", &["error-text", "caption"]);
     err.set_visible(false);
     b.append(&p1);

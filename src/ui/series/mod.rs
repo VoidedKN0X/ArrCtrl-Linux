@@ -437,9 +437,8 @@ fn factory(state: &Rc<State>, grid: bool) -> gtk::SignalListItemFactory {
                 let c = w::chip(t("Downloading"), "accent");
                 c.set_halign(gtk::Align::Start);
                 c.set_valign(gtk::Align::End);
-                c.add_css_class("poster-overlay");
-                c.set_ellipsize(gtk::pango::EllipsizeMode::End);
                 o.add_overlay(&c);
+                w::on_poster(&c);
             }
             if !s.monitored {
                 let i = gtk::Image::from_icon_name("non-starred-symbolic");
@@ -456,11 +455,12 @@ fn factory(state: &Rc<State>, grid: bool) -> gtk::SignalListItemFactory {
             }
             root.append(&o);
             root.append(&progress_bar(s.progress(), progress_kind(&s)));
-            root.append(&gtk::Label::builder().label(&s.title).xalign(0.0).wrap(true).wrap_mode(gtk::pango::WrapMode::WordChar).lines(2).ellipsize(gtk::pango::EllipsizeMode::End).css_classes(["heading"]).build());
+            root.append(&gtk::Label::builder().label(&s.title).xalign(0.0).wrap(true).wrap_mode(gtk::pango::WrapMode::WordChar).lines(crate::ui::widgets::name_lines()).ellipsize(gtk::pango::EllipsizeMode::End).css_classes(["heading"]).build());
             root.append(&gtk::Label::builder().label(&counts).xalign(0.0).css_classes(["mono", "dim-label", "caption"]).build());
         } else {
             let o = gtk::Overlay::new();
-            o.set_child(Some(&images::poster(&server, &sonarr::poster(s.id, false), 54, "poster-small")));
+            o.set_child(Some(&images::poster_room(54)));
+            o.add_overlay(&images::poster(&server, &sonarr::poster(s.id, false), 54, "poster-small"));
             if selected {
                 o.add_overlay(&check());
             }
@@ -469,7 +469,7 @@ fn factory(state: &Rc<State>, grid: bool) -> gtk::SignalListItemFactory {
             let col = gtk::Box::new(gtk::Orientation::Vertical, 3);
             col.set_hexpand(true);
             col.set_valign(gtk::Align::Center);
-            col.append(&gtk::Label::builder().label(&s.title).xalign(0.0).wrap(true).wrap_mode(gtk::pango::WrapMode::WordChar).lines(2).ellipsize(gtk::pango::EllipsizeMode::End).css_classes(["heading"]).build());
+            col.append(&gtk::Label::builder().label(&s.title).xalign(0.0).wrap(true).wrap_mode(gtk::pango::WrapMode::WordChar).lines(crate::ui::widgets::name_lines()).ellipsize(gtk::pango::EllipsizeMode::End).css_classes(["heading"]).build());
             let meta = [
                 s.year.map(|y| y.to_string()),
                 s.network.clone(),
@@ -481,7 +481,7 @@ fn factory(state: &Rc<State>, grid: bool) -> gtk::SignalListItemFactory {
             .flatten()
             .collect::<Vec<_>>()
             .join(" · ");
-            col.append(&gtk::Label::builder().label(&meta).xalign(0.0).wrap(true).wrap_mode(gtk::pango::WrapMode::WordChar).lines(2).ellipsize(gtk::pango::EllipsizeMode::End).css_classes(["caption", "dim-label"]).build());
+            col.append(&gtk::Label::builder().label(&meta).xalign(0.0).wrap(true).wrap_mode(gtk::pango::WrapMode::WordChar).lines(crate::ui::widgets::name_lines()).ellipsize(gtk::pango::EllipsizeMode::End).css_classes(["caption", "dim-label"]).build());
             let pr = gtk::Box::new(gtk::Orientation::Horizontal, 8);
             let bar = progress_bar(s.progress(), progress_kind(&s));
             bar.set_hexpand(true);
@@ -580,6 +580,7 @@ fn library(win: &Window, header: &adw::HeaderBar) -> gtk::Widget {
     // (In large text the count takes two lines; it made the page wider than the window.)
     let selection_count = gtk::Label::builder().hexpand(true).xalign(0.0).wrap(true).wrap_mode(gtk::pango::WrapMode::WordChar).css_classes(["heading"]).build();
     let search = gtk::SearchEntry::builder().placeholder_text(t("Search your series")).hexpand(true).build();
+    crate::ui::hint::fits(&search);
     search.set_margin_start(14);
     search.set_margin_end(14);
     search.set_margin_bottom(4);
@@ -688,7 +689,7 @@ fn library(win: &Window, header: &adw::HeaderBar) -> gtk::Widget {
     }
     title_row.set_margin_end(8);
     let st = state.clone();
-    header.pack_start(&w::icon_button("view-refresh-symbolic", t("Retry"), move |_| st.load()));
+    header.pack_end(&w::icon_button("view-refresh-symbolic", t("Retry"), move |_| st.load()));
 
     let st = state.clone();
     search.connect_search_changed(move |e| {

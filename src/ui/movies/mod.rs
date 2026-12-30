@@ -64,7 +64,7 @@ pub fn badge_chip(b: Badge) -> gtk::Label {
 
 /// Inline card for one server that couldn't be reached (ServerErrorCard), with a button to ask it again. For a login that
 /// is gone from this phone only signing in again helps: then the button opens the server's page.
-fn server_error_card(server: &Server, result: &TestResult, again: impl Fn() + 'static) -> gtk::Widget {
+fn server_error_card(server: &Server, result: &TestResult, again: impl Fn() + Clone + 'static) -> gtk::Widget {
     let b = gtk::Box::new(gtk::Orientation::Horizontal, 12);
     b.add_css_class("ctrl-card");
     b.set_margin_start(14);
@@ -85,7 +85,7 @@ fn server_error_card(server: &Server, result: &TestResult, again: impl Fn() + 's
         l.set_natural_wrap_mode(gtk::NaturalWrapMode::None);
     }
     let id = server.id.clone();
-    button.connect_clicked(move |_| {
+    button.connect_clicked(move |button| {
         if gone {
             if let Some(w) = Window::current() {
                 crate::ui::server_edit::open_edit(&w, &id);
@@ -95,7 +95,10 @@ fn server_error_card(server: &Server, result: &TestResult, again: impl Fn() + 's
         // Somebody asked for it: a sign-in that was refused goes out once more, and the keyring may show its question again.
         crate::refused::start_anew();
         crate::data::guard::ask_again();
-        again();
+        // (The card goes with the answer, and a film moves to this place: the second tap of a double tap must not open it.)
+        button.set_sensitive(false);
+        let again = again.clone();
+        glib::timeout_add_local_once(std::time::Duration::from_millis(450), move || again());
     });
     col.append(&button);
     b.append(&col);
@@ -213,6 +216,7 @@ pub fn tab(win: &Window, _header: &adw::HeaderBar) -> gtk::Widget {
     lib.title_row.append(&w::tab_title(t("Movies")));
     lib.title_row.append(&gtk::Box::builder().hexpand(true).build());
     let search_entry = gtk::SearchEntry::builder().placeholder_text(t("Search your movies")).margin_start(14).margin_end(14).margin_top(4).margin_bottom(4).build();
+    crate::ui::hint::fits(&search_entry);
     let reveal = gtk::Revealer::builder().child(&search_entry).build();
     let search_btn = w::icon_button("system-search-symbolic", t("Search"), {
         let (reveal, e, lib) = (reveal.clone(), search_entry.clone(), lib.clone());
@@ -444,6 +448,7 @@ fn build_select_bar(lib: &Rc<Lib>) {
         });
         pop_box.append(&b);
     }
+    popover.connect_map(move |p| w::lines_fit(&pop_box, p.root().map_or(0, |r| r.width())));
     bar.append(&gtk::MenuButton::builder().icon_name("view-more-symbolic").tooltip_text(t("More actions")).popover(&popover).css_classes(["flat"]).build());
 }
 
@@ -703,7 +708,7 @@ fn setup_factories(lib: &Rc<Lib>) {
             let o = gtk::Overlay::new();
             o.set_size_request(104, 156);
             b.append(&o);
-            b.append(&gtk::Label::builder().xalign(0.0).wrap(true).wrap_mode(gtk::pango::WrapMode::WordChar).lines(2).ellipsize(gtk::pango::EllipsizeMode::End).css_classes(["heading"]).margin_top(6).build());
+            b.append(&gtk::Label::builder().xalign(0.0).wrap(true).wrap_mode(gtk::pango::WrapMode::WordChar).lines(crate::ui::widgets::name_lines()).ellipsize(gtk::pango::EllipsizeMode::End).css_classes(["heading"]).margin_top(6).build());
             b.append(&gtk::Label::builder().xalign(0.0).css_classes(["dim-label", "mono", "caption"]).build());
             long_press(&lib, &b, li);
             li.set_child(Some(&b));
@@ -728,10 +733,8 @@ fn setup_factories(lib: &Rc<Lib>) {
             let chip = badge_chip(badge(&m, lib.downloading.borrow().contains(&m.id)));
             chip.set_halign(gtk::Align::Start);
             chip.set_valign(gtk::Align::End);
-            chip.add_css_class("poster-overlay");
-            // Long names ("Heruntergeladen" in large text) shorten instead of sticking out of the poster.
-            chip.set_ellipsize(gtk::pango::EllipsizeMode::End);
             o.add_overlay(&chip);
+            w::on_poster(&chip);
             if !m.monitored {
                 let img = gtk::Image::from_icon_name("view-conceal-symbolic");
                 img.set_tooltip_text(Some(t("Unmonitored")));
@@ -767,8 +770,8 @@ fn setup_factories(lib: &Rc<Lib>) {
             let col = gtk::Box::new(gtk::Orientation::Vertical, 3);
             col.set_valign(gtk::Align::Center);
             col.set_hexpand(true);
-            col.append(&gtk::Label::builder().xalign(0.0).wrap(true).wrap_mode(gtk::pango::WrapMode::WordChar).lines(2).ellipsize(gtk::pango::EllipsizeMode::End).css_classes(["heading"]).build());
-            col.append(&gtk::Label::builder().xalign(0.0).wrap(true).wrap_mode(gtk::pango::WrapMode::WordChar).lines(2).ellipsize(gtk::pango::EllipsizeMode::End).css_classes(["dim-label", "caption"]).build());
+            col.append(&gtk::Label::builder().xalign(0.0).wrap(true).wrap_mode(gtk::pango::WrapMode::WordChar).lines(crate::ui::widgets::name_lines()).ellipsize(gtk::pango::EllipsizeMode::End).css_classes(["heading"]).build());
+            col.append(&gtk::Label::builder().xalign(0.0).wrap(true).wrap_mode(gtk::pango::WrapMode::WordChar).lines(crate::ui::widgets::name_lines()).ellipsize(gtk::pango::EllipsizeMode::End).css_classes(["dim-label", "caption"]).build());
             col.append(&gtk::Box::new(gtk::Orientation::Horizontal, 6));
             row.append(&col);
             long_press(&lib, &row, li);
@@ -789,7 +792,8 @@ fn setup_factories(lib: &Rc<Lib>) {
             }
             let o = row.first_child().and_downcast::<gtk::Overlay>().expect("overlay");
             let pic = crate::ui::images::poster(&m.server, &radarr::poster(m.id, false), 54, "poster-small");
-            reset_overlay(&o, &pic);
+            reset_overlay(&o, &crate::ui::images::poster_room(54));
+            o.add_overlay(&pic);
             if selected {
                 let sel = gtk::Image::from_icon_name("checkbox-checked-symbolic");
                 sel.set_pixel_size(24);

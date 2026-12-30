@@ -46,6 +46,7 @@ pub mod status;
 pub mod subtitles;
 pub mod util;
 pub mod wanted;
+pub mod hint;
 pub mod widgets;
 pub mod title_slot;
 pub mod touchtext;

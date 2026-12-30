@@ -95,8 +95,10 @@ fn form(win: &Window, existing: Server, editing: bool) {
 
     let secrets = Group::new(None);
     let api_key = adw::PasswordEntryRow::builder().title(t("API key")).text(&existing.api_key).build();
+    crate::ui::hint::fits(&api_key);
     let username = widgets::entry_row(t("Username"), &existing.username);
     let password = adw::PasswordEntryRow::builder().title(t("Password")).text(&existing.password).build();
+    crate::ui::hint::fits(&password);
     secrets.add(&api_key);
     secrets.add(&username);
     secrets.add(&password);

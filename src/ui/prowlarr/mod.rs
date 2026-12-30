@@ -149,6 +149,7 @@ fn search(win: &Window, server: &Server) -> gtk::Widget {
     let b = gtk::Box::new(gtk::Orientation::Vertical, 0);
     b.set_vexpand(true);
     let entry_w = gtk::SearchEntry::builder().placeholder_text(t("Search all indexers")).margin_start(14).margin_end(14).margin_top(8).margin_bottom(8).build();
+    crate::ui::hint::fits(&entry_w);
     b.append(&entry_w);
     let area = gtk::Box::new(gtk::Orientation::Vertical, 0);
     area.set_vexpand(true);

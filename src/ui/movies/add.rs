@@ -45,6 +45,7 @@ pub fn open_add(win: &Window, server_id: &str, term: Option<String>) {
     };
     let body = gtk::Box::new(gtk::Orientation::Vertical, 0);
     let entry = gtk::SearchEntry::builder().placeholder_text(t("Title, IMDb or TMDB id")).text(term.clone().unwrap_or_default()).margin_start(14).margin_end(14).margin_top(6).margin_bottom(6).build();
+    crate::ui::hint::fits(&entry);
     body.append(&entry);
     let results = gtk::Stack::builder().vexpand(true).build();
     body.append(&results);

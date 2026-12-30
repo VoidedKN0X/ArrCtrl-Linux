@@ -72,7 +72,7 @@ fn row(t: &Torrent, show_server: bool) -> gtk::Box {
         ""
     };
     let top = gtk::Box::new(gtk::Orientation::Horizontal, 8);
-    top.append(&gtk::Label::builder().label(&t.name).xalign(0.0).hexpand(true).wrap(true).wrap_mode(gtk::pango::WrapMode::WordChar).lines(2).ellipsize(gtk::pango::EllipsizeMode::End).css_classes(["heading"]).build());
+    top.append(&gtk::Label::builder().label(&t.name).xalign(0.0).hexpand(true).wrap(true).wrap_mode(gtk::pango::WrapMode::WordChar).lines(crate::ui::widgets::name_lines()).ellipsize(gtk::pango::EllipsizeMode::End).css_classes(["heading"]).build());
     let pct = gtk::Label::builder().label(fmt::percent(t.progress)).css_classes(["status-text"]).valign(gtk::Align::Start).build();
     pct.add_css_class(match color {
         "error" => "error-text",
@@ -92,10 +92,10 @@ fn row(t: &Torrent, show_server: bool) -> gtk::Box {
             parts.push(e);
         }
     }
-    let l = gtk::Label::builder().label(parts.join(" · ")).xalign(0.0).wrap(true).wrap_mode(gtk::pango::WrapMode::WordChar).lines(2).ellipsize(gtk::pango::EllipsizeMode::End).css_classes(["mono", "caption"]).build();
+    let l = gtk::Label::builder().label(parts.join(" · ")).xalign(0.0).wrap(true).wrap_mode(gtk::pango::WrapMode::WordChar).lines(crate::ui::widgets::name_lines() + 1).ellipsize(gtk::pango::EllipsizeMode::End).css_classes(["mono", "caption"]).build();
     l.add_css_class(if error { "error-text" } else { "dim-label" });
     b.append(&l);
-    b.append(&gtk::Label::builder().label(speeds_line(t)).xalign(0.0).wrap(true).wrap_mode(gtk::pango::WrapMode::WordChar).lines(2).ellipsize(gtk::pango::EllipsizeMode::End).css_classes(["mono", "caption", "dim-label"]).build());
+    b.append(&gtk::Label::builder().label(speeds_line(t)).xalign(0.0).wrap(true).wrap_mode(gtk::pango::WrapMode::WordChar).lines(crate::ui::widgets::name_lines() + 1).ellipsize(gtk::pango::EllipsizeMode::End).css_classes(["mono", "caption", "dim-label"]).build());
     if !t.category.is_empty() || !t.tags.is_empty() || show_server {
         let chips = adw::WrapBox::builder().child_spacing(6).line_spacing(4).build();
         if show_server {
@@ -288,6 +288,7 @@ fn queue_position(win: &Window, tr: &Torrent, c: Changed) {
 fn number_entry(b: &gtk::Box, label: &str, value: &str, placeholder: &str) -> gtk::Entry {
     b.append(&gtk::Label::builder().label(label).xalign(0.0).wrap(true).wrap_mode(gtk::pango::WrapMode::WordChar).css_classes(["caption-heading"]).build());
     let e = gtk::Entry::builder().text(value).placeholder_text(placeholder).input_purpose(gtk::InputPurpose::Digits).build();
+    crate::ui::hint::fits(&e);
     b.append(&e);
     e
 }

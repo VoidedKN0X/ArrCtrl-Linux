@@ -17,7 +17,7 @@ const LICENCE_URL: &str = "https://www.gnu.org/licenses/gpl-3.0.html";
 pub fn open(win: &Window) {
     let body = widgets::column();
     let header = gtk::Box::builder().spacing(16).margin_start(18).margin_end(18).margin_top(8).margin_bottom(8).build();
-    let badge = gtk::Image::builder().icon_name("avatar-default-symbolic").pixel_size(32).css_classes(["avatar-tile"]).build();
+    let badge = gtk::Image::builder().icon_name("avatar-default-symbolic").pixel_size(32).css_classes(["avatar-tile"]).valign(gtk::Align::Center).build();
     badge.set_size_request(68, 68);
     header.append(&badge);
     let names = gtk::Box::new(gtk::Orientation::Vertical, 4);
@@ -118,9 +118,11 @@ pub fn open(win: &Window) {
     sub.set_justify(gtk::Justification::Center);
     sub.set_xalign(0.5);
     sub.set_margin_top(8);
+    sub.set_margin_start(20);
+    sub.set_margin_end(20);
     body.append(&sub);
     for s in ["GOOGLE-FREE · TELEMETRY-FREE · AARCH64".to_string(), f("ArrCtrl {a0} · VKNXWorks", &[("a0", &env!("CARGO_PKG_VERSION"))]).to_uppercase()] {
-        let l = gtk::Label::builder().label(s).css_classes(["ctrl-label"]).margin_top(10).wrap(true).wrap_mode(gtk::pango::WrapMode::WordChar).justify(gtk::Justification::Center).build();
+        let l = gtk::Label::builder().label(s).css_classes(["ctrl-label"]).margin_top(10).margin_start(20).margin_end(20).wrap(true).wrap_mode(gtk::pango::WrapMode::WordChar).justify(gtk::Justification::Center).build();
         body.append(&l);
     }
     let (page, _) = widgets::page(t("You"), &widgets::scroll(&body));

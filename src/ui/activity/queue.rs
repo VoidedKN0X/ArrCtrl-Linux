@@ -50,7 +50,7 @@ fn row(q: &QueueItem, show_server: bool) -> gtk::Box {
     let icon = gtk::Image::from_icon_name(q.server.kind.icon());
     icon.add_css_class("dim-label");
     top.append(&icon);
-    top.append(&gtk::Label::builder().label(&q.title).xalign(0.0).hexpand(true).wrap(true).wrap_mode(gtk::pango::WrapMode::WordChar).lines(2).ellipsize(gtk::pango::EllipsizeMode::End).css_classes(["heading"]).build());
+    top.append(&gtk::Label::builder().label(&q.title).xalign(0.0).hexpand(true).wrap(true).wrap_mode(gtk::pango::WrapMode::WordChar).lines(crate::ui::widgets::name_lines()).ellipsize(gtk::pango::EllipsizeMode::End).css_classes(["heading"]).build());
     if q.has_warning() {
         let warn = gtk::Image::from_icon_name("dialog-warning-symbolic");
         warn.add_css_class("error-text");
@@ -69,7 +69,7 @@ fn row(q: &QueueItem, show_server: bool) -> gtk::Box {
     b.append(&top);
     let sub: Vec<String> = [q.detail.clone(), show_server.then(|| q.server.display_name())].into_iter().flatten().collect();
     if !sub.is_empty() {
-        b.append(&gtk::Label::builder().label(sub.join(" · ")).xalign(0.0).wrap(true).wrap_mode(gtk::pango::WrapMode::WordChar).lines(2).ellipsize(gtk::pango::EllipsizeMode::End).css_classes(["caption", "dim-label"]).build());
+        b.append(&gtk::Label::builder().label(sub.join(" · ")).xalign(0.0).wrap(true).wrap_mode(gtk::pango::WrapMode::WordChar).lines(crate::ui::widgets::name_lines()).ellipsize(gtk::pango::EllipsizeMode::End).css_classes(["caption", "dim-label"]).build());
     }
     b.append(&w::progress(q.progress(), if q.has_warning() { "error" } else { "accent" }));
     let line = adw::WrapBox::builder().child_spacing(8).line_spacing(4).build();

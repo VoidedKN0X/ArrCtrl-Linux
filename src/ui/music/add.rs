@@ -44,6 +44,7 @@ pub fn open(win: &Window, server_id: &str) {
     let api = Api::new(&server);
     let body = gtk::Box::new(gtk::Orientation::Vertical, 0);
     let entry = gtk::SearchEntry::builder().placeholder_text(t("Artist name")).margin_start(14).margin_end(14).margin_top(8).margin_bottom(8).build();
+    crate::ui::hint::fits(&entry);
     let results = gtk::Box::new(gtk::Orientation::Vertical, 0);
     results.set_vexpand(true);
     results.append(&w::empty("folder-music-symbolic", t("Find an artist"), Some(t("Search by name, or by MusicBrainz id: lidarr:<id> or mbid:<id>. Results don't have pictures until the artist is in Lidarr."))));

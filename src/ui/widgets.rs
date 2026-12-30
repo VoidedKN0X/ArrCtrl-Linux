@@ -68,6 +68,122 @@ pub fn tab_fits(bar: &gtk::Box, name: &gtk::Label) {
     });
 }
 
+/// The title of a top bar: up to three lines at large text, two else, then "…". A word that alone is wider than the room
+/// the buttons leave gets smaller letters first, and breaks only when they'd be too small. `bar`: what stands in the bar.
+pub fn title_fits(title: &gtk::Label, bar: &adw::HeaderBar) {
+    fn fit(l: &gtk::Label, room: i32) {
+        use gtk::pango::{AttrFloat, AttrList, EllipsizeMode, WrapMode};
+        l.set_attributes(None);
+        if room <= 0 {
+            return;
+        }
+        l.set_lines(if gtk::Settings::default().is_some_and(|s| s.gtk_xft_dpi() > 98304) { 3 } else { 2 });
+        l.set_ellipsize(EllipsizeMode::None);
+        l.set_wrap_mode(WrapMode::Word);
+        let mut scale = 1.0;
+        for _ in 0..3 {
+            let word = l.measure(gtk::Orientation::Horizontal, -1).0;
+            if word <= room {
+                break;
+            }
+            scale = f64::max(scale * room as f64 / word as f64 * 0.98, 0.65);
+            let small = AttrList::new();
+            small.insert(AttrFloat::new_scale(scale));
+            l.set_attributes(Some(&small));
+        }
+        l.set_wrap_mode(WrapMode::WordChar);
+        l.set_ellipsize(EllipsizeMode::End);
+    }
+    // (The bar's own padding, and the gaps between what stands in it.)
+    fn beside(l: &gtk::Label, bar: &adw::HeaderBar) -> i32 {
+        fn walk(w: &gtk::Widget, title: &gtk::Widget) -> i32 {
+            if w == title || !w.is_visible() {
+                return 0;
+            }
+            if w.is::<gtk::Button>() || w.is::<gtk::MenuButton>() {
+                return w.measure(gtk::Orientation::Horizontal, -1).1 + 7;
+            }
+            let (mut sum, mut c) = (0, w.first_child());
+            while let Some(x) = c {
+                sum += walk(&x, title);
+                c = x.next_sibling();
+            }
+            sum
+        }
+        walk(bar.upcast_ref(), l.upcast_ref()) + 40
+    }
+    let b = bar.downgrade();
+    let again = move |l: &gtk::Label, width: i32| {
+        if let Some(b) = b.upgrade().filter(|_| width > 0) {
+            fit(l, width - beside(l, &b));
+        }
+    };
+    let b2 = again.clone();
+    crate::ui::fit::when_sized(title, move |l, width| again(l, width));
+    title.connect_label_notify(move |l| {
+        if l.is_mapped() {
+            b2(l, l.root().map_or(0, |r| r.width()));
+        }
+    });
+}
+
+/// Text so large (above 1.35 times) that a longer text gets the lines it needs.
+pub fn large_text() -> bool {
+    gtk::Settings::default().map_or(98304, |s| s.gtk_xft_dpi()) > 98304 * 27 / 20
+}
+
+/// Smaller letters for the lines of a menu that would be wider than the window (large text): their beginning was off the screen.
+pub fn lines_fit(b: &gtk::Box, width: i32) {
+    let mut c = b.first_child();
+    while let Some(x) = c {
+        if let Some(l) = x.first_child().and_downcast::<gtk::Label>() {
+            l.set_attributes(None);
+            // (The menu's own edges and the button's.)
+            let (wide, room) = (l.measure(gtk::Orientation::Horizontal, -1).1, width - 72);
+            if width > 0 && wide > room {
+                let small = gtk::pango::AttrList::new();
+                small.insert(gtk::pango::AttrFloat::new_scale(f64::max(room as f64 / wide as f64, 0.55)));
+                l.set_attributes(Some(&small));
+            }
+        }
+        c = x.next_sibling();
+    }
+}
+
+/// The lines a name gets in a list before it ends in "…".
+pub fn name_lines() -> i32 {
+    if large_text() { 3 } else { 2 }
+}
+
+/// A fact: its name and, beside it, the value. Upright at large text the value stands under the name: there was room for a
+/// few letters beside it.
+pub fn beside_or_under(r: &gtk::Box) {
+    crate::ui::fit::when_sized(r, |r, width| {
+        let under = large_text() && width < 600;
+        r.set_orientation(if under { gtk::Orientation::Vertical } else { gtk::Orientation::Horizontal });
+        r.set_spacing(if under { 0 } else { 12 });
+    });
+}
+
+/// A chip on a poster: a long word ("Heruntergeladen") gets smaller letters first, then ends in "…"; whole in its tooltip.
+pub fn on_poster(c: &gtk::Label) {
+    c.add_css_class("poster-overlay");
+    c.set_ellipsize(gtk::pango::EllipsizeMode::End);
+    c.set_tooltip_text(Some(&c.label()));
+    c.add_tick_callback(|c, _| match c.parent().map_or(0, |p| p.width()) {
+        0 => glib::ControlFlow::Continue,
+        room => {
+            let wide = c.measure(gtk::Orientation::Horizontal, -1).1;
+            if wide > room {
+                let small = gtk::pango::AttrList::new();
+                small.insert(gtk::pango::AttrFloat::new_scale(f64::max((room - 30) as f64 / (wide - 28) as f64, if large_text() { 0.42 } else { 0.8 })));
+                c.set_attributes(Some(&small));
+            }
+            glib::ControlFlow::Break
+        }
+    });
+}
+
 /// A pushed screen with Android's CtrlDetailTopBar: a 44 square back button, the title on the left
 /// (titleLarge, following the page's title when it changes), actions on the right (pack_end);
 /// `content` below (put it in [scroll] yourself when it should scroll). Returns the page and its
@@ -76,6 +192,7 @@ pub fn page(title: &str, content: &impl IsA<gtk::Widget>) -> (adw::NavigationPag
     let header = back_bar();
     let label = gtk::Label::builder().label(title).xalign(0.0).wrap(true).wrap_mode(gtk::pango::WrapMode::WordChar).natural_wrap_mode(gtk::NaturalWrapMode::None).lines(if gtk::Settings::default().is_some_and(|s| s.gtk_xft_dpi() > 98304 * 5 / 4) { 3 } else { 2 }).ellipsize(gtk::pango::EllipsizeMode::End).css_classes(["back-title"]).valign(gtk::Align::Center).build();
     header.pack_start(&super::title_slot::Slot::around(&label));
+    title_fits(&label, &header);
     let tv = adw::ToolbarView::new();
     tv.add_top_bar(&header);
     tv.set_content(Some(content));
@@ -186,7 +303,7 @@ pub fn row(title: &str, subtitle: Option<&str>, icon: Option<&str>) -> adw::Acti
     if let Some(s) = subtitle.filter(|s| !s.is_empty()) {
         r.set_subtitle(&glib::markup_escape_text(s));
     }
-    r.set_subtitle_lines(4);
+    r.set_subtitle_lines(0);
     prefix_icon(&r, icon);
     r
 }
@@ -211,7 +328,7 @@ pub fn button_row(title: &str, subtitle: Option<&str>, icon: Option<&str>, on: i
 /// A row with a value on the right (details tables).
 pub fn value_row(title: &str, value: &str) -> adw::ActionRow {
     let r = adw::ActionRow::builder().title(glib::markup_escape_text(title)).build();
-    let v = gtk::Label::builder().label(value).wrap(true).wrap_mode(gtk::pango::WrapMode::WordChar).xalign(1.0).selectable(true).css_classes(["dim-label"]).build();
+    let v = gtk::Label::builder().label(value).wrap(true).wrap_mode(gtk::pango::WrapMode::WordChar).natural_wrap_mode(gtk::NaturalWrapMode::None).xalign(1.0).selectable(true).css_classes(["dim-label"]).build();
     v.set_max_width_chars(28);
     r.add_suffix(&v);
     r
@@ -257,7 +374,9 @@ pub fn choice_row<T: Clone + PartialEq + 'static>(win: &Window, title: &str, ico
 
 /// A text entry row.
 pub fn entry_row(title: &str, text: &str) -> adw::EntryRow {
-    adw::EntryRow::builder().title(title).text(text).build()
+    let r = adw::EntryRow::builder().title(title).text(text).build();
+    crate::ui::hint::fits(&r);
+    r
 }
 
 // ---------------------------------------------------------------- dialogs
@@ -370,6 +489,7 @@ pub fn confirm_checks(win: &Window, title: &str, body: Option<&str>, checks: Vec
 pub fn prompt(win: &Window, title: &str, body: Option<&str>, initial: &str, placeholder: &str, confirm_label: &str, purpose: gtk::InputPurpose, on: impl Fn(String) + 'static) {
     let d = adw::AlertDialog::new(Some(title), body);
     let e = gtk::Entry::builder().text(initial).placeholder_text(placeholder).input_purpose(purpose).activates_default(true).build();
+    crate::ui::hint::fits(&e);
     d.set_extra_child(Some(&e));
     d.add_responses(&[("cancel", t("Cancel")), ("ok", confirm_label)]);
     d.connect_map(|d| whole_buttons(d.upcast_ref()));

@@ -490,6 +490,7 @@ pub(crate) fn detail(label: &str, value: &str) -> gtk::Box {
     let r = gtk::Box::new(gtk::Orientation::Horizontal, 12);
     r.append(&gtk::Label::builder().label(label).xalign(0.0).css_classes(["dim-label"]).width_chars(13).max_width_chars(13).wrap(true).valign(gtk::Align::Start).build());
     r.append(&gtk::Label::builder().label(value).xalign(0.0).wrap(true).wrap_mode(gtk::pango::WrapMode::WordChar).selectable(true).hexpand(true).build());
+    crate::ui::widgets::beside_or_under(&r);
     r
 }
 

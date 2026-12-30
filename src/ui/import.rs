@@ -23,13 +23,15 @@ pub fn open(win: &Window) {
     intro.set_margin_top(6);
     body.append(&intro);
     let buttons = gtk::Box::builder().spacing(12).margin_start(12).margin_end(12).margin_top(12).build();
-    let scan = gtk::Button::builder().child(&adw::ButtonContent::builder().icon_name("camera-photo-symbolic").label(t("Scan QR")).can_shrink(true).build()).build();
-    let paste = gtk::Button::builder().child(&adw::ButtonContent::builder().icon_name("edit-paste-symbolic").label(t("Paste")).can_shrink(true).build()).build();
+    let scan = gtk::Button::builder().child(&adw::ButtonContent::builder().icon_name("camera-photo-symbolic").label(t("Scan QR")).build()).build();
+    let paste = gtk::Button::builder().child(&adw::ButtonContent::builder().icon_name("edit-paste-symbolic").label(t("Paste")).build()).build();
     // (Each as wide as its words need: equal widths cut "QR scannen" short in large text.)
     for b in [&scan, &paste] {
         b.set_hexpand(true);
         buttons.append(b);
     }
+    // (Upright at large text there is no room for both beside each other.)
+    crate::ui::fit::when_sized(&buttons, |b, width| b.set_orientation(if widgets::large_text() && width < 600 { gtk::Orientation::Vertical } else { gtk::Orientation::Horizontal }));
     body.append(&buttons);
     body.append(&widgets::label(t("Server settings (JSON)")).tap(|l| {
         l.add_css_class("group-title");

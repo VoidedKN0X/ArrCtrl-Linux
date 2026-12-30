@@ -170,6 +170,7 @@ impl State {
 fn library_picker(st: &Rc<State>, on_pick: impl Fn(LibraryEntry) + 'static) {
     let b = sheet_box();
     let search = gtk::SearchEntry::builder().placeholder_text(t("Search")).build();
+    crate::ui::hint::fits(&search);
     b.append(&search);
     let list = gtk::ListBox::builder().selection_mode(gtk::SelectionMode::None).css_classes(["boxed-list"]).build();
     let spinner = w::loading();

@@ -49,6 +49,7 @@ pub fn open(win: &Window, server_id: &str, term: Option<String>) {
     };
     let col = gtk::Box::new(gtk::Orientation::Vertical, 0);
     let entry = gtk::SearchEntry::builder().placeholder_text(t("Title or TVDB id")).text(term.clone().unwrap_or_default()).build();
+    crate::ui::hint::fits(&entry);
     entry.set_margin_start(14);
     entry.set_margin_end(14);
     entry.set_margin_top(8);

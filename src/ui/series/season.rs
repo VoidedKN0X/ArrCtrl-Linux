@@ -227,6 +227,7 @@ fn detail(label: &str, value: &str) -> gtk::Widget {
     let v = w::text(value, &["caption"]);
     v.set_hexpand(true);
     b.append(&v);
+    w::beside_or_under(&b);
     b.upcast()
 }
 
