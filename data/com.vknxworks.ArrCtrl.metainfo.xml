@@ -95,6 +95,12 @@
   </screenshots>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="1.0.30" date="2026-12-30">
+      <description>
+        <p>A damaged picture, a poster or a picture you pick for "Scan QR", could make the app stop responding; now a poster's place stays empty, for a QR picture you get "Can't read that picture", and the app keeps working (seen on a PC with the phone's system, not on a phone). With large text, a long quality name no longer makes the Activity page wider than the screen, and page titles take a second line instead of ending in "…". On its side, the page for your PIN stays at the top, so you see "Wrong PIN" also when you type on a keyboard. When the phone doesn't confirm that it's you after "Forgot PIN?", the app now says that nothing was deleted.</p>
+      </description>
+      <url type="details">https://github.com/VoidedKN0X/ArrCtrl-Linux/releases/tag/v1.0.30</url>
+    </release>
     <release version="1.0.29" date="2026-12-29">
       <description>
         <p>The page with updates and a long log message scroll when your finger starts on the text; before, that marked the text. A tap or click there no longer makes the page jump, and the list of changes no longer darkens when you tap it. With a mouse you can still mark text. Leaving a page while its answer is still on the way no longer risks closing the app. Scrolling by finger was tested on a PC with a simulated touch screen, not yet with a real finger on the phone.</p>
