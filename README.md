@@ -132,8 +132,8 @@ the release notes, and check where it was built with the [GitHub CLI](https://cl
 ## Privacy
 
 ArrCtrl only talks to the servers you add (and, if you turn on push, your own ntfy server). No
-analytics, no crash reports, no third parties. API keys and passwords stay in the phone's keyring;
-what the checks remember is kept encrypted. **Run in the background** (Settings › Notifications)
+analytics, no crash reports, no third parties. API keys and passwords are kept encrypted, with a key in
+the phone's keyring, and so is what the checks remember. **Run in the background** (Settings › Notifications)
 decides whether ArrCtrl keeps running after you close it: off, nothing of ArrCtrl runs or starts at
 login.
 
