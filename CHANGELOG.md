@@ -4,6 +4,14 @@ What changed in each release of ArrCtrl for Linux, newest first. Every release o
 
 This file follows the release list in the app's AppStream metadata (`data/com.vknxworks.ArrCtrl.metainfo.xml`), which is what GNOME Software shows.
 
+## v1.0.36 (2026-12-31)
+
+**Fixed:** **Speed limits and numbers.** A speed limit typed as 1.5 was saved as 15, and one that is no number at all as no limit, both for one torrent and for the whole of qBittorrent. In quality profiles and custom formats a number that you emptied or mistyped could be saved as one of the keys you typed on the way. This was so in every version from 1.0.0 to 1.0.35. Now such a text is marked in red, and nothing is saved until it's right; an empty speed limit or 0 still means no limit, and a limit you don't touch stays exactly as it was. If you changed limits, scores or sizes in ArrCtrl, look at them once on your server's own web page.
+
+When you turn push off or change its address, the connection to your ntfy server closes at once; it stayed open until the app ended.
+
+Tested on a PC with the phone's system and made-up servers: limits, scores and sizes typed key by key, emptied and mistyped, with what the server got read back; 400 starts with and without a PIN. The ntfy connection only in an automatic test. On a Fairphone 6: the update from 1.0.35 with a PIN, a wrong and the right PIN. Not tried: a real server.
+
 ## v1.0.35 (2026-12-31)
 
 **Fixed:** **The page shows what was read from a file.** After "Restore from a backup" it went on showing the choices from before until you left it; now it shows the new ones at once. After a window to save a file, the app could now and then close by itself; that is fixed. Tested on a PC with the phone's system and made-up data: a backup saved, every choice changed and the backup read back, with the page compared before and after and after a restart; 400 starts with and without a PIN. On a Fairphone 6: the update from 1.0.32 with a PIN, a wrong and the right PIN. Not tried: a real server.
