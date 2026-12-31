@@ -43,16 +43,31 @@ fn clear(b: &gtk::Box) {
     }
 }
 
-/// A whole-number entry that keeps what's typed and reports every valid number.
-fn int_entry(title: &str, value: i64, on: impl Fn(i64) + 'static) -> adw::EntryRow {
+/// Whether every field in `body` holds something that can be saved.
+fn right(body: &impl IsA<gtk::Widget>) -> bool {
+    let mut c = body.first_child();
+    while let Some(w) = c {
+        if (w.is::<adw::EntryRow>() && w.has_css_class("error")) || !right(&w) {
+            return false;
+        }
+        c = w.next_sibling();
+    }
+    true
+}
+
+/// A whole-number entry that keeps what's typed and reports every valid number, or None for a text that is none.
+fn int_entry(title: &str, value: i64, on: impl Fn(Option<i64>) + 'static) -> adw::EntryRow {
     let e = w::entry_row(title, &value.to_string());
     e.set_input_purpose(gtk::InputPurpose::Number);
     e.connect_changed(move |e| match e.text().trim().parse::<i64>() {
         Ok(n) => {
             e.remove_css_class("error");
-            on(n)
+            on(Some(n))
         }
-        Err(_) => e.add_css_class("error"),
+        Err(_) => {
+            e.add_css_class("error");
+            on(None)
+        }
     });
     e
 }
@@ -93,11 +108,11 @@ fn open_profile(win: &Window, server: &Server, original: Value, reload: Hook) {
     problem_hint.add_css_class("error-text");
     let radios: Rc<RefCell<Vec<(usize, gtk::CheckButton)>>> = Rc::new(RefCell::new(vec![]));
     let check: Hook = {
-        let (draft, save, problem_hint, original, radios) = (draft.clone(), save.clone(), problem_hint.clone(), original.clone(), radios.clone());
+        let (draft, save, problem_hint, original, radios, body) = (draft.clone(), save.clone(), problem_hint.clone(), original.clone(), radios.clone(), body.downgrade());
         Rc::new(move || {
             let d = draft.borrow();
             let problem = pr::problem(&d);
-            save.set_sensitive(problem.is_none() && *d != original);
+            save.set_sensitive(problem.is_none() && *d != original && body.upgrade().is_some_and(|b| right(&b)));
             let text = match problem {
                 Some(ProfileProblem::NothingAllowed) => t("Allow at least one quality."),
                 Some(ProfileProblem::CutoffNotAllowed) => t("The quality to upgrade until is switched off. Mark another one with the circle."),
@@ -166,7 +181,9 @@ fn open_profile(win: &Window, server: &Server, original: Value, reload: Hook) {
         let (d2, c2) = (draft.clone(), check.clone());
         let def = if key == "minUpgradeFormatScore" { 1 } else { 0 };
         s.add(&int_entry(label, original.i(key).unwrap_or(def), move |n| {
-            pr::set(&mut d2.borrow_mut(), key, json!(n));
+            if let Some(n) = n {
+                pr::set(&mut d2.borrow_mut(), key, json!(n));
+            }
             c2();
         }));
     }
@@ -178,7 +195,9 @@ fn open_profile(win: &Window, server: &Server, original: Value, reload: Hook) {
         for sc in scores {
             let (d2, c2, id) = (draft.clone(), check.clone(), sc.format_id);
             fs.add(&int_entry(&format!("{} · {}", sc.name, t("Score")), sc.score, move |n| {
-                pr::set_format_score(&mut d2.borrow_mut(), id, n);
+                if let Some(n) = n {
+                    pr::set_format_score(&mut d2.borrow_mut(), id, n);
+                }
                 c2();
             }));
         }
@@ -237,7 +256,7 @@ fn quality_tab(win: &Window, server: &Server, refresh: &RefCell<Option<Hook>>) -
 // ---------------------------------------------------------------- custom formats
 
 /// One setting of a condition, by the kind of field the server says it is. Unknown kinds are shown, not edited.
-fn spec_field(win: &Window, field: &Value, on: Rc<dyn Fn(Value)>) -> Vec<gtk::Widget> {
+fn spec_field(win: &Window, field: &Value, on: Rc<dyn Fn(Value)>, check: Hook) -> Vec<gtk::Widget> {
     let label = field.s("label").or_else(|| field.s("name")).unwrap_or_default();
     let value = field.get("value").cloned().unwrap_or(Value::Null);
     let text = match &value {
@@ -265,7 +284,10 @@ fn spec_field(win: &Window, field: &Value, on: Rc<dyn Fn(Value)>) -> Vec<gtk::Wi
                     e.remove_css_class("error");
                     on(v)
                 }
-                None => e.add_css_class("error"),
+                None => {
+                    e.add_css_class("error");
+                    check();
+                }
             });
             out.push(e.upcast());
         }
@@ -333,7 +355,7 @@ fn conditions(win: &Window, area: &gtk::Box, draft: &Draft, check: &Hook) {
                 }
                 c2();
             });
-            for wdg in spec_field(win, field, on) {
+            for wdg in spec_field(win, field, on, check.clone()) {
                 g.add(&wdg);
             }
         }
@@ -365,12 +387,12 @@ fn open_format(win: &Window, server: &Server, original: Value, schema: Rc<Vec<Va
     let title = if id.is_none() { t("New custom format").to_string() } else { original.s("name").unwrap_or_default() };
     let (page, save) = editor(&title, &body);
     let check: Hook = {
-        let (draft, save, original) = (draft.clone(), save.clone(), original.clone());
+        let (draft, save, original, body) = (draft.clone(), save.clone(), original.clone(), body.downgrade());
         Rc::new(move || {
             let d = draft.borrow();
             let specs = d.a("specifications");
             let ok = d.s("name").is_some_and(|n| !n.trim().is_empty()) && !specs.is_empty() && specs.iter().all(|s| s.s("name").is_some_and(|n| !n.trim().is_empty()));
-            save.set_sensitive(ok && *d != original);
+            save.set_sensitive(ok && *d != original && body.upgrade().is_some_and(|b| right(&b)));
         })
     };
     let g = Group::new(None);

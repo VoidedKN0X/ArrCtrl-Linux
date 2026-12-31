@@ -293,28 +293,39 @@ fn number_entry(b: &gtk::Box, label: &str, value: &str, placeholder: &str) -> gt
     e
 }
 
-fn kb(v: i64) -> String {
-    if v <= 0 { String::new() } else { (v / 1024).to_string() }
-}
-
 /// Limits are typed in KB/s; 0 or empty = unlimited.
 fn speed_limit(win: &Window, tr: &Torrent, c: Changed) {
     let d = adw::AlertDialog::new(Some(t("Speed limits")), None);
     let b = gtk::Box::new(gtk::Orientation::Vertical, 6);
-    let down = number_entry(&b, t("Download limit (KB/s)"), &kb(tr.dl_limit), t("Unlimited"));
-    let up = number_entry(&b, t("Upload limit (KB/s)"), &kb(tr.up_limit), t("Unlimited"));
+    let down = number_entry(&b, t("Download limit (KB/s)"), &super::limits::kb(tr.dl_limit), t("Unlimited"));
+    let up = number_entry(&b, t("Upload limit (KB/s)"), &super::limits::kb(tr.up_limit), t("Unlimited"));
     d.set_extra_child(Some(&b));
     d.add_responses(&[("cancel", t("Cancel")), ("ok", t("Save"))]);
     d.connect_map(|d| crate::ui::widgets::whole_buttons(d.upcast_ref()));
     d.set_response_appearance("ok", adw::ResponseAppearance::Suggested);
     d.set_close_response("cancel");
+    let (was_down, was_up) = (tr.dl_limit, tr.up_limit);
+    let entries = [&down, &up].map(|e| e.clone());
+    let values = move || {
+        // (Both, so that each wrong one is marked.)
+        let (down, up) = (super::limits::limit(&down, was_down), super::limits::limit(&up, was_up));
+        Some((down?, up?))
+    };
+    for e in &entries {
+        let (d, values) = (d.downgrade(), values.clone());
+        e.connect_changed(move |_| {
+            let right = values().is_some();
+            if let Some(d) = d.upgrade() {
+                d.set_response_enabled("ok", right);
+            }
+        });
+    }
     let (api, h, w2) = (Api::new(&tr.server), vec![tr.hash.clone()], win.clone());
     d.connect_response(None, move |_, r| {
         if r != "ok" {
             return;
         }
-        let num = |e: &gtk::Entry| e.text().chars().filter(|c| c.is_ascii_digit()).collect::<String>().parse::<i64>().unwrap_or(0) * 1024;
-        let (dl, ul) = (num(&down), num(&up));
+        let Some((dl, ul)) = values() else { return };
         let (api, h, c) = (api.clone(), h.clone(), c.clone());
         run(
             &w2,

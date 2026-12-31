@@ -38,8 +38,28 @@ pub(super) fn open(win: &Window, servers: Vec<Server>, on_saved: Rc<dyn Fn()>) {
     show(first);
 }
 
-fn kb(v: i64) -> String {
+pub fn kb(v: i64) -> String {
     if v <= 0 { String::new() } else { (v / 1024).to_string() }
+}
+
+/// The limit in bytes for a text in KB/s: 0 (unlimited) for an empty field, None when the text is no whole number (or more
+/// than qBittorrent takes). A field that wasn't changed keeps the bytes the server had.
+pub fn typed(text: &str, was: i64) -> Option<i64> {
+    let text = text.trim();
+    if text == kb(was) {
+        return Some(was.max(0));
+    }
+    if text.is_empty() {
+        return Some(0);
+    }
+    text.parse::<i64>().ok().filter(|n| (0..=2_097_151).contains(n)).map(|n| n * 1024)
+}
+
+/// The limit typed in `e`, which is marked when it's wrong.
+pub fn limit(e: &gtk::Entry, was: i64) -> Option<i64> {
+    let v = typed(&e.text(), was);
+    if v.is_some() { e.remove_css_class("error") } else { e.add_css_class("error") }
+    v
 }
 
 fn field(b: &gtk::Box, label: &str, v: i64) -> gtk::Entry {
@@ -79,9 +99,15 @@ fn load(form: &gtk::Box, win: &Window, d: &adw::Dialog, server: Server, on_saved
         let adown = field(&form, t("Download limit (KB/s)"), l.alt_download);
         let aup = field(&form, t("Upload limit (KB/s)"), l.alt_upload);
         form.append(&w::text(if alt { t("Alternative limits are in use now. Empty or 0 means unlimited.") } else { t("Normal limits are in use now. Empty or 0 means unlimited.") }, &["caption", "dim-label"]));
+        let entries = [&down, &up, &adown, &aup].map(|e| e.clone());
+        let limits = move || {
+            // (All of them, so that each wrong one is marked.)
+            let v = [limit(&down, l.download), limit(&up, l.upload), limit(&adown, l.alt_download), limit(&aup, l.alt_upload)];
+            Some(SpeedLimits { download: v[0]?, upload: v[1]?, alt_download: v[2]?, alt_upload: v[3]?, default_save_path: None })
+        };
+        let now = limits.clone();
         let save = w::cta(t("Save"), None, move |b| {
-            let bytes = |e: &gtk::Entry| e.text().chars().filter(|c| c.is_ascii_digit()).collect::<String>().parse::<i64>().unwrap_or(0).clamp(0, 2_000_000) * 1024;
-            let limits = SpeedLimits { download: bytes(&down), upload: bytes(&up), alt_download: bytes(&adown), alt_upload: bytes(&aup), default_save_path: None };
+            let Some(limits) = now() else { return };
             b.set_sensitive(false);
             let (api, b, win, d, saved) = (api.clone(), b.clone(), win.clone(), d.clone(), on_saved.clone());
             rt::spawn_local(async move {
@@ -98,6 +124,34 @@ fn load(form: &gtk::Box, win: &Window, d: &adw::Dialog, server: Server, on_saved
             });
         });
         save.set_margin_top(8);
+        for e in &entries {
+            let (limits, save) = (limits.clone(), save.downgrade());
+            e.connect_changed(move |_| {
+                let right = limits().is_some();
+                if let Some(s) = save.upgrade() {
+                    s.set_sensitive(right);
+                }
+            });
+        }
         form.append(&save);
     });
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_limit_is_what_was_typed_or_nothing() {
+        assert_eq!(typed("500", 0), Some(512_000));
+        assert_eq!(typed(" ", 512_000), Some(0));
+        assert_eq!(typed("0", 512_000), Some(0));
+        for wrong in ["1.5", "1,5", "x", "-1", "12x", "9999999"] {
+            assert_eq!(typed(wrong, 512_000), None, "{wrong}");
+        }
+        // Not touched: not rounded to whole KB either.
+        assert_eq!(typed("1", 1500), Some(1500));
+        assert_eq!(typed("2", 1500), Some(2048));
+        assert_eq!(typed("", -1), Some(0));
+    }
 }
