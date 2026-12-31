@@ -429,6 +429,8 @@ fn preview(win: &Window, c: Config, fill_offers: impl Fn() + 'static) {
         apply(&c.settings);
         OFFERS.with(|o| *o.borrow_mut() = c.servers.iter().filter(|s| !is_here(s)).cloned().collect());
         fill_offers();
+        // The page behind still shows the choices from before.
+        w.nav().visible_page().map(|p| p.emit_by_name::<()>("showing", &[]));
         w.toast(t("Settings restored"));
     });
 }
