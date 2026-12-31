@@ -4,6 +4,10 @@ What changed in each release of ArrCtrl for Linux, newest first. Every release o
 
 This file follows the release list in the app's AppStream metadata (`data/com.vknxworks.ArrCtrl.metainfo.xml`), which is what GNOME Software shows.
 
+## v1.0.35 (2026-12-31)
+
+**Fixed:** **The page shows what was read from a file.** After "Restore from a backup" it went on showing the choices from before until you left it; now it shows the new ones at once. After a window to save a file, the app could now and then close by itself; that is fixed. Tested on a PC with the phone's system and made-up data: a backup saved, every choice changed and the backup read back, with the page compared before and after and after a restart; 400 starts with and without a PIN. On a Fairphone 6: the update from 1.0.32 with a PIN, a wrong and the right PIN. Not tried: a real server.
+
 ## v1.0.34 (2026-12-31)
 
 **Corrected: the privacy text in the settings.** It said that ArrCtrl only talks to your own servers. It now also says that, with push through ntfy on, it connects to the ntfy server you chose. What the app connects to hasn't changed.
