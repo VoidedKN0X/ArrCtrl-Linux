@@ -79,5 +79,6 @@
 "They're encrypted, and this phone's keyring doesn't answer. They come back as soon as it does. Nothing was deleted.": "Ze zijn versleuteld, en de sleutelbos van deze telefoon antwoordt niet. Ze komen terug zodra die antwoordt. Er is niets verwijderd.",
 "Not known if this was done: no answer. Check on the server first.": "Niet bekend of dit gedaan is: geen antwoord. Kijk eerst op de server.",
 "This probably wasn't done: a web page came back instead of the server's answer. Is a proxy asking you to sign in?": "Dit is waarschijnlijk niet gedaan: er kwam een webpagina terug in plaats van het antwoord van de server. Vraagt een proxy om in te loggen?",
-"Sign in again": "Opnieuw aanmelden"
+"Sign in again": "Opnieuw aanmelden",
+"ArrCtrl has no analytics or tracking. It only talks to your own servers. With push through ntfy on, it also connects to the ntfy server you chose.": "ArrCtrl heeft geen analytics of tracking. Het praat alleen met je eigen servers. Staat push via ntfy aan, dan maakt de app ook verbinding met de ntfy-server die je koos."
 }

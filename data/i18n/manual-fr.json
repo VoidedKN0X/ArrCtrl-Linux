@@ -79,5 +79,6 @@
 "They're encrypted, and this phone's keyring doesn't answer. They come back as soon as it does. Nothing was deleted.": "Ils sont chiffrés, et le trousseau de ce téléphone ne répond pas. Ils reviennent dès qu'il répond. Rien n'a été supprimé.",
 "Not known if this was done: no answer. Check on the server first.": "Résultat inconnu : pas de réponse. Vérifiez d'abord sur le serveur.",
 "This probably wasn't done: a web page came back instead of the server's answer. Is a proxy asking you to sign in?": "Cela n'a probablement pas été fait : une page web est arrivée à la place de la réponse du serveur. Un proxy demande-t-il une connexion ?",
-"Sign in again": "Se reconnecter"
+"Sign in again": "Se reconnecter",
+"ArrCtrl has no analytics or tracking. It only talks to your own servers. With push through ntfy on, it also connects to the ntfy server you chose.": "ArrCtrl n'a ni statistiques ni pistage. Il ne communique qu'avec vos propres serveurs. Si le push via ntfy est activé, l'app se connecte aussi au serveur ntfy que vous avez choisi."
 }

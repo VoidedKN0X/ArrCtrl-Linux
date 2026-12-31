@@ -77,7 +77,7 @@ fn fill(win: &Window, body: &gtk::Box) {
     let footer = if lock_on && background {
         t("Notifications are on, so background checks can still sign in while ArrCtrl is locked: your API keys and passwords are then only encrypted with the keyring, as without the app lock. Turn off notifications to keep them sealed with your PIN too. ArrCtrl has no analytics or tracking.")
     } else {
-        t("ArrCtrl has no analytics or tracking. It only talks to your own servers.")
+        t("ArrCtrl has no analytics or tracking. It only talks to your own servers. With push through ntfy on, it also connects to the ntfy server you chose.")
     };
     let g = Group::new(Some(t("Privacy and security"))).with_footer(footer);
     let w = win.clone();

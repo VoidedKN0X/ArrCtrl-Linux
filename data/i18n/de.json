@@ -95,7 +95,7 @@
 "Approved": "Angenommen",
 "Arr, matey! 🏴‍☠️": "Arr, Landratte! 🏴‍☠️",
 "ArrCtrl checks your servers itself and tells you what's new. Nothing goes through any outside service.": "ArrCtrl prüft deine Server selbst und sagt dir, was neu ist. Nichts läuft über einen externen Dienst.",
-"ArrCtrl has no analytics or tracking. It only talks to your own servers.": "ArrCtrl hat keine Analysen und kein Tracking. Es spricht nur mit deinen eigenen Servern.",
+"ArrCtrl has no analytics or tracking. It only talks to your own servers. With push through ntfy on, it also connects to the ntfy server you chose.": "ArrCtrl hat keine Analysen und kein Tracking. Es spricht nur mit deinen eigenen Servern. Ist Push über ntfy an, verbindet sich die App auch mit dem ntfy-Server, den du gewählt hast.",
 "ArrCtrl is free and open source. Sponsor development on GitHub": "ArrCtrl ist kostenlos und Open Source. Unterstütze die Entwicklung auf GitHub",
 "ArrCtrl is locked. Unlock it and try again.": "ArrCtrl ist gesperrt. Entsperre es und versuch es erneut.",
 "ArrCtrl test": "ArrCtrl-Test",

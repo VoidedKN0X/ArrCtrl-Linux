@@ -95,7 +95,7 @@
 "Approved": "Goedgekeurd",
 "Arr, matey! 🏴‍☠️": "Arr, maatje! 🏴‍☠️",
 "ArrCtrl checks your servers itself and tells you what's new. Nothing goes through any outside service.": "ArrCtrl controleert je servers zelf en vertelt je wat er nieuw is. Niets gaat via een dienst van buitenaf.",
-"ArrCtrl has no analytics or tracking. It only talks to your own servers.": "ArrCtrl heeft geen analytics of tracking. Het praat alleen met je eigen servers.",
+"ArrCtrl has no analytics or tracking. It only talks to your own servers. With push through ntfy on, it also connects to the ntfy server you chose.": "ArrCtrl heeft geen analytics of tracking. Het praat alleen met je eigen servers. Staat push via ntfy aan, dan maakt de app ook verbinding met de ntfy-server die je koos.",
 "ArrCtrl is free and open source. Sponsor development on GitHub": "ArrCtrl is gratis en open source. Sponsor de ontwikkeling op GitHub",
 "ArrCtrl is locked. Unlock it and try again.": "ArrCtrl is vergrendeld. Ontgrendel de app en probeer opnieuw.",
 "ArrCtrl test": "ArrCtrl-test",
