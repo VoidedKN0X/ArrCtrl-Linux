@@ -268,6 +268,8 @@ fn build_client(server: &Server, read_timeout: u64, changes: bool) -> reqwest::C
         }
     });
     reqwest::Client::builder()
+        // (No Referer: after a redirect it would give the full address here to the other server.)
+        .referer(false)
         .use_preconfigured_tls(tls::client_config(if pin.is_empty() { None } else { Some(pin) }))
         .user_agent(USER_AGENT)
         .connect_timeout(Duration::from_secs(10))

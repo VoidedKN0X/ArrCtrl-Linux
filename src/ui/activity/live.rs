@@ -59,6 +59,7 @@ pub struct Live {
 fn client(s: &Server) -> Option<reqwest::Client> {
     let pin = (!s.cert_sha256.is_empty()).then(|| s.cert_sha256.clone());
     reqwest::Client::builder()
+        .referer(false)
         .use_preconfigured_tls(crate::api::tls::client_config(pin))
         .user_agent(crate::api::USER_AGENT)
         .connect_timeout(Duration::from_secs(10))
