@@ -4,6 +4,16 @@ What changed in each release of ArrCtrl for Linux, newest first. Every release o
 
 This file follows the release list in the app's AppStream metadata (`data/com.vknxworks.ArrCtrl.metainfo.xml`), which is what GNOME Software shows.
 
+## v1.0.37 (2027-01-01)
+
+**Large text and longer languages.** When you add a server, the choice between an API key and a username with password goes below each other if the words don't fit beside each other; before, a word could be cut or break in the middle. The long German and Dutch words on that page and in the settings also break at a proper place.
+
+**Easier to compare a certificate.** The fingerprint of a server's own certificate is shown in groups of four pairs, and a line no longer ends in the middle of one.
+
+**Settings saved for the first time are always kept.** Rarely, a file that was read at the very moment it was first saved counted as unreadable until the next start. That was found in a test, never seen in the app.
+
+Seen on a PC with the phone's system: 19 pages in German and French on a screen of 360 points, also with larger text; starting with the app lock's file cut short, missing and damaged: ArrCtrl stayed locked; 400 starts, half of them on one processor core and half of them with the app lock on. On a Fairphone 6: the update from the version before with a PIN, a wrong and the right PIN, and five locked starts. Not seen on the phone itself: the page where you add a server.
+
 ## v1.0.36 (2026-12-31)
 
 **Fixed:** **Speed limits and numbers.** A speed limit typed as 1.5 was saved as 15, and one that is no number at all as no limit, both for one torrent and for the whole of qBittorrent. In quality profiles and custom formats a number that you emptied or mistyped could be saved as one of the keys you typed on the way. This was so in every version from 1.0.0 to 1.0.35. Now such a text is marked in red, and nothing is saved until it's right; an empty speed limit or 0 still means no limit, and a limit you don't touch stays exactly as it was. If you changed limits, scores or sizes in ArrCtrl, look at them once on your server's own web page.
