@@ -776,6 +776,17 @@ pub fn spawn<T: Send + 'static>(win: &Window, fut: impl Future<Output = anyhow::
     });
 }
 
+/// Like [spawn] for a switch: `after` also when it was refused, so that the switch goes back.
+pub fn settle(win: &Window, fut: impl Future<Output = anyhow::Result<()>> + Send + 'static, after: impl FnOnce() + 'static) {
+    let w = win.clone();
+    rt::spawn_local(async move {
+        if let Err(e) = rt::run(fut).await {
+            w.toast(&crate::ui::util::humanize(&e));
+        }
+        after();
+    });
+}
+
 /// Like [spawn], with a toast `done` on success.
 pub fn act(win: &Window, fut: impl Future<Output = anyhow::Result<()>> + Send + 'static, done: &str, after: impl FnOnce() + 'static) {
     let (w, done) = (win.clone(), done.to_string());

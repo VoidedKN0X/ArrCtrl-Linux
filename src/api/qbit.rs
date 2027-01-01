@@ -171,7 +171,7 @@ fn is_status(e: &anyhow::Error, code: u16) -> bool {
     e.downcast_ref::<ApiError>().is_some_and(|a| a.status == code)
 }
 
-/// qBittorrent refused because queueing is off (or it couldn't create a folder): HTTP 409.
+/// HTTP 409: queueing is off, it couldn't create a folder, or it added nothing (by what was asked).
 pub fn is_conflict(e: &anyhow::Error) -> bool {
     is_status(e, 409)
 }
@@ -418,21 +418,21 @@ pub async fn set_location(api: &Api, h: &[String], location: &str) -> Result<()>
     post(api, "/torrents/setLocation", &[("hashes", &hashes(h)), ("location", location.trim())]).await
 }
 
-/// Per-torrent share limits; [LIMIT_GLOBAL] = use the global limit, [LIMIT_NONE] = unlimited; minutes.
-pub async fn set_share_limits(api: &Api, h: &[String], ratio: f64, seeding_minutes: i64, inactive_minutes: i64) -> Result<()> {
-    post(
-        api,
-        "/torrents/setShareLimits",
-        &[
-            ("hashes", &hashes(h)),
-            ("ratioLimit", &format!("{ratio:.2}")),
-            ("seedingTimeLimit", &seeding_minutes.to_string()),
-            ("inactiveSeedingTimeLimit", &inactive_minutes.to_string()),
-            ("shareLimitAction", "Default"),
-            ("shareLimitsMode", "Default"),
-        ],
-    )
-    .await
+/// One torrent's share limits; [LIMIT_GLOBAL] = use the global limit, [LIMIT_NONE] = unlimited; minutes.
+/// qBittorrent sets everything that belongs to them at once: what the app doesn't show (the action when a limit is
+/// reached, since 5.2; one or all of them, since 5.3) goes back as the torrent has it now.
+pub async fn set_share_limits(api: &Api, hash: &str, ratio: f64, seeding_minutes: i64, inactive_minutes: i64) -> Result<()> {
+    let now = get(api, &format!("/torrents/info?hashes={hash}")).await?;
+    let now = now.items().first().cloned().unwrap_or(Value::Null);
+    let own = |key: &str| now.s(key).unwrap_or_else(|| "Default".into());
+    let (action, mode, seeds) = (own("share_limit_action"), own("share_limits_mode"), now.s("min_seed_count_limit"));
+    let (ratio, seeding, inactive) = (format!("{ratio:.2}"), seeding_minutes.to_string(), inactive_minutes.to_string());
+    let mut form = vec![("hashes", hash), ("ratioLimit", &ratio), ("seedingTimeLimit", &seeding), ("inactiveSeedingTimeLimit", &inactive), ("shareLimitAction", &action), ("shareLimitsMode", &mode)];
+    // (Not in a release yet; it is refused without it.)
+    if let Some(n) = &seeds {
+        form.push(("minSeedCountLimit", n));
+    }
+    post(api, "/torrents/setShareLimits", &form).await
 }
 
 // ---------------------------------------------------------------- global speed limits
@@ -554,7 +554,8 @@ fn options(form: reqwest::multipart::Form, category: Option<&str>, stopped: bool
 
 fn not_torrent(text: &str) -> Result<()> {
     if text.trim().to_lowercase().starts_with("fails") {
-        return Err(ApiError { status: 415, message: "Not a valid torrent".into(), body: text.into() }.into());
+        // (Up to 5.1, also when it has the torrent already; newer ones say 409 then, and 415 for what isn't a torrent.)
+        return Err(ApiError { status: 409, message: "Nothing added".into(), body: text.into() }.into());
     }
     Ok(())
 }

@@ -4,7 +4,7 @@
 use crate::api::test::{TestResult, classify, result_text};
 use crate::api::ApiError;
 use crate::data::servers::{Locked, ServiceType};
-use crate::i18n::t;
+use crate::i18n::{f, t};
 
 /// The failure `err` in plain words. Never shows a raw error that could contain a server address.
 pub fn humanize(err: &anyhow::Error) -> String {
@@ -21,6 +21,10 @@ pub fn humanize(err: &anyhow::Error) -> String {
     if let Some(a) = err.downcast_ref::<ApiError>() {
         if a.status == 401 || a.status == 403 {
             return t("The API key was refused").into();
+        }
+        let why = a.reasons().join("\n");
+        if !why.is_empty() {
+            return f("The server didn't accept this:\n{a0}", &[("a0", &clipped(&why, 160))]);
         }
         return result_text(&TestResult::HttpError(a.status), ServiceType::Radarr);
     }
@@ -44,6 +48,13 @@ pub fn humanize(err: &anyhow::Error) -> String {
         TestResult::Unreachable(_) if !is_network(err) => format!("{err}"),
         r => result_text(&r, ServiceType::Radarr),
     }
+}
+
+/// At most `max` characters, ending at a word: a message on the page shows for seconds only.
+fn clipped(text: &str, max: usize) -> String {
+    let Some((end, _)) = text.char_indices().nth(max) else { return text.into() };
+    let part = &text[..end];
+    format!("{}…", part.rfind(char::is_whitespace).map_or(part, |i| &part[..i]).trim_end())
 }
 
 fn is_network(err: &anyhow::Error) -> bool {

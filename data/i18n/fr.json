@@ -1,4 +1,5 @@
 {
+"qBittorrent added nothing. Either it has this torrent already, or this isn't a torrent.": "qBittorrent n'a rien ajouté. Soit il a déjà ce torrent, soit ce n'est pas un torrent.",
 "Can't sign in to {a0}": "Connexion à {a0} impossible",
 "Sign in again": "Se reconnecter",
 "The server refused the saved key or password, so it isn't checked any more. Open ArrCtrl to try again.": "Le serveur a refusé la clé ou le mot de passe enregistré, il n'est donc plus vérifié. Ouvrez ArrCtrl pour réessayer.",

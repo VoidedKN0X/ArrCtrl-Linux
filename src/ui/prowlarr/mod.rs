@@ -80,7 +80,7 @@ fn indexers(win: &Window, server: &Server) -> gtk::Widget {
                 let (w4, a4, h4, i3) = (w.clone(), a2.clone(), h2.clone(), i.clone());
                 sw.connect_state_set(move |_, on| {
                     let (a, i, h) = (a4.clone(), i3.clone(), h4.clone());
-                    widgets::spawn(&w4, async move { prowlarr::set_enabled(&a, &i, on).await }, move |_| {
+                    widgets::settle(&w4, async move { prowlarr::set_enabled(&a, &i, on).await }, move || {
                         let l = h.borrow().clone();
                         if let Some(l) = &l {
                             l.reload();

@@ -44,14 +44,9 @@ async fn write(api: &Api, method: reqwest::Method, path: &str, body: &Value) -> 
         Ok(v) => Ok(if v.is_object() { v } else { body.clone() }),
         Err(e) => {
             if let Some(a) = e.downcast_ref::<ApiError>() {
-                let json: Value = serde_json::from_str(&a.body).unwrap_or(Value::Null);
-                let reasons: Vec<String> = match &json {
-                    Value::Array(l) => l.iter().filter_map(|o| o.s("errorMessage")).collect(),
-                    Value::Object(_) => json.s("message").or_else(|| json.s("errorMessage")).into_iter().collect(),
-                    _ => vec![],
-                };
+                let reasons = a.reasons();
                 if a.status == 400 && !reasons.is_empty() {
-                    return Err(ServerRefused(reasons.into_iter().take(5).collect()).into());
+                    return Err(ServerRefused(reasons).into());
                 }
             }
             Err(e)

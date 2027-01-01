@@ -9,7 +9,7 @@ use std::rc::Rc;
 
 use adw::prelude::*;
 
-use super::qbit_error;
+use super::add_error;
 use crate::api::Api;
 use crate::api::qbit;
 use crate::data::servers::{self, ServiceType};
@@ -210,7 +210,7 @@ pub(super) fn open(win: &Window, link: Option<String>, file: Option<PathBuf>) {
                         wn.toast(t("Added to qBittorrent"));
                         wn.pop();
                     }
-                    Err(e) => wn.toast(&qbit_error(&e)),
+                    Err(e) => wn.toast(&add_error(&e)),
                 }
             });
         });

@@ -494,10 +494,10 @@ pub(crate) fn detail(label: &str, value: &str) -> gtk::Box {
     r
 }
 
-/// An error as qBittorrent means it (409: queueing off; 415: not a torrent) or in the usual words.
-pub(crate) fn qbit_error(e: &anyhow::Error) -> String {
+/// What a failed "Add" says: as qBittorrent means it (409: nothing added; 415: not a torrent) or in the usual words.
+pub(crate) fn add_error(e: &anyhow::Error) -> String {
     if qbit::is_conflict(e) {
-        return t("Queueing is turned off in qBittorrent").into();
+        return t("qBittorrent added nothing. Either it has this torrent already, or this isn't a torrent.").into();
     }
     if e.downcast_ref::<crate::api::ApiError>().is_some_and(|a| a.status == 415) {
         return t("qBittorrent didn't accept this as a torrent.").into();

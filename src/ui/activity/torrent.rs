@@ -232,7 +232,6 @@ impl Page {
                         })
                         .await;
                         if let Err(e) = set {
-                            // (Not qbit_error: here a 409 has nothing to do with the queue.)
                             me3.win.toast(&crate::ui::util::humanize(&e));
                         }
                         if let Ok(f) = files {

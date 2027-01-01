@@ -54,6 +54,26 @@ impl std::fmt::Display for ApiError {
 }
 impl std::error::Error for ApiError {}
 
+impl ApiError {
+    /// Why the server refused a change, in its own words: the *arr apps send a list of checks that failed or a message,
+    /// qBittorrent one line of text. Empty when it says nothing, or for any other kind of error.
+    pub fn reasons(&self) -> Vec<String> {
+        if !matches!(self.status, 400 | 409 | 422) {
+            return vec![];
+        }
+        let text = self.body.trim();
+        let mut l: Vec<String> = match serde_json::from_str::<Value>(text) {
+            Ok(Value::Array(l)) => l.iter().filter_map(|o| o.s("errorMessage")).collect(),
+            Ok(v @ Value::Object(_)) => v.s("message").or_else(|| v.s("errorMessage")).into_iter().collect(),
+            _ if text.is_empty() || text == self.message || text.len() > 300 || text.contains('\n') || text.starts_with(['<', '{', '[']) => vec![],
+            _ => vec![text.to_string()],
+        };
+        l.dedup();
+        l.truncate(5);
+        l
+    }
+}
+
 /// The server answered, but not with what the API sends (broken JSON, a web page).
 #[derive(Debug)]
 pub struct UnexpectedAnswer;
@@ -718,6 +738,21 @@ mod no_answer_tests {
             }
         });
         (Api::draft(&Server { url: format!("http://{at}"), ..Server::new(ServiceType::Radarr) }), n)
+    }
+
+    #[test]
+    fn the_servers_own_reasons() {
+        let e = |status: u16, body: &str| ApiError { status, message: "Bad Request".into(), body: body.into() };
+        let two = r#"[{"propertyName":"","errorMessage":"Unable to connect"},{"errorMessage":"Name taken"},{"errorMessage":"Name taken"},{"x":1}]"#;
+        assert_eq!(e(400, two).reasons(), ["Unable to connect", "Name taken"]);
+        assert_eq!(e(400, r#"{"message":"No such profile","description":"at Radarr.Api"}"#).reasons(), ["No such profile"]);
+        assert_eq!(e(409, "Cannot make save path\n").reasons(), ["Cannot make save path"]);
+        for (status, body) in [(400, ""), (400, "Bad Request"), (400, "<html>no</html>"), (400, "[{"), (400, "{}"), (409, "one\ntwo"), (500, two), (404, r#"{"message":"NotFound"}"#)] {
+            assert!(e(status, body).reasons().is_empty(), "{status} {body}");
+        }
+        let long = format!(r#"[{{"errorMessage":"{}"}}]"#, "word ".repeat(80));
+        let said = crate::ui::util::humanize(&e(400, &long).into());
+        assert!(said.ends_with("word…") && said.chars().count() < 200, "{said}");
     }
 
     #[tokio::test]

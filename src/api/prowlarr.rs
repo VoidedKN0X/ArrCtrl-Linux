@@ -114,7 +114,7 @@ pub async fn test(api: &Api, i: &Indexer) -> Result<Option<String>> {
         Ok(_) => Ok(None),
         Err(e) => match e.downcast_ref::<ApiError>() {
             Some(a) => {
-                let reasons: Vec<String> = serde_json::from_str::<Value>(&a.body).map(|v| v.items().iter().filter_map(|x| x.s("errorMessage")).collect()).unwrap_or_default();
+                let reasons = a.reasons();
                 Ok(Some(if reasons.is_empty() { format!("HTTP {}", a.status) } else { reasons.join("\n") }))
             }
             None => Err(e),

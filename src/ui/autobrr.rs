@@ -109,7 +109,7 @@ fn filters(win: &Window, server: &Server) -> gtk::Widget {
                 let (w2, a3, h3, id) = (w.clone(), a2.clone(), h2.clone(), fl.id);
                 g.add(&widgets::switch_row(&fl.name, Some(&f("Priority {a0}", &[("a0", &fl.priority)])), None, fl.enabled, move |on| {
                     let (a, h) = (a3.clone(), h3.clone());
-                    widgets::spawn(&w2, async move { autobrr::set_filter_enabled(&a, id, on).await }, move |_| {
+                    widgets::settle(&w2, async move { autobrr::set_filter_enabled(&a, id, on).await }, move || {
                         let l = h.borrow().clone();
                         if let Some(l) = &l {
                             l.reload();

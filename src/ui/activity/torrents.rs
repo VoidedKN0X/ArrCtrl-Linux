@@ -7,7 +7,7 @@ use std::rc::Rc;
 
 use adw::prelude::*;
 
-use super::{Model, errors_group, on_long_press, on_tap, qbit_error, sheet, sheet_box};
+use super::{Model, errors_group, on_long_press, on_tap, sheet, sheet_box};
 use crate::api::Api;
 use crate::api::qbit::{self, LIMIT_GLOBAL, LIMIT_NONE, Move, Torrent, TorrentKind};
 use crate::data::recent_paths;
@@ -159,7 +159,7 @@ pub(super) fn run(win: &Window, fut: impl std::future::Future<Output = anyhow::R
     rt::spawn_local(async move {
         match rt::run(fut).await {
             Ok(()) => then(),
-            Err(e) => w.toast(&qbit_error(&e)),
+            Err(e) => w.toast(&crate::ui::util::humanize(&e)),
         }
     });
 }
@@ -280,7 +280,14 @@ fn queue_position(win: &Window, tr: &Torrent, c: Changed) {
     let opts = vec![(Move::Top, t("Move to top").to_string()), (Move::Up, t("Move up").into()), (Move::Down, t("Move down").into()), (Move::Bottom, t("Move to bottom").into())];
     w::choose(win, t("Queue position"), Some(t("Only works when queueing is turned on in qBittorrent.")), opts, None, move |mv| {
         let (api, h, c) = (api.clone(), h.clone(), c.clone());
-        run(&w2, async move { qbit::move_queue(&api, &h, mv).await }, move || c());
+        let w3 = w2.clone();
+        rt::spawn_local(async move {
+            match rt::run(async move { qbit::move_queue(&api, &h, mv).await }).await {
+                Ok(()) => c(),
+                Err(e) if qbit::is_conflict(&e) => w3.toast(t("Queueing is turned off in qBittorrent")),
+                Err(e) => w3.toast(&crate::ui::util::humanize(&e)),
+            }
+        });
     });
 }
 
@@ -471,7 +478,7 @@ fn share_limits(win: &Window, tr: &Torrent, c: Changed) {
     let validate: Rc<dyn Fn()> = Rc::new(move || d2.set_response_enabled("ok", v2().is_some()));
     validate();
     check.replace(Some(validate));
-    let (api, h, w2) = (Api::new(&tr.server), vec![tr.hash.clone()], win.clone());
+    let (api, h, w2) = (Api::new(&tr.server), tr.hash.clone(), win.clone());
     d.connect_response(None, move |_, r| {
         if r != "ok" {
             return;
