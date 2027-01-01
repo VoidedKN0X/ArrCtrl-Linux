@@ -4,6 +4,16 @@ What changed in each release of ArrCtrl for Linux, newest first. Every release o
 
 This file follows the release list in the app's AppStream metadata (`data/com.vknxworks.ArrCtrl.metainfo.xml`), which is what GNOME Software shows.
 
+## v1.0.40 (2027-01-01)
+
+**Fixed**
+
+- With the phone on its side and the keyboard open there is only a low strip left for the app. The field you type in now stays in sight there in more cases, also with very large text
+- When an ntfy server sends the app on to another server, that one is no longer told the address the app came from
+- A newer library for the connection with the phone's keyring, where the app keeps its keys
+
+Tested on a PC with the phone's system and made-up servers: a torrent and a series added, a backup made and deleted, the queue, a new custom format; 400 starts with and without a PIN. On a Fairphone 6: the update from 1.0.39 with a PIN, a wrong and the right PIN, five starts while locked. Not tried: real servers.
+
 ## v1.0.39 (2027-01-01)
 
 **Fixed:** **No more made-up numbers from qBittorrent.** qBittorrent says -1 for what it doesn't know, and ArrCtrl showed that as 0. What isn't known is now left out:

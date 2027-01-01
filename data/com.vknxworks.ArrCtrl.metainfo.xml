@@ -95,6 +95,9 @@
   </screenshots>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="1.0.40" date="2027-01-01">
+      <url type="details">https://github.com/VoidedKN0X/ArrCtrl-Linux/releases/tag/v1.0.40</url>
+    </release>
     <release version="1.0.39" date="2027-01-01">
       <description>
         <p>No more made-up numbers from qBittorrent. qBittorrent says -1 for what it doesn't know, and ArrCtrl showed that as 0. What isn't known is now left out:</p>
