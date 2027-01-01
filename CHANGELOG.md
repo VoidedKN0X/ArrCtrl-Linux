@@ -4,6 +4,16 @@ What changed in each release of ArrCtrl for Linux, newest first. Every release o
 
 This file follows the release list in the app's AppStream metadata (`data/com.vknxworks.ArrCtrl.metainfo.xml`), which is what GNOME Software shows.
 
+## v1.0.39 (2027-01-01)
+
+**Fixed:** **No more made-up numbers from qBittorrent.** qBittorrent says -1 for what it doesn't know, and ArrCtrl showed that as 0. What isn't known is now left out:
+
+- The free space on the Activity page, for example just after qBittorrent started.
+- The size and the pieces of a magnet link that has no data yet.
+- Seeds, leeches and peers of a tracker that hasn't answered.
+
+Tested with real qBittorrent 4.6.7, 5.1.4, 5.2.4 and 5.3.2 on a PC, and the pages with a stand-in.
+
 ## v1.0.38 (2027-01-01)
 
 **Fixed:** **Changing a torrent's share limits in qBittorrent reset two settings the app doesn't show:** what happens when a limit is reached (qBittorrent 5.2 and newer) and whether one or all limits must be reached (5.3). Both now stay as they are. If you changed share limits with an earlier ArrCtrl and want "Remove" or another action for that torrent, set it again in qBittorrent.
