@@ -119,9 +119,10 @@ pub struct Tracker {
     pub url: String,
     pub status: i64,
     pub message: Option<String>,
-    pub peers: i64,
-    pub seeds: i64,
-    pub leeches: i64,
+    /// None: the tracker hasn't said.
+    pub peers: Option<i64>,
+    pub seeds: Option<i64>,
+    pub leeches: Option<i64>,
 }
 
 #[derive(Clone, Debug)]
@@ -310,9 +311,14 @@ pub fn torrents(server: &Server, state: &SyncState) -> Vec<Torrent> {
     state.torrents.iter().map(|(h, f)| to_torrent(server, h, &Value::Object(f.clone()))).collect()
 }
 
+/// qBittorrent writes -1 for what it doesn't know (yet).
+fn known(n: Option<i64>) -> Option<i64> {
+    n.filter(|n| *n >= 0)
+}
+
 pub fn transfer(state: &SyncState) -> Transfer {
     let o = Value::Object(state.server_state.clone());
-    Transfer { dl_speed: o.i("dl_info_speed").unwrap_or(0), up_speed: o.i("up_info_speed").unwrap_or(0), alt_speed: o.b("use_alt_speed_limits").unwrap_or(false), free_space: o.i("free_space_on_disk") }
+    Transfer { dl_speed: o.i("dl_info_speed").unwrap_or(0), up_speed: o.i("up_info_speed").unwrap_or(0), alt_speed: o.b("use_alt_speed_limits").unwrap_or(false), free_space: known(o.i("free_space_on_disk")) }
 }
 
 /// One torrent, fresh from the server; None when it's gone.
@@ -481,17 +487,17 @@ pub async fn properties(api: &Api, hash: &str) -> Result<TorrentProperties> {
     let o = get(api, &format!("/torrents/properties?hash={hash}")).await?;
     Ok(TorrentProperties {
         save_path: o.s("save_path"),
-        total_size: o.i("total_size"),
+        total_size: known(o.i("total_size")),
         downloaded: o.i("total_downloaded"),
         uploaded: o.i("total_uploaded"),
         time_elapsed: o.i("time_elapsed"),
         seeding_time: o.i("seeding_time"),
-        added_on: o.i("addition_date"),
+        added_on: known(o.i("addition_date")),
         completion_on: o.i("completion_date").filter(|x| *x > 0),
         comment: o.s("comment"),
         pieces_have: o.i("pieces_have"),
-        pieces_num: o.i("pieces_num"),
-        piece_size: o.i("piece_size"),
+        pieces_num: known(o.i("pieces_num")),
+        piece_size: known(o.i("piece_size")),
         share_ratio: o.f("share_ratio"),
     })
 }
@@ -509,7 +515,7 @@ pub async fn trackers(api: &Api, hash: &str) -> Result<Vec<Tracker>> {
     let v = get(api, &format!("/torrents/trackers?hash={hash}")).await?;
     Ok(v.items()
         .iter()
-        .map(|o| Tracker { url: o.s("url").unwrap_or_default(), status: o.i("status").unwrap_or(0), message: o.s("msg"), peers: o.i("num_peers").unwrap_or(0), seeds: o.i("num_seeds").unwrap_or(0), leeches: o.i("num_leeches").unwrap_or(0) })
+        .map(|o| Tracker { url: o.s("url").unwrap_or_default(), status: o.i("status").unwrap_or(0), message: o.s("msg"), peers: known(o.i("num_peers")), seeds: known(o.i("num_seeds")), leeches: known(o.i("num_leeches")) })
         .collect())
 }
 
@@ -576,4 +582,16 @@ pub async fn add_file(api: &Api, name: &str, bytes: Vec<u8>, category: Option<&s
     };
     let text = authed!(api, api.post_multipart("/torrents/add", make()).await)?;
     not_torrent(&text)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn minus_one_is_not_a_size() {
+        let of = |n: i64| transfer(&SyncState { server_state: json!({ "free_space_on_disk": n }).as_object().unwrap().clone(), ..Default::default() }).free_space;
+        assert_eq!((of(-1), of(0), of(1024)), (None, Some(0), Some(1024)));
+        assert_eq!(transfer(&SyncState::default()).free_space, None);
+    }
 }

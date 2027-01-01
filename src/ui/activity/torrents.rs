@@ -86,7 +86,9 @@ fn row(t: &Torrent, show_server: bool) -> gtk::Box {
     top.append(&dot);
     b.append(&top);
     b.append(&w::progress(t.progress, if error { "error" } else if k == TorrentKind::Stopped { "" } else { "accent" }));
-    let mut parts = vec![state_text(t), fmt::percent(t.progress), fmt::bytes(t.size)];
+    let mut parts = vec![state_text(t), fmt::percent(t.progress)];
+    // (A magnet link has no size until its data is there.)
+    parts.extend(Some(t.size).filter(|s| *s > 0).map(fmt::bytes));
     if t.progress < 1.0 {
         if let Some(e) = fmt::eta(t.eta) {
             parts.push(e);

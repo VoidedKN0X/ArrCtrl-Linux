@@ -131,7 +131,8 @@ impl Page {
         self.toggle.set_icon_name(if stopped { "media-playback-start-symbolic" } else { "media-playback-pause-symbolic" });
         self.toggle.set_tooltip_text(Some(if stopped { t("Start") } else { t("Stop") }));
         self.head.append(&w::progress(tr.progress, ""));
-        let mut parts = vec![state_text(&tr), fmt::percent(tr.progress), fmt::bytes(tr.size)];
+        let mut parts = vec![state_text(&tr), fmt::percent(tr.progress)];
+        parts.extend(Some(tr.size).filter(|s| *s > 0).map(fmt::bytes));
         if let Some(e) = fmt::eta(tr.eta) {
             parts.push(e);
         }
@@ -260,11 +261,7 @@ impl Page {
                 3 => t("Updating"),
                 _ => t("Not working"),
             };
-            let line = if tr.url.starts_with("** [") {
-                status.to_string()
-            } else {
-                format!("{} · {}", status, f("Seeds {a0} · Leeches {a1} · Peers {a2}", &[("a0", &tr.seeds.max(0)), ("a1", &tr.leeches.max(0)), ("a2", &tr.peers.max(0))]))
-            };
+            let line = if tr.url.starts_with("** [") { status.to_string() } else { [Some(status.to_string()), counts(tr)].into_iter().flatten().collect::<Vec<_>>().join(" · ") };
             let b = gtk::Box::new(gtk::Orientation::Vertical, 2);
             b.set_margin_top(10);
             b.set_margin_bottom(10);
@@ -431,4 +428,23 @@ pub(super) fn open(win: &Window, server_id: &str, hash: &str) {
     });
     me.render();
     win.push(&page);
+}
+
+/// "Seeds 3 · Leeches 1 · Peers 4", with "–" for what the tracker hasn't said; None when it has said nothing (yet).
+fn counts(tr: &Tracker) -> Option<String> {
+    let n = [tr.seeds, tr.leeches, tr.peers];
+    let [a, b, c] = n.map(|n| n.map_or("–".into(), |n| n.to_string()));
+    n.iter().any(|n| n.is_some()).then(|| f("Seeds {a0} · Leeches {a1} · Peers {a2}", &[("a0", &a), ("a1", &b), ("a2", &c)]))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_tracker_that_said_nothing_has_no_counts() {
+        let tr = |seeds, leeches, peers| Tracker { url: "https://tracker.example.org".into(), status: 1, message: None, seeds, leeches, peers };
+        assert_eq!(counts(&tr(None, None, None)), None);
+        assert_eq!(counts(&tr(Some(0), None, Some(4))).as_deref(), Some("Seeds 0 · Leeches – · Peers 4"));
+    }
 }
