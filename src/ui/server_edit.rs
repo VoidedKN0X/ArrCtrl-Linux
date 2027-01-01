@@ -91,6 +91,14 @@ fn form(win: &Window, existing: Server, editing: bool) {
     seg.append(&login_b);
     seg.append(&key_b);
     seg.set_visible(kind.auth() == AuthKind::Qbittorrent);
+    for b in [&login_b, &key_b] {
+        if let Some(l) = b.child().and_downcast::<gtk::Label>() {
+            l.set_wrap(true);
+            l.set_wrap_mode(gtk::pango::WrapMode::Word);
+            l.set_justify(gtk::Justification::Center);
+        }
+    }
+    widgets::stack_when_tight(&seg, 24);
     body.append(&seg);
 
     let secrets = Group::new(None);
@@ -379,7 +387,7 @@ fn form(win: &Window, existing: Server, editing: bool) {
                             f("{a0} uses a certificate your phone doesn't recognise. Check that this SHA-256 fingerprint matches your server's certificate. ArrCtrl will only accept this exact certificate from this server.", &[("a0", &host)])
                         };
                         let d = adw::AlertDialog::new(Some(title), Some(&body));
-                        let fpl = gtk::Label::builder().label(tls::pretty(&fp)).wrap(true).wrap_mode(gtk::pango::WrapMode::Char).selectable(true).css_classes(["mono"]).build();
+                        let fpl = gtk::Label::builder().label(tls::pretty(&fp)).wrap(true).wrap_mode(gtk::pango::WrapMode::WordChar).selectable(true).css_classes(["mono"]).build();
                         d.set_extra_child(Some(&fpl));
                         d.add_responses(&[("cancel", t("Cancel")), ("ok", t("Trust"))]);
                         d.connect_map(|d| crate::ui::widgets::whole_buttons(d.upcast_ref()));

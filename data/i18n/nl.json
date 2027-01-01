@@ -824,7 +824,7 @@
 "Use this format's name in the {Custom Formats} part of file names": "De naam van dit format gebruiken in het deel {Custom Formats} van bestandsnamen",
 "Use your wallpaper's colour as the accent instead of this app's own": "Gebruik de kleur van je achtergrond als accentkleur in plaats van die van de app",
 "Username": "Gebruikersnaam",
-"Username and password": "Gebruikersnaam en wachtwoord",
+"Username and password": "Gebruikers­naam en wachtwoord",
 "Version {a0} is available. This server is updated outside the app itself (by its package manager or an external updater), not from here.": "Versie {a0} is beschikbaar. Deze server wordt buiten de app zelf bijgewerkt (door zijn pakketbeheerder of een externe updater), niet van hieruit.",
 "Version {a0} is available. This server runs in Docker, so it is updated by pulling a new image, not from here.": "Versie {a0} is beschikbaar. Deze server draait in Docker, dus hij wordt bijgewerkt door een nieuwe image binnen te halen, niet van hieruit.",
 "Video": "Video",

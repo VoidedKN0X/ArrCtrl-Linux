@@ -898,3 +898,17 @@ pub fn on_hold<T: 'static>(child: &impl IsA<gtk::Widget>, which: impl Fn() -> Op
         }
     });
 }
+
+/// Choices side by side go below each other when their words don't fit across the screen (large text, longer
+/// languages): when a word would break, or, for words that stay on one line, when they would be cut. `outer`: the
+/// margins beside them.
+pub fn stack_when_tight(b: &gtk::Box, outer: i32) {
+    crate::ui::fit::when_sized(b, move |b, width| {
+        b.set_orientation(gtk::Orientation::Horizontal);
+        let one_line = b.first_child().and_then(|c| c.first_child()).and_downcast::<gtk::Label>().is_none_or(|l| !l.wraps());
+        let (words, whole, _, _) = b.measure(gtk::Orientation::Horizontal, -1);
+        if (if one_line { whole } else { words }) > width - outer {
+            b.set_orientation(gtk::Orientation::Vertical);
+        }
+    });
+}
