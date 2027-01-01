@@ -1,6 +1,6 @@
 [package]
 name = "arrctrl"
-version = "1.0.37"
+version = "1.0.38"
 edition = "2024"
 license = "GPL-3.0-only"
 description = "ArrCtrl for Linux phones: Radarr, Sonarr, Lidarr, Prowlarr, Bazarr, qBittorrent, autobrr and Cleanuparr (GTK4/libadwaita)"

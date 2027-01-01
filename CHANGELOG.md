@@ -4,6 +4,17 @@ What changed in each release of ArrCtrl for Linux, newest first. Every release o
 
 This file follows the release list in the app's AppStream metadata (`data/com.vknxworks.ArrCtrl.metainfo.xml`), which is what GNOME Software shows.
 
+## v1.0.38 (2027-01-01)
+
+**Fixed:** **Changing a torrent's share limits in qBittorrent reset two settings the app doesn't show:** what happens when a limit is reached (qBittorrent 5.2 and newer) and whether one or all limits must be reached (5.3). Both now stay as they are. If you changed share limits with an earlier ArrCtrl and want "Remove" or another action for that torrent, set it again in qBittorrent.
+
+- When a server refuses a change, the app now shows the server's reason instead of only "HTTP 400".
+- Turning a Prowlarr indexer or an autobrr filter on or off: when the server refuses it, the switch goes back.
+- Adding a torrent that qBittorrent already has no longer says "Queueing is turned off" or "didn't accept this as a torrent".
+- Long messages are no longer cut off at the top and bottom in a narrow window.
+
+Tested with qBittorrent's own program (4.6.7, 5.1.4, 5.2.4 and 5.3.2): every action and mode set, then the limits changed three times each, and read back. An indexer that Prowlarr 3.2.1 itself refused to turn on. The Prowlarr page on a PC in the phone's system against a stand-in.
+
 ## v1.0.37 (2027-01-01)
 
 **Large text and longer languages.** When you add a server, the choice between an API key and a username with password goes below each other if the words don't fit beside each other; before, a word could be cut or break in the middle. The long German and Dutch words on that page and in the settings also break at a proper place.

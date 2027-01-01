@@ -95,6 +95,12 @@
   </screenshots>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="1.0.38" date="2027-01-01">
+      <description>
+        <p>Changing a torrent's share limits in qBittorrent reset two settings the app doesn't show: what happens when a limit is reached (qBittorrent 5.2 and newer) and whether one or all limits must be reached (5.3). Both now stay as they are. If you changed share limits with an earlier ArrCtrl and want "Remove" or another action for that torrent, set it again in qBittorrent.</p>
+      </description>
+      <url type="details">https://github.com/VoidedKN0X/ArrCtrl-Linux/releases/tag/v1.0.38</url>
+    </release>
     <release version="1.0.37" date="2027-01-01">
       <url type="details">https://github.com/VoidedKN0X/ArrCtrl-Linux/releases/tag/v1.0.37</url>
     </release>
